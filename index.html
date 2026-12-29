@@ -372,10 +372,6 @@ body.logged-out .chat-dock{display:none}
 .x{width:40px;height:40px;border-radius:50%;border:0;background:var(--vio-soft);color:var(--vio);font-size:1.05rem;font-weight:700;flex:none}
 .big-editor{width:100%;min-height:300px;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:18px;font-family:"Literata",serif;font-size:1.08rem;line-height:1.75;outline:0;resize:vertical}
 .big-editor:focus{border-color:var(--vio)}
-.scene-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.scene-pick button{border:3px solid transparent;border-radius:16px;padding:0;overflow:hidden;background:none;min-height:0}
-.scene-pick button.on{border-color:var(--gold2)}
-.scene-pick svg{width:100%;height:64px}
 .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,calc(100% + 48px));opacity:0;pointer-events:none;background:#2a1a45;color:#fff;border-radius:24px;padding:13px 22px;line-height:1.45;font-weight:600;z-index:200;transition:transform .3s;box-shadow:0 14px 34px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .empty{text-align:center;padding:44px 20px;color:var(--ink2)}
@@ -429,7 +425,6 @@ body.logged-out .layout .rail{display:none}
   .chat-list{border-right:0}
   .chat-wrap.talking .chat-list{display:none}
   .chat-wrap:not(.talking) .chat-main{display:none}
-  .scene-pick{grid-template-columns:repeat(2,1fr)}
   .attrs{grid-template-columns:repeat(2,1fr)}
   .act span{display:none}
   .act{padding:12px 4px}
@@ -1079,11 +1074,9 @@ button.page-name:hover{color:var(--vio)}
   <div class="modal wide">
     <div class="modal-head"><h2>Turno em foto</h2><span class="chip gold">sem limite de caracteres</span>
       <button class="x" data-close aria-label="Fechar">✕</button></div>
-    <p class="small muted">Escolha a foto da cena, escreva o turno inteiro embaixo e publique. Quem lê continua a cena nos comentários, como o próximo turno.</p>
-    <label class="lbl">Foto da cena</label>
-    <div class="scene-pick" id="scenePick"></div>
+    <p class="small muted">Escreva o turno inteiro embaixo e publique. Quem lê continua a cena nos comentários, como o próximo turno.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
-      <span class="small muted">Ou suba uma foto sua — ela aparece abaixo do texto do turno.</span>
+      <span class="small muted">Anexe uma foto sua (opcional) — ela aparece abaixo do texto do turno.</span>
       <label class="btn line sm" for="editorPhotoFile">📷 Anexar foto</label>
       <input type="file" id="editorPhotoFile" accept="image/*" hidden>
     </div>
@@ -3219,18 +3212,8 @@ $("#quickPhotoFile").addEventListener("change",function(){
 $("#editorPhotoFile").addEventListener("change",function(){
   readPhotoFile(this,function(data){editorPhoto=data;renderEditorPhotoPreview();});
 });
-var editorScene="taverna";
-function renderScenePick(){
-  $("#scenePick").innerHTML=SCENES.map(function(s){
-    return '<button type="button" class="'+(editorScene===s[0]?"on":"")+'" data-scene="'+s[0]+'" aria-label="'+esc(s[1])+'">'
-      +sceneSVG(s[0],s[1])+"</button>";
-  }).join("")+'<button type="button" class="'+(editorScene===""?"on":"")+'" data-scene="" style="min-height:64px;background:var(--vio-soft);color:var(--vio);font-weight:700;border-radius:16px">Sem foto</button>';
-  $$("[data-scene]").forEach(function(b){b.addEventListener("click",function(){
-    editorScene=b.getAttribute("data-scene"); renderScenePick();
-  })});
-}
 function openEditor(commId,charId){
-  fillComposerSelects(); renderScenePick();
+  fillComposerSelects();
   if(commId)$("#editorComm").value=commId;
   $("#editorAs").value=charId||(activeProfile==="me"?"":activeProfile);
   $("#editorOverlay").classList.add("open");
@@ -3243,11 +3226,10 @@ $("#editorText").addEventListener("input",function(){
 $("#editorPublish").addEventListener("click",function(){
   var txt=$("#editorText").value.trim();
   if(!txt){toast("O turno está vazio. Escreva a cena primeiro.");$("#editorText").focus();return}
-  var cap=SCENES.filter(function(s){return s[0]===editorScene})[0];
   var tags=$("#editorTags").value.trim().split(/\s+/).filter(Boolean)
     .map(function(t){return t[0]==="#"?t:"#"+t});
   publishPost({text:txt,title:$("#editorTitle").value.trim(),charId:$("#editorAs").value||null,
-    comm:$("#editorComm").value||null,scene:editorScene||null,sceneCap:cap?cap[1]:"",photo:editorPhoto,tags:tags});
+    comm:$("#editorComm").value||null,photo:editorPhoto,tags:tags});
   $("#editorOverlay").classList.remove("open");
   $("#editorText").value="";$("#editorTitle").value="";$("#editorTags").value="";
   editorPhoto=null; $("#editorPhotoFile").value=""; renderEditorPhotoPreview();
