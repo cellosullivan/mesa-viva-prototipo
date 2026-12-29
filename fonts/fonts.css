@@ -1,0 +1,5 @@
+/* Fontes locais (S28): Outfit e Literata em WOFF2 variável, sem
+   requisição ao Google Fonts — nenhum IP sai para rastreador. */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:100 900;font-display:swap;src:url('outfit-400.woff2') format('woff2');}
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('literata-400.woff2') format('woff2');}
+@font-face{font-family:'Literata';font-style:italic;font-weight:200 900;font-display:swap;src:url('literata-400-italic.woff2') format('woff2');}

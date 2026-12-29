@@ -14,6 +14,11 @@
   caso no jogo e isso aparece no perfil dele), emitir o evento aqui:
   window.dispatchEvent(new CustomEvent('mesaViva:missao', {detail:{jogo:'cafe', tipo:'missao'|'caso'|'desbloqueio', titulo, descricao}}))
   e o site escuta e registra no perfil/personagem. Ver função emitMissao() no script.
+
+  AVISO DE SEGURANÇA (S30): 'mesaViva:missao' é um gancho COSMÉTICO e FORJÁVEL —
+  qualquer pessoa pode dispará-lo pelo console do navegador. Ele NUNCA pode ser
+  fonte de verdade para badge, cargo, XP ou qualquer recompensa com valor no
+  site, e NÃO existe endpoint de validação para ele (não criar um falso).
 -->
 <style>
   :root{
@@ -116,7 +121,7 @@
   .order{
     position:absolute; left:50%; transform:translateX(-50%); bottom:158px; z-index:3;
     background:var(--cream); color:#2a1a3a; border-radius:14px; padding:6px 10px;
-    font-size:1.05rem; font-weight:700; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.45);
+    font-size:1.05rem; font-weight:700; max-width:calc(100% - 8px); text-align:center; line-height:1.25; overflow-wrap:break-word; box-shadow:0 4px 12px rgba(0,0,0,.45);
     animation:pop .25s ease-out;
   }
   .order::after{content:""; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); border:7px solid transparent; border-top-color:var(--cream); border-bottom:0}
@@ -158,7 +163,6 @@
   .tray .slot.full{border-style:solid; border-color:var(--gold); background:#2c1c52; cursor:pointer}
   .tray .slot.sel{box-shadow:0 0 0 3px var(--gold2)}
   .tray .slot .nm{position:absolute; bottom:2px; left:0; right:0; font-size:.58rem; text-align:center; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px}
-  .tray .slot .modding{position:absolute; inset:0; border-radius:12px; background:rgba(0,0,0,.45); display:grid; place-items:center; font-size:.7rem; color:#fff}
   .hint{font-size:.8rem; color:var(--muted); margin-top:6px}
   .toques{display:none; gap:6px; margin-top:8px; flex-wrap:wrap}
   .toques.on{display:flex}
@@ -237,15 +241,12 @@
     animation:floatUp 1.1s ease-out forwards; text-shadow:0 2px 4px #000;
   }
   @keyframes floatUp{from{opacity:1; transform:translateY(0)}to{opacity:0; transform:translateY(-46px)}}
-  .steam{position:absolute; font-size:1rem; opacity:0; animation:steam 2.4s ease-out infinite}
-  @keyframes steam{0%{opacity:0; transform:translateY(0)}30%{opacity:.7}100%{opacity:0; transform:translateY(-26px)}}
   .shake{animation:shake .35s}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-  .hidden{display:none !important}
 
   @media (max-width:640px){
     .stations{grid-template-columns:1fr}
-    .recipes{grid-template-columns:1fr 1fr}
+    .recipes{grid-template-columns:1fr}
     .seat{min-height:132px}
     .cust .av{width:72px; height:72px}
     .order{bottom:138px; font-size:.95rem}
@@ -275,6 +276,7 @@
       <button class="btn sm" id="btnShop">🛒 Loja</button>
       <button class="btn sm ghost" id="btnHelp">Como jogar</button>
       <button class="btn sm ghost" id="btnSound" title="Som">🔔</button>
+      <button class="btn sm ghost" id="btnPause" title="Pausar o jogo">⏸ Pausar</button>
     </div>
   </header>
 
@@ -325,7 +327,7 @@
 </div>
 
 <!-- Loja -->
-<div class="overlay" id="ovShop">
+<div class="overlay" id="ovShop" role="dialog" aria-modal="true" aria-label="Loja da Taverna">
   <div class="sheet">
     <button class="x" data-close="ovShop">✕</button>
     <h2>🛒 Loja da Taverna</h2>
@@ -335,7 +337,7 @@
 </div>
 
 <!-- Fim de dia -->
-<div class="overlay" id="ovDay">
+<div class="overlay" id="ovDay" role="dialog" aria-modal="true" aria-label="Fim do dia">
   <div class="sheet">
     <h2 id="dayTitle">Fim do dia</h2>
     <div class="stars" id="dayStars"></div>
@@ -348,7 +350,7 @@
 </div>
 
 <!-- Ajuda -->
-<div class="overlay" id="ovHelp">
+<div class="overlay" id="ovHelp" role="dialog" aria-modal="true" aria-label="Como jogar">
   <div class="sheet">
     <button class="x" data-close="ovHelp">✕</button>
     <h2>Como jogar</h2>
@@ -360,13 +362,15 @@
       <p>✨ <b>Toque final:</b> se o pedido pede "com mel" ou outro toque, selecione o item na bandeja e toque no toque certo antes de servir.</p>
       <p>🪙 <b>Ganhe moedas</b> e gaste na loja: receitas novas mudam os pedidos, equipamentos deixam tudo mais rápido e a decoração atrai clientes novos.</p>
       <p>📜 <b>Missões do dia</b> mudam todo dia. <b>Eventos</b> aparecem no meio do dia: rush, VIP, crítico, chuva e máquina quebrada.</p>
-      <p>🌙 O dia termina quando o relógio zera e todos os clientes forem atendidos.</p>
+      <p>⏸ <b>Pausa:</b> o jogo pausa sozinho quando você abre a loja ou a ajuda, troca de aba ou aperta o botão Pausar.</p>
+      <p>🌙 O dia termina quando o relógio zera, todos os clientes forem atendidos e não houver nenhum preparo em andamento — <b>preparos em andamento bloqueiam o fim do dia</b>, então não comece nada no último segundo.</p>
+      <p>🔧 Se a máquina quebrar, os preparos de bebida <i>em andamento</i> também ficam lentos; 🌧️ na chuva, a paciência de todo mundo cai mais devagar.</p>
     </div>
   </div>
 </div>
 
 <!-- Início -->
-<div class="overlay" id="ovStart">
+<div class="overlay" id="ovStart" role="dialog" aria-modal="true" aria-label="Início do jogo">
   <div class="sheet" style="text-align:center">
     <h2 id="startTitle">Bem-vindo ao Café da Taverna!</h2>
     <p class="muted" id="startText" style="margin:10px 0 18px; line-height:1.6"></p>
@@ -376,7 +380,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -395,7 +399,9 @@ function mulberry32(a){ return function(){ a|=0; a = a+0x6D2B79F5|0;
   return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
 const rng = mulberry32((Date.now() ^ 0x9e3779b9) >>> 0); /* aleatório da sessão */
 function dayKey(d){ const x = d || new Date(); return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate(); }
-function dailyRng(){ return mulberry32(hashStr("cafe-da-taverna:"+dayKey())); } /* mesma semente -> mesmo dia para todo mundo */
+/* B37: o RNG diário vive em S.dayRng (criado em newSession) — UM único
+   gerador compartilhado por missões e eventos, nada de dois geradores
+   diários com a mesma semente. */
 const pick = (r, arr) => arr[Math.floor(r()*arr.length)];
 const pickW = (r, items) => { let tot = items.reduce((s,i)=>s+i.w,0), x = r()*tot;
   for (const it of items){ x -= it.w; if (x <= 0) return it; } return items[items.length-1]; };
@@ -468,7 +474,7 @@ const EVENTS = [
 /* Modelos de missões diárias — a semente do dia escolhe 3 */
 const MISSION_MODELS = [
   {id:"perfect", mk:(r,day)=>({n:2+Math.floor(r()*3)}), text:m=>`Sirva ${m.n} pedidos perfeitos`, reward:m=>15+m.n*5, metric:"perfects"},
-  {id:"earn",    mk:(r,day)=>({n:60+day*20+Math.floor(r()*40)}), text:m=>`Ganhe ${m.n} moedas hoje`, reward:m=>20+Math.floor(m.n/5), metric:"earned"},
+  {id:"earn",    mk:(r)=>({n:60+Math.floor(r()*40)}), text:m=>`Ganhe ${m.n} moedas hoje`, reward:m=>20+Math.floor(m.n/5), metric:"earned"}, /* B37: alvo sem P.day — o dia 1 precisa ser possível */
   {id:"serve",   mk:(r,day)=>({n:6+Math.floor(r()*5)}), text:m=>`Atenda ${m.n} clientes hoje`, reward:m=>20+m.n*3, metric:"served"},
   {id:"drink",   mk:(r,day)=>{const d = pick(r, DRINKS.filter(x=>x.unlock===0 || P.unlocked.includes(x.id))); return {n:2+Math.floor(r()*2), drink:d};},
     text:m=>`Sirva ${m.n} ${m.drink.name}${m.n>1?"s":""}`, reward:m=>15+m.n*5, metric:"drinkCount"},
@@ -485,16 +491,62 @@ let P = null;        /* progresso persistente */
 
 function freshProgress(){
   return { day:1, coins:25, unlocked:["cafe"], equip:[], decor:[],
-           bestStars:0, bestEarned:0, totalServed:0, totalPerfects:0 };
+           bestStars:0, bestEarned:0, totalServed:0, totalPerfects:0, muted:false };
+}
+/* B39: validação de esquema na carga — save inválido é descartado com
+   aviso, nunca bricka o jogo. Ids desconhecidos são filtrados. */
+let saveInvalid = false; /* true quando o save carregado estava corrompido */
+const KNOWN_IDS = {
+  unlocked: new Set([...DRINKS.map(d=>d.id), ...SNACKS.map(s=>s.id)]),
+  equip: new Set(["moedor","forno","balcao","bancada","mesa"]),
+  decor: new Set(["plantas","luzes","bardo","tapete"]),
+};
+const isIntIn = (n,a,b) => Number.isInteger(n) && n >= a && n <= b;
+function cleanIdList(arr, known){
+  if (!Array.isArray(arr)) return null;
+  const out = [];
+  for (const x of arr){ if (typeof x === "string" && known.has(x) && !out.includes(x)) out.push(x); }
+  return out;
+}
+function validateProgress(p){
+  if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+  if (!isIntIn(p.day, 1, 365) || !isIntIn(p.coins, 0, 999999)) return null;
+  const unlocked = cleanIdList(p.unlocked, KNOWN_IDS.unlocked);
+  const equip = cleanIdList(p.equip, KNOWN_IDS.equip);
+  const decor = cleanIdList(p.decor, KNOWN_IDS.decor);
+  if (!unlocked || !unlocked.includes("cafe") || !equip || !decor) return null;
+  if (!isIntIn(p.bestStars,0,3) || !isIntIn(p.bestEarned,0,999999) ||
+      !isIntIn(p.totalServed,0,999999) || !isIntIn(p.totalPerfects,0,999999)) return null;
+  return { day:p.day, coins:p.coins, unlocked, equip, decor,
+           bestStars:p.bestStars, bestEarned:p.bestEarned,
+           totalServed:p.totalServed, totalPerfects:p.totalPerfects,
+           muted: typeof p.muted === "boolean" ? p.muted : false };
 }
 function loadProgress(){
-  try { const raw = localStorage.getItem(SAVE_KEY);
-    if (raw){ const p = JSON.parse(raw); if (p && typeof p.day === "number") return p; } } catch(e){}
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw){
+      const p = validateProgress(JSON.parse(raw));
+      if (p) return p;
+      saveInvalid = true; /* JSON válido, esquema inválido */
+    }
+  } catch(e){ saveInvalid = true; /* JSON quebrado */ }
   return freshProgress();
 }
-function saveProgress(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); } catch(e){} }
+let saveWarned = false;
+function saveProgress(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); saveWarned = false; }
+  catch(e){
+    /* B39: nunca engolir erro de save em silêncio. */
+    console.warn("Café da Taverna: não consegui salvar o progresso.", e);
+    if (!saveWarned){ saveWarned = true; toast("⚠️ Não consegui salvar o progresso — o armazenamento pode estar cheio ou bloqueado."); }
+  }
+}
+/* B38: save com debounce — todo ganho de moeda agenda um save. */
+let saveTimer = null;
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveProgress, 500); }
 function has(x, arr){ return arr.includes(x); }
-function drinkTimeMult(){ let m = 1; if (has("moedor", P.equip)) m *= 0.75; if (S.event && S.event.id==="broken") m *= 2; return m; }
+function drinkTimeMult(){ let m = 1; if (has("moedor", P.equip)) m *= 0.75; return m; } /* B40: "broken" não entra aqui — ele desacelera os preparos no tick, inclusive os já em andamento */
 function snackTimeMult(){ let m = 1; if (has("forno", P.equip)) m *= 0.70; return m; }
 function drinkSlots(){ return 2 + (has("balcao", P.equip) ? 1 : 0); }
 function snackSlots(){ return 1 + (has("bancada", P.equip) ? 1 : 0); }
@@ -508,10 +560,13 @@ function newSession(){
     running:false, over:false, timeLeft:DAY_LEN, elapsed:0,
     customers:[], jobs:[], tray:[], selTray:null, selCust:null,
     served:0, happy:0, angry:0, earned:0, perfects:0, vipServed:0, snacks:0,
-    drinkCount:{}, metrics:{},
+    drinkCount:{},
     missions:[], events:[], event:null, eventLeft:0,
-    spawnIn:2.5, spawnTotal:0, spawnMax:9 + P.day, spawned:0,
-    muted:false, lastTick:0,
+    spawnIn:2.5, spawnMax:9 + P.day, spawned:0,
+    criticFail:false, paused:false, hiddenPaused:false,
+    /* B37: UM único RNG diário, compartilhado por missões e eventos. */
+    dayRng: mulberry32(hashStr("cafe-da-taverna:"+dayKey())),
+    lastTick:0,
   };
   genMissions(); genEvents(); renderAll();
 }
@@ -580,7 +635,7 @@ function genOrder(){
   const drinks = DRINKS.filter(d => P.unlocked.includes(d.id));
   const drink = pickW(rng, drinks.map(d => ({...d, w: d.rare ? 2 : 10})));
   const snacks = SNACKS.filter(s => P.unlocked.includes(s.id));
-  const snack = snacks.length && rng() < (0.35 + P.day*0.02) ? pick(rng, snacks) : null;
+  const snack = snacks.length && rng() < Math.min(0.35 + P.day*0.02, 0.9) ? pick(rng, snacks) : null; /* B37: chance com teto 0.9 (passava de 1.0 no dia 33) */
   const mod = (P.day >= 3 && rng() < 0.30) ? pick(rng, MODS) : null;
   return { drink: drink.id, snack: snack ? snack.id : null, mod: mod ? mod.id : null,
            rare: !!(drink.rare || (snack && rng() < 0.1)) };
@@ -592,13 +647,18 @@ function orderLabel(o){
   return { drink:d, snack:s, mod:m };
 }
 function genMissions(){
-  const r = dailyRng();
-  const pool = [...MISSION_MODELS];
+  const r = S.dayRng; /* B37: mesmo RNG diário dos eventos */
+  /* B28: missão de comida só entra no pool se alguma comida estiver desbloqueada. */
+  const pool = MISSION_MODELS.filter(m =>
+    m.id !== "snack" || SNACKS.some(s => P.unlocked.includes(s.id)));
   const chosen = [];
   while (chosen.length < 3 && pool.length){
     const i = Math.floor(r()*pool.length);
     const model = pool.splice(i,1)[0];
     const params = model.mk(r, P.day);
+    /* B28: "atenda N clientes" nunca pede mais do que dá para atender no
+       dia (spawnMax - 2 deixa folga para VIP/crítico/eventos). */
+    if (model.id === "serve") params.n = Math.min(params.n, S.spawnMax - 2);
     const m = { id:model.id, text:model.text(params), target: model.target !== undefined ? model.target : params.n,
                 metric:model.metric, reward:model.reward(params), done:false,
                 drink: params.drink ? params.drink.id : null };
@@ -607,13 +667,17 @@ function genMissions(){
   S.missions = chosen;
 }
 function genEvents(){
-  const r = dailyRng();
+  const r = S.dayRng; /* B37: mesmo RNG diário das missões */
   const pool = [...EVENTS];
   const n = P.day >= 2 ? 2 : 1;
   const evs = [];
   for (let i=0;i<n;i++){
     const e = pool.splice(Math.floor(r()*pool.length),1)[0];
     evs.push({ ...e, at: 25 + r()*95 });
+  }
+  /* B28: se há missão de VIP, o dia TEM que trazer um VIP. */
+  if (S.missions.some(m => m.metric === "vipServed") && !evs.some(e => e.id === "vip")){
+    evs[0] = { ...EVENTS.find(e => e.id === "vip"), at: 25 + r()*95 };
   }
   evs.sort((a,b)=>a.at-b.at);
   S.events = evs;
@@ -623,7 +687,7 @@ function genEvents(){
 /* Regra: todo som do sistema tem que ser discreto, grave e baixo. */
 let audioCtx = null;
 function blip(freq, dur, vol){
-  if (S && S.muted) return;
+  if (P && P.muted) return; /* B40: mudo persistido no save */
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
@@ -644,18 +708,29 @@ const sndBad    = () => blip(220, 0.25, 0.03);
 /* ================= eventos futuros (plug) ================= */
 /* PONTO DE PLUG FUTURO: interligar jogo e perfil do Mesa Viva.
    Quando uma missão for cumprida, chamar emitMissao({tipo, titulo, descricao}).
-   O site vai escutar 'mesaViva:missao' e registrar no perfil/personagem. */
+   O site vai escutar 'mesaViva:missao' e registrar no perfil/personagem.
+   AVISO DE SEGURANÇA (S30): esse gancho é COSMÉTICO e FORJÁVEL por qualquer
+   um via console. Ele NUNCA pode ser fonte de verdade para badge, cargo, XP
+   ou qualquer recompensa com valor no site, e NÃO existe endpoint de
+   validação para ele — não criar um falso. Recompensa de verdade exigiria
+   validação no servidor, fora deste arquivo. */
 function emitMissao(detail){
   try { window.dispatchEvent(new CustomEvent("mesaViva:missao", { detail: { jogo:"cafe", ...detail } })); } catch(e){}
 }
-</script>
-
-<script>
-"use strict";
 /* ================= renderização ================= */
+/* B40/X13: fila de toasts — um aviso nunca sobrescreve outro no meio. */
+const toastQueue = [];
+let toastBusy = false;
 function toast(msg, ms){
+  toastQueue.push({ msg, ms: ms || 2600 });
+  pumpToast();
+}
+function pumpToast(){
+  if (toastBusy || !toastQueue.length) return;
+  toastBusy = true;
+  const { msg, ms } = toastQueue.shift();
   const t = $("#toast"); t.textContent = msg; t.classList.add("on");
-  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("on"), ms || 2600);
+  setTimeout(()=>{ t.classList.remove("on"); toastBusy = false; pumpToast(); }, ms);
 }
 function floatText(x, y, txt){
   const el = document.createElement("div");
@@ -684,21 +759,23 @@ function renderSeats(){
     seat.dataset.seat = i;
     if (c){
       const o = orderLabel(c.order);
-      const mood = c.patience/c.maxPat > 0.6 ? "🙂" : c.patience/c.maxPat > 0.3 ? "😐" : "😟";
+      const mood = c.patience/c.maxPat > 0.6 ? "🙂 calmo" : c.patience/c.maxPat > 0.3 ? "😐 impaciente" : "😟 bravo"; /* U20: paciência também em texto, não só cor */
       const parts = [];
       parts.push(`<span class="${c.parts.drink ? "done" : ""}">${o.drink.icon} ${esc(o.drink.name)}</span>`);
       if (o.snack) parts.push(`<span class="${c.parts.snack ? "done" : ""}">${o.snack.icon} ${esc(o.snack.name)}</span>`);
       seat.innerHTML = `
         <div class="order">${parts.join(" + ")}${o.mod ? `<span class="mod">✨ ${esc(o.mod.name)}</span>` : ""}</div>
-        <div class="cust ${c.vip ? "vip" : ""} ${c.critic ? "critic" : ""} ${S.selCust===c.uid ? "sel" : ""}" data-uid="${c.uid}">
+        <div class="cust ${c.vip ? "vip" : ""} ${c.critic ? "critic" : ""} ${S.selCust===c.uid ? "sel" : ""}" data-uid="${c.uid}" role="button" tabindex="0" aria-label="${esc("Cliente " + c.name + ". Pedido: " + orderText(c.order) + ". Paciência " + Math.round(c.patience/c.maxPat*100) + "%.")}">
           <div class="av">${avatarSVG(c)}</div>
           <div class="nm">${esc(c.name)}</div>
           <div class="tp">${c.vip ? "👑 VIP · " : ""}${c.critic ? "🧐 Crítico · " : ""}${c.order.rare ? "⭐ pedido especial" : "cliente"}</div>
-          <div class="pat"><i data-pat="${c.uid}" style="width:${Math.round(c.patience/c.maxPat*100)}%"></i></div>
+          <div class="pat" role="img" aria-label="Paciência ${Math.round(c.patience/c.maxPat*100)}%"><i data-pat="${c.uid}" style="width:${Math.round(c.patience/c.maxPat*100)}%"></i></div>
           <div class="mood">${mood}</div>
         </div>
         <div class="stool"></div>`;
-      seat.querySelector(".cust").addEventListener("click", ev => onCustomerClick(c, ev));
+      const custEl = seat.querySelector(".cust");
+      custEl.addEventListener("click", ev => onCustomerClick(c, ev));
+      custEl.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); onCustomerClick(c, ev); } });
     } else {
       seat.innerHTML = `<div class="stool"></div>`;
     }
@@ -730,7 +807,7 @@ function renderRecipes(){
 function renderJobs(){
   const mk = kind => S.jobs.filter(j=>j.kind===kind).map(j =>
     `<div class="job ${S.event && S.event.id==="broken" && kind==="drink" ? "broken" : ""}">
-      ${j.icon} ${esc(j.name)} — ${Math.ceil(j.left)}s
+      ${j.icon} ${esc(j.name)} — ${j.ready ? "pronto! aguardando espaço na bandeja" : Math.ceil(j.left) + "s"}
       <div class="bar"><i style="width:${Math.round((1 - j.left/j.total)*100)}%"></i></div>
     </div>`).join("");
   $("#drinkJobs").innerHTML = mk("drink");
@@ -744,9 +821,13 @@ function renderTray(){
     const slot = document.createElement("div");
     slot.className = "slot" + (it ? " full" : "") + (S.selTray===i ? " sel" : "");
     if (it){
-      slot.innerHTML = `<span>${it.icon}</span><span class="nm">${esc(it.name)}${it.mod ? " ✨" : ""}</span>
-        ${it.modding ? `<span class="modding">✨ ${Math.ceil(it.modding.left)}s</span>` : ""}`;
-      slot.addEventListener("click", () => { S.selTray = (S.selTray===i ? null : i); sndClick(); renderTray(); renderToques(); });
+      slot.innerHTML = `<span>${it.icon}</span><span class="nm">${esc(it.name)}${it.mod ? " ✨" : ""}</span>`;
+      slot.setAttribute("role", "button");
+      slot.setAttribute("tabindex", "0");
+      slot.setAttribute("aria-label", "Item da bandeja: " + it.name + (it.mod ? ", com toque" : "") + ". Toque para selecionar.");
+      const pickSlot = () => { S.selTray = (S.selTray===i ? null : i); sndClick(); renderTray(); renderToques(); };
+      slot.addEventListener("click", pickSlot);
+      slot.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); pickSlot(); } });
     }
     tray.appendChild(slot);
   }
@@ -755,7 +836,7 @@ function renderTray(){
 function renderToques(){
   const box = $("#toques");
   const it = S.selTray !== null ? S.tray[S.selTray] : null;
-  if (!it || it.kind !== "drink" || it.mod || it.modding){ box.classList.remove("on"); box.innerHTML = `<span class="lbl">Toque final no item selecionado:</span>`; return; }
+  if (!it || it.kind !== "drink" || it.mod){ box.classList.remove("on"); box.innerHTML = `<span class="lbl">Toque final no item selecionado:</span>`; return; }
   box.classList.add("on");
   box.innerHTML = `<span class="lbl">Toque final no item selecionado:</span>` +
     MODS.map(m => `<button class="chipbtn" data-mod="${m.id}">✨ ${esc(m.name)} (+${m.price})</button>`).join("");
@@ -826,22 +907,31 @@ function startJob(kind, id){
   if (!S.running) return;
   const list = kind === "drink" ? DRINKS : SNACKS;
   const r = list.find(x => x.id === id);
+  /* B40: só receita desbloqueada (nunca confiar só no botão desabilitado). */
+  if (!r || !P.unlocked.includes(r.id)){ toast("Essa receita ainda está bloqueada na loja."); return; }
   const slots = kind === "drink" ? drinkSlots() : snackSlots();
   if (S.jobs.filter(j => j.kind === kind).length >= slots){ toast("Sem espaço nessa estação!"); return; }
   const time = r.time * (kind === "drink" ? drinkTimeMult() : snackTimeMult());
   S.jobs.push({ kind, id:r.id, name:r.name, icon:r.icon, total:time, left:time });
   sndClick(); renderRecipes(); renderJobs();
 }
+/* B33: o toque final é aplicado NA HORA (sem timer que possa se perder
+   se o jogador servir antes). O custo do toque já entra no valor do pedido
+   na hora de servir — nada é cobrado duas vezes. */
 function applyMod(item, modId){
-  if (item.mod || item.modding) return;
-  item.modding = { mod: modId, left: 1.5 };
-  sndClick(); renderTray();
+  if (item.mod) return;
+  if (!MODS.some(m => m.id === modId)) return;
+  item.mod = modId;
+  sndClick(); renderTray(); renderToques();
 }
 function serveCustomer(c, item, ev){
   const o = c.order;
   const isDrink = item.kind === "drink";
   const wantId = isDrink ? o.drink : o.snack;
   if (!wantId){ toast("Esse cliente não pediu isso."); return; }
+  /* B32: o mesmo pedido não pode ser servido duas vezes para farmar missão. */
+  if (isDrink && c.parts.drink){ toast("Esse pedido já foi servido."); return; }
+  if (!isDrink && c.parts.snack){ toast("Essa comida já foi servida."); return; }
   if (item.id !== wantId){
     c.patience = Math.max(0, c.patience - 10);
     sndBad();
@@ -859,8 +949,8 @@ function serveCustomer(c, item, ev){
   if (patPct >= 0.7 && (!o.mod || item.mod === o.mod)) { quality = "perfect"; tipK = 1.5; }
   else if (patPct >= 0.4) { quality = "good"; tipK = 1.0; }
   c.parts[isDrink ? "drink" : "snack"] = true;
-  if (isDrink){ S.metrics.drinkCount = S.metrics.drinkCount || {}; S.metrics.drinkCount[item.id] = (S.metrics.drinkCount[item.id]||0)+1; }
-  else { S.snacks++; S.metrics.snacks = (S.metrics.snacks||0)+1; }
+  if (isDrink){ S.drinkCount[item.id] = (S.drinkCount[item.id]||0)+1; }
+  else { S.snacks++; }
   S.tray.splice(S.tray.indexOf(item), 1);
   S.selTray = null;
   const done = (!o.snack || c.parts.snack) && c.parts.drink;
@@ -870,10 +960,10 @@ function serveCustomer(c, item, ev){
     const tip = Math.round(full * 0.4 * c.tipMult * tipK * tipMult());
     const total = full + tip;
     pay(total, c, quality);
-    S.served++; S.metrics.served = (S.metrics.served||0)+1;
-    if (quality === "perfect"){ S.perfects++; S.metrics.perfects = (S.metrics.perfects||0)+1; }
-    if (c.vip){ S.vipServed++; S.metrics.vipServed = (S.metrics.vipServed||0)+1; }
-    if (c.critic && quality === "perfect"){ P.coins += 50; S.earned += 50; toast("🌟 O crítico amou! +50 moedas de fama."); }
+    S.served++;
+    if (quality === "perfect"){ S.perfects++; }
+    if (c.vip){ S.vipServed++; }
+    if (c.critic && quality === "perfect"){ gainCoins(50); toast("🌟 O crítico amou! +50 moedas de fama."); } /* B34: +50 via pay/gainCoins, não direto */
     if (c.critic && quality !== "perfect"){ S.criticFail = true; toast("🧐 O crítico não gostou… a fama da taverna caiu."); }
     S.happy++;
     removeCustomer(c, true);
@@ -886,9 +976,18 @@ function serveCustomer(c, item, ev){
   checkMissions();
   renderTray(); renderToques(); renderRecipes(); renderSeats(); renderStats();
 }
+/* B29: FONTE ÚNICA de moedas. Todo ganho passa por gainCoins():
+   P.coins (persistente) e S.earned (ganho do dia) só mudam aqui.
+   O objeto duplicado de métricas foi eliminado — os contadores do dia vivem direto em S.*. */
+function gainCoins(n){
+  n = Math.floor(n) || 0;
+  if (n <= 0) return;
+  P.coins += n; S.earned += n;
+  saveSoon(); /* B38: salva (debounced) a cada ganho de moeda */
+  renderStats();
+}
 function pay(amount, c, quality){
-  P.coins += amount; S.earned += amount;
-  S.metrics.earned = (S.metrics.earned||0) + amount;
+  gainCoins(amount);
   const label = quality === "perfect" ? "✨ Perfeito! " : quality === "good" ? "😊 " : "";
   coinFloat(label + "+" + amount + " 🪙");
 }
@@ -896,11 +995,19 @@ function removeCustomer(c, happy){
   const el = document.querySelector(`[data-uid="${c.uid}"]`);
   if (el){ el.classList.add("leaving"); }
   setTimeout(()=>{ S.customers = S.customers.filter(x => x.uid !== c.uid); renderSeats(); }, happy ? 350 : 150);
-  if (!happy){ S.angry++; S.metrics.angry = (S.metrics.angry||0)+1; }
+  if (!happy){
+    S.angry++;
+    /* B34: crítico que sai bravo também derruba a avaliação do dia. */
+    if (c.critic) S.criticFail = true;
+  }
 }
 function buyItem(id){
   const it = SHOP.find(x => x.id === id);
   if (!it || P.coins < it.cost) return;
+  /* B40: sem comprar duas vezes o mesmo item. */
+  const owned = it.kind === "recipe" ? P.unlocked.includes(it.target)
+    : it.kind === "equip" ? P.equip.includes(it.target) : P.decor.includes(it.target);
+  if (owned){ toast("Você já comprou isso."); return; }
   P.coins -= it.cost;
   if (it.kind === "recipe") P.unlocked.push(it.target);
   if (it.kind === "equip") P.equip.push(it.target);
@@ -914,25 +1021,25 @@ function buyItem(id){
 function missionProgress(m){
   if (m.done) return "";
   switch (m.metric){
-    case "perfects": return `${Math.min(S.metrics.perfects||0, m.target)}/${m.target}`;
-    case "earned":   return `${Math.min(S.metrics.earned||0, m.target)}/${m.target}`;
-    case "served":   return `${Math.min(S.metrics.served||0, m.target)}/${m.target}`;
-    case "drinkCount": return `${Math.min(S.metrics.drinkCount?.[m.drink]||0, m.target)}/${m.target}`;
+    case "perfects": return `${Math.min(S.perfects||0, m.target)}/${m.target}`;
+    case "earned":   return `${Math.min(S.earned||0, m.target)}/${m.target}`;
+    case "served":   return `${Math.min(S.served||0, m.target)}/${m.target}`;
+    case "drinkCount": return `${Math.min(S.drinkCount?.[m.drink]||0, m.target)}/${m.target}`;
     case "snacks":   return `${Math.min(S.snacks||0, m.target)}/${m.target}`;
-    case "angry":    return (S.metrics.angry||0) === 0 ? "0 bravos" : "falhou";
-    case "vipServed": return `${Math.min(S.metrics.vipServed||0, 1)}/1`;
+    case "angry":    return (S.angry||0) === 0 ? "0 bravos" : "falhou";
+    case "vipServed": return `${Math.min(S.vipServed||0, 1)}/1`;
   }
   return "";
 }
 function missionDone(m){
   switch (m.metric){
-    case "perfects": return (S.metrics.perfects||0) >= m.target;
-    case "earned":   return (S.metrics.earned||0) >= m.target;
-    case "served":   return (S.metrics.served||0) >= m.target;
-    case "drinkCount": return (S.metrics.drinkCount?.[m.drink]||0) >= m.target;
+    case "perfects": return (S.perfects||0) >= m.target;
+    case "earned":   return (S.earned||0) >= m.target;
+    case "served":   return (S.served||0) >= m.target;
+    case "drinkCount": return (S.drinkCount?.[m.drink]||0) >= m.target;
     case "snacks":   return (S.snacks||0) >= m.target;
     case "angry":    return false; /* só vale no fim do dia */
-    case "vipServed": return (S.metrics.vipServed||0) >= 1;
+    case "vipServed": return (S.vipServed||0) >= 1;
   }
   return false;
 }
@@ -940,7 +1047,7 @@ function checkMissions(){
   for (const m of S.missions){
     if (!m.done && missionDone(m)){
       m.done = true;
-      P.coins += m.reward; S.earned += m.reward;
+      gainCoins(m.reward);
       toast(`📜 Missão cumprida: ${m.text} (+${m.reward} 🪙)`);
       sndCoin();
       emitMissao({ tipo:"missao", titulo:m.text, descricao:`Missão do dia cumprida no Café da Taverna (dia ${P.day}).` });
@@ -951,15 +1058,24 @@ function checkMissions(){
 
 /* ================= eventos ================= */
 function triggerEvent(ev){
-  S.event = ev; S.eventLeft = ev.dur;
+  /* B31: evento com cliente (VIP/crítico/regular) só dispara se houver
+     assento livre — sem assento, o evento é adiado (não some). */
   if (ev.id === "vip" || ev.id === "critic" || ev.id === "regular"){
+    const free = freeSeat();
+    if (free === -1){
+      ev.fired = false;
+      ev.at = S.elapsed + 8; /* tenta de novo em 8s */
+      toast("👑 Alguém importante está a caminho — aguardando uma mesa livre…");
+      return;
+    }
     const c = genCustomer();
     if (ev.id === "vip"){ c.vip = true; c.tipMult *= 2; c.patience *= 0.8; }
     if (ev.id === "critic"){ c.critic = true; c.name = c.name.split(",")[0] + ", o Crítico"; }
     if (ev.id === "regular"){ c.order.rare = true; c.tipMult *= 1.8; c.name = c.name.split(",")[0] + ", o Regular"; }
-    const free = freeSeat();
-    if (free !== -1){ c.seat = free; S.customers.push(c); }
-    S.eventLeft = 6; /* banner visível por 6s */
+    c.seat = free; S.customers.push(c);
+    S.event = ev; S.eventLeft = 6; /* banner visível por 6s */
+  } else {
+    S.event = ev; S.eventLeft = ev.dur;
   }
   renderEvent(); renderSeats();
 }
@@ -971,13 +1087,17 @@ function endEvent(){
   if (S.event && S.event.id === "rain") toast("A chuva passou.");
   S.event = null; S.eventLeft = 0; renderEvent();
 }
-</script>
-
-<script>
-"use strict";
 /* ================= loop do jogo ================= */
 function tick(){
   if (!S || !S.running || S.over) return;
+  /* B35/B36: pausa oficial — botão de pausa, qualquer overlay aberto
+     (Loja, "Como jogar") ou aba oculta. Aba oculta NÃO deixa o jogo
+     rodando devagar (o clamp antigo deixava a 25% da velocidade): pausa. */
+  if (S.paused || anyOverlayOpen() || document.hidden){
+    S.lastTick = Date.now();
+    const cl = $("#clockLabel"); if (cl) cl.textContent = "⏸ Pausado";
+    return;
+  }
   const now = Date.now();
   const dt = Math.min(0.25, (now - (S.lastTick || now)) / 1000);
   S.lastTick = now;
@@ -1020,7 +1140,8 @@ function tick(){
   /* paciência dos clientes */
   for (const c of [...S.customers]){
     if (c.state === "done" || c.state === "leaving") continue;
-    c.patience -= dt;
+    /* B40: chuva deixa a paciência de quem JÁ está na taverna cair mais devagar também. */
+    c.patience -= dt * ((S.event && S.event.id === "rain") ? 0.7 : 1);
     if (c.patience <= 0){
       c.patience = 0;
       c.state = "leaving";
@@ -1042,24 +1163,30 @@ function tick(){
   /* preparos em andamento */
   let jobsChanged = false;
   for (const j of [...S.jobs]){
-    j.left -= dt;
+    /* B40: máquina quebrada deixa lentos também os preparos JÁ em andamento. */
+    const rate = (j.kind === "drink" && S.event && S.event.id === "broken") ? 0.5 : 1;
+    j.left -= dt * rate;
     if (j.left <= 0){
-      S.jobs.splice(S.jobs.indexOf(j), 1);
       if (S.tray.length < 8){
-        S.tray.push({ kind:j.kind, id:j.id, name:j.name, icon:j.icon, mod:null, modding:null });
+        S.jobs.splice(S.jobs.indexOf(j), 1);
+        S.tray.push({ kind:j.kind, id:j.id, name:j.name, icon:j.icon, mod:null });
         toast(`✅ ${j.name} pronto na bandeja!`);
         sndReady();
       } else {
-        toast("Bandeja cheia! Sirva algo antes.");
+        /* B30: bandeja cheia NÃO destrói o item — ele aguarda espaço. */
+        j.ready = true; j.left = 0;
+        if (!j.warned){ j.warned = true; toast("Bandeja cheia! O item pronto está aguardando espaço."); }
       }
       jobsChanged = true;
     }
   }
-  /* toques finais */
-  for (const it of S.tray){
-    if (it.modding){
-      it.modding.left -= dt;
-      if (it.modding.left <= 0){ it.mod = it.modding.mod; it.modding = null; sndClick(); renderTray(); renderToques(); }
+  /* B30: assim que abre espaço, os itens prontos entram na bandeja. */
+  for (const j of [...S.jobs]){
+    if (j.ready && S.tray.length < 8){
+      S.jobs.splice(S.jobs.indexOf(j), 1);
+      S.tray.push({ kind:j.kind, id:j.id, name:j.name, icon:j.icon, mod:null });
+      toast(`✅ ${j.name} foi para a bandeja!`);
+      sndReady(); jobsChanged = true;
     }
   }
   if (jobsChanged){ renderJobs(); renderRecipes(); renderTray(); }
@@ -1071,7 +1198,8 @@ function tick(){
   $("#clockTime").textContent = Math.ceil(S.timeLeft) + "s";
 
   /* fim do dia: relógio zerado e ninguém na taverna */
-  if (S.timeLeft <= 0 && S.customers.length === 0 && S.jobs.length === 0){
+  /* B30: item pronto aguardando espaço não trava o fim do dia (ver endDay). */
+  if (S.timeLeft <= 0 && S.customers.length === 0 && !S.jobs.some(j => !j.ready)){
     endDay();
   }
 }
@@ -1080,20 +1208,26 @@ function tick(){
 function startDay(){
   S.running = true; S.over = false; S.lastTick = Date.now();
   $("#ovStart").classList.remove("on");
+  closeOv("#ovDay"); /* defesa: nunca começar o dia com o overlay de fim de dia aberto (o jogo pausaria para sempre) */
   toast(`☀️ Dia ${P.day} começando! Bom trabalho na taverna.`);
   renderAll();
 }
 function endDay(){
   S.running = false; S.over = true;
+  /* B30: itens prontos aguardando espaço na bandeja não travam o fim do
+     dia — sem cliente para servir, eles são descartados no fechamento. */
+  S.jobs = S.jobs.filter(j => !j.ready);
   /* missão "sem ninguém bravo" só se avalia no fim do dia */
   for (const m of S.missions){
-    if (!m.done && m.metric === "angry" && (S.metrics.angry||0) === 0){
-      m.done = true; P.coins += m.reward; S.earned += m.reward;
+    if (!m.done && m.metric === "angry" && (S.angry||0) === 0){
+      m.done = true; gainCoins(m.reward);
       toast(`📜 Missão cumprida: ${m.text} (+${m.reward} 🪙)`);
       emitMissao({ tipo:"missao", titulo:m.text, descricao:`Missão do dia cumprida no Café da Taverna (dia ${P.day}).` });
     }
   }
-  const ratio = S.served > 0 ? S.happy / S.served : 1;
+  /* B27/X13: estrelas pela proporção de atendidos sobre TODOS que
+     passaram pela taverna — cliente bravo derruba a avaliação. */
+  const ratio = (S.served + S.angry) > 0 ? S.served / (S.served + S.angry) : 1;
   let stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1;
   if (S.criticFail) stars = Math.min(stars, 2);
   if (S.served === 0) stars = 1;
@@ -1119,41 +1253,89 @@ function endDay(){
 }
 
 /* ================= overlays e botões ================= */
+function anyOverlayOpen(){ return $$(".overlay.on").length > 0; } /* B35: overlay aberto = jogo pausado */
 function openOv(id){ $(id).classList.add("on"); }
 function closeOv(id){ $(id).classList.remove("on"); }
 function wireUI(){
   $("#btnShop").addEventListener("click", () => { renderShop(); openOv("#ovShop"); });
   $("#btnDayShop").addEventListener("click", () => { closeOv("#ovDay"); renderShop(); openOv("#ovShop"); });
   $("#btnHelp").addEventListener("click", () => openOv("#ovHelp"));
+  $("#btnPause").addEventListener("click", () => {
+    if (!S.running || S.over) return;
+    S.paused = !S.paused;
+    $("#btnPause").textContent = S.paused ? "▶️ Continuar" : "⏸ Pausar";
+    toast(S.paused ? "⏸ Jogo pausado." : "▶️ Jogo retomado!");
+    renderAll();
+  });
   $("#btnNextDay").addEventListener("click", () => {
     P.day++; saveProgress(); closeOv("#ovDay"); newSession(); startDay();
   });
   $$("[data-close]").forEach(b => b.addEventListener("click", () => closeOv("#" + b.dataset.close)));
   $("#btnSound").addEventListener("click", () => {
-    S.muted = !S.muted;
-    $("#btnSound").textContent = S.muted ? "🔇" : "🔔";
-    if (!S.muted) sndClick();
+    P.muted = !P.muted;
+    $("#btnSound").textContent = P.muted ? "🔇" : "🔔";
+    saveSoon();
+    if (!P.muted) sndClick();
   });
   $("#btnStart").addEventListener("click", startDay);
   $("#btnNewGame").addEventListener("click", () => {
     if (confirm("Começar do zero? Todo o progresso do café será apagado.")){
-      P = freshProgress(); saveProgress(); newSession(); startDay();
+      /* B39: "Começar do zero" funciona mesmo com save quebrado. */
+      try { P = freshProgress(); saveProgress(); }
+      catch(e){ try { localStorage.removeItem(SAVE_KEY); } catch(e2){} P = freshProgress(); }
+      newSession(); startDay();
     }
   });
-  document.addEventListener("visibilitychange", () => { if (S) S.lastTick = Date.now(); });
+  /* U20: Esc fecha Loja e "Como jogar" (não fecha Fim de dia nem Início). */
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape"){ closeOv("#ovShop"); closeOv("#ovHelp"); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!S) return;
+    if (document.hidden){
+      /* B36/B38: aba oculta pausa o jogo e salva o progresso na hora. */
+      if (S.running && !S.over) S.hiddenPaused = true;
+      saveProgress();
+    } else {
+      S.lastTick = Date.now();
+      if (S.hiddenPaused){
+        S.hiddenPaused = false;
+        toast("⏸ O jogo pausou enquanto a aba estava oculta — nada foi perdido.");
+      }
+    }
+  });
+  window.addEventListener("beforeunload", saveProgress); /* B38 */
 }
 
 /* ================= início ================= */
 function init(){
-  P = loadProgress();
-  newSession();
-  wireUI();
+  try {
+    P = loadProgress();
+    newSession();
+    wireUI();
+  } catch (err){
+    /* B39: init nunca bricka o jogo por causa de save quebrado. */
+    console.warn("Café da Taverna: falha ao iniciar — resetando o progresso.", err);
+    try { localStorage.removeItem(SAVE_KEY); } catch(e2){}
+    P = freshProgress(); saveInvalid = true;
+    try { newSession(); wireUI(); }
+    catch (e3){
+      const st = $("#startText");
+      if (st) st.textContent = "Não foi possível iniciar o jogo. Recarregue a página — o progresso foi resetado.";
+      return;
+    }
+  }
   const hasSave = P.day > 1 || P.coins > 25 || P.unlocked.length > 1;
   $("#startTitle").textContent = hasSave ? `Bem-vindo de volta à taverna!` : `Bem-vindo ao Café da Taverna!`;
   $("#startText").textContent = hasSave
     ? `Você está no dia ${P.day}, com ${P.coins} moedas. Continuar de onde parou?`
     : `Gerencie o café mais aconchegante do Mesa Viva: atenda os clientes, prepare os pedidos no tempo certo e faça a taverna crescer.`;
   $("#btnStart").textContent = hasSave ? "Continuar o dia →" : "Começar o dia →";
+  $("#btnSound").textContent = P.muted ? "🔇" : "🔔";
+  if (saveInvalid){
+    toast("⚠️ Seu save estava corrompido e foi descartado — começando do zero.");
+    $("#startText").textContent = "Seu progresso anterior estava corrompido e não pôde ser recuperado. Começando do zero — bom trabalho na taverna!";
+  }
   openOv("#ovStart");
   setInterval(tick, 100);
 }

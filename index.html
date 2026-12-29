@@ -6,19 +6,27 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Mesa Viva — protótipo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<meta name="description" content="Mesa Viva — rede social de RPG textual: turnos longos, personagens com página própria, comunidades, mesas e rolador de dados. Demonstração local, sem servidor.">
+<meta property="og:title" content="Mesa Viva — RPG textual">
+<meta property="og:description" content="Sua mesa, seus personagens, seus turnos. Demonstração local do protótipo.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --bg:#efe7fa; --bg2:#e2d4f7; --card:#fffdf8; --card2:#faf4ea;
   --ink:#14092b; --ink2:#5b4a7d; --line:#ddd0f2;
   --vio:#5b21b6; --vio2:#3b0f7a; --vio-soft:#e9defc;
-  --gold:#9a6b0a; --gold2:#d9a514; --gold-soft:#f7ecd2;
+  --gold:#7c5608; --gold2:#d9a514; --gold-soft:#f7ecd2;
   --ok:#15803d; --bad:#dc2626; --heart:#e11d63;
   --btn1:#5b21b6; --btn2:#3b0f7a; --btn-ink:#fff;
   --shadow:0 10px 30px rgba(20,9,43,.12),0 2px 8px rgba(20,9,43,.07);
   --r:24px; --r-sm:16px;
+  --bottom-padding:0px;
+  /* Tokens de z-index (P23; ver analise-refinamentos.md): uma escala só,
+     sem número solto no CSS. */
+  --z-topbar:60; --z-bottomnav:80; --z-fab:84; --z-sheet:85; --z-dicesheet:90;
+  --z-postmenu:120; --z-toast:200; --z-tour:250; --z-tour-spot:251;
+  --z-tour-card:252; --z-story:300;
   --sheen:rgba(255,255,255,.55);
   --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b21b6' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
   --motif-pale:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9c8f5' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
@@ -39,10 +47,10 @@
 /* Fundos com texto ou ícone branco usam violeta FIXO escuro (#5b21b6/#3b0f7a):
    no tema escuro, --vio e --vio2 viram lilás claro e o branco some. Não voltar para var(--vio) aqui. */
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;font-size:14px}
-html[data-font="compacta"]{font-size:14px}
-html[data-font="confortavel"]{font-size:15.5px}
-html[data-font="grande"]{font-size:17px}
+html{scroll-behavior:smooth;font-size:15px}
+html[data-font="compacta"]{font-size:15px}
+html[data-font="confortavel"]{font-size:16px}
+html[data-font="grande"]{font-size:17.5px}
 /* Perfil mais compacto (decisão do usuário, 29 dez 2026): destaques,
    badges, RPG e notas cabem sem virar uma pilha — fonte base menor
    (14px, Compacta é o padrão) e seções do perfil mais apertadas. */
@@ -57,7 +65,11 @@ body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:
   var(--bg);
   color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:36px}
+button{cursor:pointer}
+/* B3: min-height global quebrava controles pequenos (switch, "?" de dica,
+   botões da janelinha de chat, botões de comentário). O mínimo de 36px
+   vive só em .btn/.chip; o resto fica com min-height:0. */
+button.switch,button.hint,.story-tap,.x,.tour-x,.story-x,.chat-win-btn,.post-menu button,.first-star,.iconbtn{min-height:0}
 a{color:var(--vio);text-decoration:none}
 h1,h2,h3{margin:0;line-height:1.15}
 p{margin:0}
@@ -66,7 +78,7 @@ img,svg{display:block;max-width:100%}
 :focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 
 /* ---------- topo ---------- */
-.topbar{position:sticky;top:10px;z-index:60;max-width:1280px;margin:10px auto 0;padding:0 14px}
+.topbar{position:sticky;top:10px;z-index:var(--z-topbar);max-width:1280px;margin:10px auto 0;padding:0 14px}
 /* banner único de demonstração (item 8c da revisão): antes o aviso
    estava em 6 lugares; agora é um só, no topo, descartável. */
 .demo-banner{max-width:1280px;margin:12px auto 0;padding:10px 16px;display:flex;gap:10px;align-items:center;
@@ -74,11 +86,11 @@ img,svg{display:block;max-width:100%}
 .demo-banner button{margin-left:auto;flex:none}
 /* menu "⋯" do post: copiar link funciona; silenciar e denunciar vão
    para a moderação quando o backend ligar (item 10 da revisão) */
-.post-menu{position:fixed;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;min-width:230px}
+.post-menu{position:fixed;z-index:var(--z-postmenu);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;min-width:230px}
 .post-menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
 .post-menu button:hover{background:var(--vio-soft)}
-.topbar-in{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
-  backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:var(--shadow)}
+.topbar-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:var(--shadow)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;white-space:nowrap;background:none;border:0;color:var(--ink);padding:4px 0}
 .logo .die{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,#5b21b6,#3b0f7a);display:grid;place-items:center;color:#fff;transform:rotate(-6deg);flex:none}
 .logo em{font-style:normal;color:var(--gold)}
@@ -108,6 +120,12 @@ img,svg{display:block;max-width:100%}
 .card h3{font-size:1.02rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .card h3 .sp{flex:1}
 .muted{color:var(--ink2)} .small{font-size:.86rem} .tiny{font-size:.78rem}
+/* Utilitários (P10): substituem os style="..." inline mais repetidos. */
+.w100{width:100%}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}.mt16{margin-top:16px}.mt18{margin-top:18px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:10px 16px;border-radius:0 0 12px 0;font-weight:700;z-index:var(--z-toast)}
+.skip-link:focus{left:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bottomnav .av.sm{width:24px;height:24px;font-size:.6rem}
 
 /* avatar */
 .av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.95rem;border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.18);position:relative;overflow:hidden}
@@ -116,7 +134,7 @@ img,svg{display:block;max-width:100%}
 .av.sq{border-radius:16px}
 
 /* botões e chips */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,var(--btn1),var(--btn2));color:var(--btn-ink);transition:transform .12s,filter .12s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;min-height:36px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,var(--btn1),var(--btn2));color:var(--btn-ink);transition:transform .12s,filter .12s}
 .btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
 .btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#3a2a00}
 .btn.ghost{background:var(--vio-soft);color:var(--vio)}
@@ -215,9 +233,6 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .reply-box textarea:focus{border-color:var(--vio)}
 
 /* dados */
-.dice-grid{display:flex;flex-wrap:wrap;gap:8px}
-.die-btn{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:9px 13px;font-weight:700;min-width:52px}
-.die-btn.on{background:#5b21b6;border-color:#5b21b6;color:#fff}
 .dice-result{text-align:center;padding:14px;background:var(--vio-soft);border-radius:18px;margin-top:14px}
 .dice-result .big{font-size:2.4rem;font-weight:800;line-height:1}
 .dice-result.crit .big{color:var(--gold)} .dice-result.fail .big{color:var(--bad)}
@@ -258,13 +273,6 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .char-card .av{width:64px;height:64px;font-size:1.3rem;border-radius:20px}
 
 /* perfil */
-.profile-hero{padding:0;overflow:hidden;margin-bottom:18px}
-.profile-hero .cover{height:170px;border-radius:0}
-.profile-hero .body{padding:0 26px 24px}
-.profile-hero .av.lg{margin-top:-44px;position:relative;z-index:1}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
-.tabs button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;color:var(--ink2)}
-.tabs button.on{background:#5b21b6;color:#fff}
 .scrap{display:flex;gap:12px;padding:16px 0;border-bottom:1px dashed var(--line)}
 .scrap:last-child{border-bottom:0}
 .testi{background:var(--gold-soft);border-radius:18px;padding:18px;margin-bottom:14px}
@@ -285,7 +293,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .badge-medal{width:64px;height:64px;margin:0 auto 8px;display:block}
 .badge-card h4{margin:0 0 2px;font-size:.95rem;line-height:1.3}
 .badge-tier{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.badge-tier.bronze{color:#b45309}.badge-tier.prata{color:#6b7280}.badge-tier.ouro{color:var(--gold)}
+.badge-tier.bronze{color:#b45309}.badge-tier.prata{color:#5b6470}.badge-tier.ouro{color:var(--gold)}
 .badge-prog{margin:12px 0}
 .badge-bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
 .badge-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--vio2));border-radius:999px}
@@ -322,7 +330,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .av-wrap{position:relative;flex:none}
 
 /* janelinhas de chat (PC, estilo Facebook) — no celular não existem */
-.chat-dock{position:fixed;right:14px;bottom:0;z-index:90;display:flex;gap:10px;align-items:flex-end;pointer-events:none}
+.chat-dock{position:fixed;right:14px;bottom:0;z-index:var(--z-dicesheet);display:flex;gap:10px;align-items:flex-end;pointer-events:none}
 .chat-win{pointer-events:auto;position:relative;width:288px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
 .chat-win.sz-mediana{width:328px}
 .chat-win.sz-maior{width:360px}
@@ -414,7 +422,7 @@ body.logged-out .chat-dock{display:none}
 .x{width:40px;height:40px;border-radius:50%;border:0;background:var(--vio-soft);color:var(--vio);font-size:1.05rem;font-weight:700;flex:none}
 .big-editor{width:100%;min-height:300px;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:18px;font-family:"Literata",serif;font-size:1.08rem;line-height:1.75;outline:0;resize:vertical}
 .big-editor:focus{border-color:var(--vio)}
-.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,calc(100% + 48px));opacity:0;pointer-events:none;background:#2a1a45;color:#fff;border-radius:24px;padding:13px 22px;line-height:1.45;font-weight:600;z-index:200;transition:transform .3s;box-shadow:0 14px 34px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,calc(100% + 48px));opacity:0;pointer-events:none;background:#2a1a45;color:#fff;border-radius:24px;padding:13px 22px;line-height:1.45;font-weight:600;z-index:var(--z-toast);transition:transform .3s;box-shadow:0 14px 34px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .empty{text-align:center;padding:44px 20px;color:var(--ink2)}
 .empty .big{font-size:2.2rem;margin-bottom:8px}
@@ -448,25 +456,32 @@ body.logged-out .layout .rail{display:none}
   .rail-r{display:none}
   .layout.wide{grid-template-columns:250px minmax(0,1fr)}
 }
+/* B1: entre 821px e 1080px o rolador da coluna direita some, então o
+   botão flutuante assume — o FAB vale até 1080px, não só até 820px. */
+@media (min-width:821px) and (max-width:1080px){
+  .dice-fab{position:fixed;right:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
+    bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
+    display:grid;place-items:center;cursor:pointer}
+}
 @media (max-width:820px){
   .layout,.layout.wide{grid-template-columns:minmax(0,1fr);margin-bottom:120px}
   .rail-l{display:none}
   .search{display:none}
-  .mobile-search{display:flex!important}
-  .composer textarea{min-height:84px}
-  .me-chip{display:none}
+  .mobile-search{display:flex}
   .topnav .iconbtn{display:none}
+  #logoutBtn{display:none} /* B2: no celular, Sair fica no sheet "Mais" */
   .topnav .iconbtn.keep{display:grid}
-  .bottomnav{display:flex;position:fixed;left:12px;right:12px;z-index:80;
+  .bottomnav{display:flex;position:fixed;left:12px;right:12px;z-index:var(--z-bottomnav);
     bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);
+    background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow);justify-content:space-around}
-  .bottomnav button{position:relative;flex:1;border:0;background:none;border-radius:999px;height:50px;display:grid;place-items:center;color:var(--ink2)}
+  .bottomnav button{position:relative;flex:1;border:0;background:none;border-radius:999px;display:grid;place-items:center;color:var(--ink2)}
   .bottomnav button.on{background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff}
   .bottomnav .badge{position:absolute;top:4px;right:calc(50% - 20px);background:var(--heart);color:#fff;font-size:.64rem;font-weight:700;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
   /* "Mais" no menu inferior: Mesas, Tema e Privacidade, que a coluna
      esquerda escondida levava junto (item 1 da revisão, 29 dez 2026). */
-  .more-sheet{position:fixed;left:12px;right:12px;z-index:85;
+  .more-sheet{position:fixed;left:12px;right:12px;z-index:var(--z-sheet);
     bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:8px;display:none}
   .more-sheet.open{display:block}
@@ -475,11 +490,11 @@ body.logged-out .layout .rail{display:none}
   .more-sheet .cnt{margin-left:auto;color:var(--ink2);font-size:.82rem;font-weight:600}
   /* botão de dado flutuante: o rolador some com a coluna direita até
      1080px, então no celular o dado vive aqui (item 1 da revisão). */
-  .dice-fab{position:fixed;right:16px;z-index:84;width:54px;height:54px;border-radius:50%;border:0;
+  .dice-fab{position:fixed;right:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
     bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
     display:grid;place-items:center;cursor:pointer}
-  .dice-sheet{position:fixed;inset:0;z-index:90;background:rgba(20,10,40,.5);display:none;align-items:flex-end}
+  .dice-sheet{position:fixed;inset:0;z-index:var(--z-dicesheet);background:rgba(20,10,40,.5);display:none;align-items:flex-end}
   .dice-sheet.open{display:flex}
   .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
   .hero-art svg{height:110px}
@@ -545,7 +560,8 @@ button.page-name:hover{color:var(--vio)}
 .switch-row .grow{flex:1;min-width:0}
 .switch-row .check{width:28px;height:28px;flex:none;border-radius:50%;background:#5b21b6;color:#fff;display:grid;place-items:center;font-weight:800}
 /* estrela do primeiro perfil: ☆ vira ★ no personagem principal */
-.first-star{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;color:var(--ink2);cursor:pointer}
+.first-star{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;color:var(--ink2);cursor:pointer;background:none;border:0;padding:0}
+.switch-main{flex:1;min-width:0;display:flex;gap:13px;align-items:center;background:none;border:0;padding:0;text-align:left;color:inherit;min-height:0}
 .first-star:hover{background:var(--gold-soft);color:var(--gold)}
 .switch-row .kind{font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--gold-soft);color:var(--gold);vertical-align:2px;margin-left:6px}
 .switch-row .kind.pessoa{background:var(--vio-soft);color:var(--vio)}
@@ -605,9 +621,9 @@ button.page-name:hover{color:var(--vio)}
 .story-preview .sc-grad{position:static;height:100%;width:100%}
 
 /* ---------- visualizador de story ---------- */
-.story-viewer{position:fixed;inset:0;z-index:300;background:rgba(8,4,20,.97);display:none;align-items:center;justify-content:center}
+.story-viewer{position:fixed;inset:0;z-index:var(--z-story);background:rgba(8,4,20,.97);display:none;align-items:center;justify-content:center}
 /* destaques, cargos e música tema (29 dez 2026) */
-.story-hl-form{padding:12px 16px;border-top:1px solid rgba(255,255,255,.16)}
+.story-hl-form{position:relative;z-index:5;padding:12px 16px;border-top:1px solid rgba(255,255,255,.16)}
 .story-hl-form .field{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
 .story-hl-form .field::placeholder{color:rgba(255,255,255,.6)}
 .hl-row{display:flex;gap:14px;overflow-x:auto;padding:4px 2px}
@@ -683,9 +699,9 @@ button.page-name:hover{color:var(--vio)}
 
 
 /* ---------- tour de boas-vindas ---------- */
-.tour-overlay{position:fixed;inset:0;z-index:250}
-.tour-spot{position:fixed;z-index:251;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 9999px rgba(8,4,20,.62);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
-.tour-card{position:fixed;z-index:252;left:50%;transform:translateX(-50%);bottom:22px;width:min(500px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold2);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:22px 22px 18px}
+.tour-overlay{position:fixed;inset:0;z-index:var(--z-tour)}
+.tour-spot{position:fixed;z-index:var(--z-tour-spot);border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 9999px rgba(8,4,20,.62);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.tour-card{position:fixed;z-index:var(--z-tour-card);left:50%;transform:translateX(-50%);bottom:22px;width:min(500px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold2);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:22px 22px 18px}
 .tour-card h2{font-family:"Literata",serif;font-size:1.3rem;margin:4px 0 8px;padding-right:36px}
 .tour-kicker{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vio)}
 .tour-card p{line-height:1.6}
@@ -698,6 +714,10 @@ button.page-name:hover{color:var(--vio)}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+<noscript><p style="max-width:640px;margin:16px auto;padding:14px 18px;background:#fef2f2;border:1.5px solid #fecaca;border-radius:14px">O Mesa Viva precisa de JavaScript ligado para funcionar: feed, rolador, chats e perfis são montados no seu navegador.</p></noscript>
+<!-- P26: emblema d20 em um só lugar (símbolo); login e cadastro usam <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="d20Emblem" viewBox="0 0 76 76" fill="none"><path d="M38 8 64 23v30L38 68 12 53V23z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M38 8 27 38h22zM12 53 27 38M64 53 49 38M38 68 27 38M38 68l11-30" stroke="currentColor" stroke-width="1.3" opacity=".55" stroke-linejoin="round"/><text x="38" y="47" text-anchor="middle" font-size="17" class="em-num">20</text><path class="em-feather" d="M56 4c8-2 14 2 15 8-5 1-11-1-15-8z"/></symbol></defs></svg>
 <header class="topbar">
   <div class="topbar-in">
     <button class="logo" data-go="feed" aria-label="Mesa Viva, início">
@@ -711,7 +731,7 @@ button.page-name:hover{color:var(--vio)}
       <button class="iconbtn" data-go="comunidades" data-nav="comunidades" aria-label="Comunidades" title="Comunidades"><span data-icon="users"></span><span class="nav-label">Comunidades</span></button>
       <button class="iconbtn" data-go="personagens" data-nav="personagens" aria-label="Personagens" title="Personagens"><span data-icon="mask"></span><span class="nav-label">Personagens</span></button>
       <button class="iconbtn keep" data-go="mensagens" data-nav="mensagens" aria-label="Mensagens" title="Mensagens"><span data-icon="chat"></span><span class="nav-label">Mensagens</span><span class="badge" id="msgBadge">2</span></button>
-      <button class="iconbtn keep" data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações" title="Notificações"><span data-icon="bell"></span><span class="nav-label">Avisos</span><span class="badge" id="notifBadge">3</span></button>
+      <button class="iconbtn keep" data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações" title="Notificações"><span data-icon="bell"></span><span class="nav-label">Notificações</span><span class="badge" id="notifBadge">3</span></button>
     </nav>
     <button class="me-chip" id="switchTrigger" aria-haspopup="dialog" aria-label="Trocar de perfil"><span id="meAv"></span><span class="me-name" id="meName">Alex</span><span class="chev" data-icon="chev"></span></button>
     <button class="btn line sm" id="logoutBtn">Sair</button>
@@ -735,7 +755,7 @@ button.page-name:hover{color:var(--vio)}
       <p class="small" style="margin:10px 6px 4px" id="miniBio">Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.</p>
       <div id="miniMusica"></div>
       <div class="row" style="justify-content:center;gap:18px;margin-top:12px" id="miniStats"></div>
-      <div id="miniDestaques" style="margin-top:14px"></div>
+      <div class="mt14" id="miniDestaques"></div>
       <div id="miniCargos" style="margin-top:6px"></div>
       <div class="row" style="justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap">
         <button class="btn ghost sm" id="miniSwitch">Trocar de perfil</button>
@@ -747,7 +767,7 @@ button.page-name:hover{color:var(--vio)}
       <button data-go="feed" data-nav="feed"><span data-icon="home"></span> Início</button>
       <button data-go="comunidades" data-nav="comunidades"><span data-icon="users"></span> Comunidades</button>
       <button data-go="personagens" data-nav="personagens"><span data-icon="mask"></span> Personagens</button>
-      <button data-go="mesas" data-nav="mesas"><span data-icon="dice"></span> Mesas e sessões <span class="cnt" id="menuVagasCnt"></span></button>
+      <button data-go="mesas" data-nav="mesas"><span data-icon="dice"></span> Mesas <span class="cnt" id="menuVagasCnt"></span></button>
       <button data-go="mensagens" data-nav="mensagens"><span data-icon="chat"></span> Mensagens <span class="cnt" id="menuMsgCnt">2</span></button>
       <button data-go="perfil" data-nav="perfil"><span data-icon="book"></span> Minha página de perfil</button>
       <button data-go="tema" data-nav="tema"><span data-icon="palette"></span> Meu tema (HTML/CSS)</button>
@@ -757,13 +777,13 @@ button.page-name:hover{color:var(--vio)}
     <section class="card">
       <h3>Meus personagens <span class="sp"></span><button class="chip" id="newCharBtn">+ novo</button></h3>
       <div id="myChars"></div>
-      <p class="tiny muted" style="margin-top:10px">Cada personagem é uma página própria, com capa, descrição e turnos dele. Use o seletor para agir como ele.</p>
+      <p class="tiny muted mt10">Cada personagem é uma página própria, com capa, descrição e turnos dele. Use o seletor para agir como ele.</p>
     </section>
 
     <section class="card" style="background:linear-gradient(150deg,#3b0f7a,#5b21b6);color:#fff;border:0">
       <h3 style="color:var(--gold2)">Frase da sorte</h3>
       <p class="turno" style="margin:0;font-size:1.02rem" id="sorteTxt">“O dado não decide a história. Ele só escolhe onde ela tropeça.”</p>
-      <button class="btn gold sm" id="sorteBtn" style="margin-top:14px">Sortear outra</button>
+      <button class="btn gold sm mt14" id="sorteBtn">Sortear outra</button>
     </section>
   </aside>
 
@@ -774,7 +794,7 @@ button.page-name:hover{color:var(--vio)}
       <div class="feed-head">
         <h1>Sua mesa, em ordem</h1>
         <span class="chip gold" id="feedIdentity">agindo como Alex</span>
-        <span class="chip">cronológico · sem anúncio · sem estranho empurrado</span>
+        <span class="chip">cronológico · sem anúncio · só quem você segue</span>
       </div>
       <div class="stories" id="storiesRow" aria-label="Stories"></div>
       <div class="hero-art" aria-hidden="true">
@@ -858,14 +878,14 @@ button.page-name:hover{color:var(--vio)}
       <p class="section-sub">O coração da casa, como no Orkut: comunidade para cada estilo de jogo, com tema próprio e moderação de gente conhecida.</p>
       <div class="filters" id="commFilters"></div>
       <div class="grid" id="commGrid"></div>
-      <div class="card" style="margin-top:18px">
+      <div class="card mt18">
         <h3>Criar comunidade</h3>
         <div class="row" style="flex-wrap:wrap">
-          <input class="field grow" id="newCommName" placeholder="Nome da comunidade" style="flex:1;min-width:200px">
-          <select class="field" id="newCommCat">
-            <option>RPG textual</option><option>Mesa e sistema</option><option>Escrita</option><option>Arte de personagem</option>
+          <input class="field grow" id="newCommName" aria-label="Nome da comunidade" placeholder="Nome da comunidade" style="flex:1;min-width:200px">
+          <select class="field" id="newCommCat" aria-label="Categoria da comunidade">
+            <option>RPG textual</option><option>Mesas de RPG</option><option>Escrita</option><option>Arte de personagem</option>
           </select>
-          <select class="field" id="newCommTipo" title="Tipo da comunidade">
+          <select class="field" id="newCommTipo" title="Tipo da comunidade" aria-label="Tipo da comunidade">
             <option value="comunidade">Comunidade comum</option>
             <option value="mesa_rpg">Mesa de RPG</option>
           </select>
@@ -901,21 +921,21 @@ button.page-name:hover{color:var(--vio)}
     <!-- MESAS E SESSÕES -->
     <section class="view" id="view-mesas">
       <h1 class="section-title">Mesas e sessões</h1>
-            <div class="card" style="margin-top:14px">
+            <div class="card mt14">
         <h3 style="margin-top:0">Criar mesa</h3>
         <p class="small muted" style="margin-top:-6px">A mesa nasce dentro de uma comunidade do tipo <strong>Mesa de RPG</strong> — é lá que o sistema de RPG (ficha, inventário e XP) funciona.</p>
         <div class="row" style="flex-wrap:wrap">
-          <input class="field grow" id="newMesaName" placeholder="Nome da mesa" style="flex:1;min-width:200px">
-          <select class="field" id="newMesaSystem">
+          <input class="field grow" id="newMesaName" aria-label="Nome da mesa" placeholder="Nome da mesa" style="flex:1;min-width:200px">
+          <select class="field" id="newMesaSystem" aria-label="Sistema da mesa">
             <option>Tormenta 20</option><option>D&amp;D 5ª edição</option><option>Outro sistema</option>
           </select>
-          <select class="field" id="newMesaComm" title="Comunidade Mesa de RPG"></select>
+          <select class="field" id="newMesaComm" title="Comunidade Mesa de RPG" aria-label="Comunidade da mesa"></select>
         </div>
         <div class="row" style="flex-wrap:wrap;margin-top:8px">
-          <input class="field" id="newMesaWhen" placeholder="Dia e horário (ex.: Sábados, 19h–22h)" style="flex:2;min-width:200px">
+          <input class="field" id="newMesaWhen" aria-label="Dia e horário da mesa" placeholder="Dia e horário (ex.: Sábados, 19h–22h)" style="flex:2;min-width:200px">
           <label class="small" style="display:flex;flex-direction:column;gap:4px">Vagas
             <input class="field" type="number" min="1" max="12" id="newMesaTotal" value="4" style="width:80px"></label>
-          <input class="field grow" id="newMesaDesc" placeholder="Descrição curta (opcional)" style="flex:2;min-width:200px">
+          <input class="field grow" id="newMesaDesc" aria-label="Descrição curta da mesa" placeholder="Descrição curta (opcional)" style="flex:2;min-width:200px">
           <button class="btn" id="createMesa">Criar mesa</button>
         </div>
         <p class="tiny muted" id="mesaCommNote" style="margin:10px 0 0"></p>
@@ -960,7 +980,7 @@ button.page-name:hover{color:var(--vio)}
     <!-- TEMA -->
     <section class="view" id="view-tema">
       <h1 class="section-title">Meu tema</h1>
-      <p class="section-sub">HTML e CSS próprios no perfil e nas comunidades, estilo Tumblr. O código é limpo e isolado antes de publicar: script de usuário nunca roda na página dos outros.</p>
+      <p class="section-sub">HTML e CSS próprios no perfil e nas comunidades, estilo Tumblr. A prévia remove scripts conhecidos — a limpeza final é feita no servidor quando publicar. O tema roda isolado, sem acesso à sua conta.</p>
       <div class="card" style="margin-bottom:16px">
         <h3>Temas prontos</h3>
         <p class="small muted" style="margin-bottom:12px">Um clique aplica o tema no site inteiro. <strong>Seu tema aparece para todo mundo que visitar seu perfil</strong> — ele é do perfil, não só da sua tela.</p>
@@ -975,12 +995,12 @@ button.page-name:hover{color:var(--vio)}
           <input type="file" id="bgPhotoFile" accept="image/*" hidden>
           <button class="btn ghost sm" id="bgPhotoRemove" style="display:none">Remover foto</button>
         </div>
-        <div id="bgPhotoPreview" style="margin-top:12px"></div>
+        <div class="mt12" id="bgPhotoPreview"></div>
         <p class="tiny muted" id="bgPhotoNote" style="margin:10px 0 0"></p>
       </div>
       <details class="card theme-advanced" id="themeAdvanced" style="margin-bottom:16px">
         <summary>Editor avançado (HTML/CSS) <span class="small muted" style="font-weight:400">— customize tudo, estilo Tumblr</span></summary>
-        <p class="small muted" style="margin-bottom:14px">HTML e CSS livres do seu perfil: mude fundo, cores, fontes, bordas e o layout dos cartões. Conteúdo perigoso (script, eventos, javascript:) é removido por segurança — e o tema continua sendo do perfil: quem visitar vê a sua customização.</p>
+        <p class="small muted" style="margin-bottom:14px">HTML e CSS livres do seu perfil: mude fundo, cores, fontes, bordas e o layout dos cartões. A prévia remove scripts conhecidos — a limpeza final é feita no servidor quando publicar. O tema continua sendo do perfil: quem visitar vê a sua customização.</p>
         <div class="card" style="margin-bottom:16px">
           <h3>Comece por um modelo</h3>
           <div class="filters" style="margin:0" id="themePresets"></div>
@@ -993,17 +1013,17 @@ button.page-name:hover{color:var(--vio)}
             <textarea class="code" id="themeHtml" spellcheck="false" aria-label="HTML do perfil"></textarea>
             <label class="lbl">CSS do perfil</label>
             <textarea class="code" id="themeCss" spellcheck="false" aria-label="CSS do perfil" style="min-height:150px"></textarea>
-            <div class="warn-box" id="themeWarn" style="margin-top:14px"></div>
+            <div class="warn-box mt14" id="themeWarn"></div>
             <div class="row" style="margin-top:16px;flex-wrap:wrap">
               <button class="btn" id="themeApply">Salvar tema</button>
               <button class="btn line" id="themeReset">Voltar ao padrão</button>
             </div>
-            <p class="tiny muted" style="margin-top:12px">Experimente colar um <code>&lt;script&gt;</code> ou um <code>onclick</code> aí dentro e veja ele ser removido na prévia.</p>
+            <p class="tiny muted mt12">Experimente colar um <code>&lt;script&gt;</code> ou um <code>onclick</code> aí dentro e veja ele ser removido na prévia.</p>
           </div>
           <div class="card">
             <h3>Prévia ao vivo <span class="chip gold">isolada</span></h3>
             <iframe class="preview-frame" id="themePreview" sandbox="" title="Prévia do tema"></iframe>
-            <p class="tiny muted" style="margin-top:10px">A prévia roda numa caixa isolada, sem acesso à sua conta, aos seus dados ou à página de quem visita. Salvar publica no topo do seu perfil.</p>
+            <p class="tiny muted mt10">A prévia roda numa caixa isolada, sem acesso à sua conta, aos seus dados ou à página de quem visita. Salvar publica no topo do seu perfil.</p>
           </div>
         </div>
       </details>
@@ -1036,7 +1056,7 @@ button.page-name:hover{color:var(--vio)}
         <h3>Bloquear alguém</h3>
         <p class="small muted" style="margin-bottom:12px">Quem você bloqueia não vê seu perfil, seus personagens nem suas cenas, e não é avisado.</p>
         <div class="row" style="flex-wrap:wrap">
-          <input class="field" id="blockInput" placeholder="@usuario" style="flex:1;min-width:180px">
+          <input class="field" id="blockInput" aria-label="Usuário para bloquear" placeholder="@usuario" style="flex:1;min-width:180px">
           <button class="btn line" id="blockBtn">Bloquear</button>
         </div>
         <div id="blockList" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -1053,30 +1073,25 @@ button.page-name:hover{color:var(--vio)}
       <div class="auth-wrap">
         <div class="card auth-card">
           <div class="auth-emblem" aria-hidden="true">
-            <svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true">
-              <path d="M38 8 64 23v30L38 68 12 53V23z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
-              <path d="M38 8 27 38h22zM12 53 27 38M64 53 49 38M38 68 27 38M38 68l11-30" stroke="currentColor" stroke-width="1.3" opacity=".55" stroke-linejoin="round"/>
-              <text x="38" y="47" text-anchor="middle" font-size="17" class="em-num">20</text>
-              <path class="em-feather" d="M56 4c8-2 14 2 15 8-5 1-11-1-15-8z"/>
-            </svg>
+            <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><use href="#d20Emblem"/></svg>
           </div>
           <div style="text-align:center;font-weight:800;font-size:1.4rem">Mesa <em style="font-style:normal;color:var(--gold)">Viva</em></div>
           <h1>Entrar</h1>
           <p class="muted small auth-sub">Sua mesa, seus personagens, seus turnos.</p>
-          <form id="loginForm" novalidate>
+          <form id="loginForm">
             <label class="lbl" for="loginEmail">E-mail</label>
-            <input class="field" id="loginEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" style="width:100%" required>
+            <input class="field w100" id="loginEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
             <label class="lbl" for="loginPassword">Senha</label>
-            <input class="field" id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" style="width:100%" required>
+            <input class="field w100" id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required>
             <div class="auth-msg" id="loginMsg" role="alert"></div>
-            <button class="btn" type="submit" style="width:100%;margin-top:18px">Entrar</button>
+            <button class="btn w100 mt18" type="submit">Entrar</button>
           </form>
           <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap">
             <button class="linklike" type="button" id="forgotBtn">Esqueci a senha</button>
             <button class="linklike" type="button" data-go="cadastro">Criar conta</button>
           </div>
           <p class="tiny muted auth-note" id="forgotNote" style="display:none">A recuperação de senha ainda está sendo construída. Por enquanto, fale com o suporte do Mesa Viva.</p>
-          <p class="auth-note"><button class="btn ghost" type="button" id="demoBackLogin" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
+          <p class="auth-note"><button class="btn ghost w100 mt10" type="button" id="demoBackLogin">Continuar explorando a demonstração</button></p>
         </div>
       </div>
     </section>
@@ -1086,31 +1101,26 @@ button.page-name:hover{color:var(--vio)}
       <div class="auth-wrap">
         <div class="card auth-card">
           <div class="auth-emblem" aria-hidden="true">
-            <svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true">
-              <path d="M38 8 64 23v30L38 68 12 53V23z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
-              <path d="M38 8 27 38h22zM12 53 27 38M64 53 49 38M38 68 27 38M38 68l11-30" stroke="currentColor" stroke-width="1.3" opacity=".55" stroke-linejoin="round"/>
-              <text x="38" y="47" text-anchor="middle" font-size="17" class="em-num">20</text>
-              <path class="em-feather" d="M56 4c8-2 14 2 15 8-5 1-11-1-15-8z"/>
-            </svg>
+            <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><use href="#d20Emblem"/></svg>
           </div>
           <div style="text-align:center;font-weight:800;font-size:1.4rem">Mesa <em style="font-style:normal;color:var(--gold)">Viva</em></div>
           <h1>Criar conta</h1>
           <p class="muted small auth-sub">Só o necessário para começar a jogar.</p>
-          <form id="regForm" novalidate>
+          <form id="regForm">
             <label class="lbl" for="regName">Como você quer ser chamado?</label>
-            <input class="field" id="regName" type="text" autocomplete="name" placeholder="Ex.: Alex Martins" style="width:100%" required maxlength="80">
+            <input class="field w100" id="regName" type="text" autocomplete="name" placeholder="Ex.: Alex Martins" required maxlength="80">
             <label class="lbl" for="regEmail">E-mail</label>
-            <input class="field" id="regEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" style="width:100%" required>
+            <input class="field w100" id="regEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
             <label class="lbl" for="regPassword">Senha</label>
-            <input class="field" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" style="width:100%" required minlength="8">
+            <input class="field w100" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8">
             <label class="lbl" for="regDob">Data de nascimento</label>
-            <input class="field" id="regDob" type="date" autocomplete="bday" style="width:100%" required>
+            <input class="field w100" id="regDob" type="date" autocomplete="bday" required>
             <div class="auth-msg" id="regMsg" role="alert"></div>
-            <button class="btn" type="submit" style="width:100%;margin-top:18px">Criar conta</button>
+            <button class="btn w100 mt18" type="submit">Criar conta</button>
           </form>
-          <p class="tiny muted" style="margin-top:16px;text-align:center">Ao criar sua conta, você concorda com as regras do Mesa Viva: é preciso ter 14 anos ou mais, e quem tentar cometer crime na internet é banido. Verificação de identidade com documento é opcional — nunca obrigatória.</p>
+          <p class="tiny muted" style="margin-top:16px;text-align:center">Ao criar sua conta, você concorda com as regras do Mesa Viva: é preciso ter 14 anos ou mais. Condutas que violem a lei ou as regras da comunidade podem levar à suspensão ou ao banimento da conta. Verificação de identidade com documento é opcional — nunca obrigatória.</p>
           <p class="auth-note"><button class="linklike" type="button" data-go="login">Já tenho conta</button></p>
-          <p class="auth-note"><button class="btn ghost" type="button" id="demoBackReg" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
+          <p class="auth-note"><button class="btn ghost w100 mt10" type="button" id="demoBackReg">Continuar explorando a demonstração</button></p>
         </div>
       </div>
     </section>
@@ -1160,7 +1170,7 @@ button.page-name:hover{color:var(--vio)}
           <a class="btn sm" href="jogos/cafe.html">Jogar</a>
         </div>
       </div>
-      <p class="tiny muted" style="margin-top:10px">A fazendinha vem aí — os jogos aparecem aqui.</p>
+      <p class="tiny muted mt10">A fazendinha vem aí — os jogos aparecem aqui.</p>
     </section>
   </aside>
 </div>
@@ -1170,15 +1180,16 @@ button.page-name:hover{color:var(--vio)}
   <button data-go="comunidades" data-nav="comunidades" aria-label="Comunidades"><span data-icon="users"></span><span class="bn-label">Comunidades</span></button>
   <button data-go="personagens" data-nav="personagens" aria-label="Personagens"><span data-icon="mask"></span><span class="bn-label">Personagens</span></button>
   <button data-go="mensagens" data-nav="mensagens" aria-label="Mensagens"><span data-icon="chat"></span><span class="bn-label">Mensagens</span><span class="badge" id="msgBadgeM">2</span></button>
-  <button data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="bn-label">Avisos</span><span class="badge" id="notifBadgeM">3</span></button>
+  <button data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="bn-label">Notificações</span><span class="badge" id="notifBadgeM">3</span></button>
   <button data-go="perfil" data-nav="perfil" aria-label="Perfil"><span data-icon="book"></span><span class="bn-label">Perfil</span></button>
   <button id="moreNavBtn" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false"><span data-icon="dots"></span><span class="bn-label">Mais</span></button>
 </nav>
 
 <div class="more-sheet" id="moreSheet" role="menu" aria-label="Mais opções">
-  <button data-go="mesas" role="menuitem"><span data-icon="dice"></span> Mesas e sessões <span class="cnt" id="moreVagasCnt"></span></button>
+  <button data-go="mesas" role="menuitem"><span data-icon="dice"></span> Mesas <span class="cnt" id="moreVagasCnt"></span></button>
   <button data-go="tema" role="menuitem"><span data-icon="palette"></span> Meu tema</button>
   <button data-go="privacidade" role="menuitem"><span data-icon="shield"></span> Privacidade e segurança</button>
+  <button id="moreLogoutBtn" role="menuitem"><span data-icon="lock"></span> Sair</button>
   <a href="jogos/cafe.html" role="menuitem"><span data-icon="dice"></span> Café da Taverna <span class="cnt">Jogar →</span></a>
 </div>
 
@@ -1200,7 +1211,7 @@ button.page-name:hover{color:var(--vio)}
     <div class="dice-result" id="diceSheetResult" style="display:none"></div>
     <div class="dice-hist" id="diceSheetHist"></div>
     <p class="dice-theme-note">Toda rolagem é pública e vai para o feed automaticamente.</p>
-    <button class="btn line sm" id="diceSheetClose" style="margin-top:12px;width:100%">Fechar</button>
+    <button class="btn line sm mt12 w100" id="diceSheetClose">Fechar</button>
   </div>
 </div>
 
@@ -1221,21 +1232,21 @@ button.page-name:hover{color:var(--vio)}
       <input type="file" id="editorPhotoFile" accept="image/*" hidden>
     </div>
     <div class="photo-preview" id="editorPhotoPreview"></div>
-    <p class="tiny muted" style="margin-top:8px">Vídeo: suba no YouTube como “não listado”, no Vimeo ou no PeerTube e cole o link na postagem — o vídeo aparece embutido, mas nunca vai para o servidor do Mesa Viva.</p>
+    <p class="tiny muted mt8">Vídeo: suba no YouTube como “não listado”, no Vimeo ou no PeerTube e cole o link na postagem — o vídeo aparece embutido, mas nunca vai para o servidor do Mesa Viva.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px"><label class="lbl">Interpretando</label>
-        <select class="field" id="editorAs" style="width:100%"></select></div>
+        <select class="field w100" id="editorAs"></select></div>
       <div style="flex:1;min-width:200px"><label class="lbl">Onde publicar</label>
-        <select class="field" id="editorComm" style="width:100%"></select></div>
+        <select class="field w100" id="editorComm"></select></div>
     </div>
     <label class="lbl">Título da cena (opcional)</label>
-    <input class="field" id="editorTitle" placeholder="Ex.: A carta que não devia ter chegado" style="width:100%">
+    <input class="field w100" id="editorTitle" placeholder="Ex.: A carta que não devia ter chegado">
     <label class="lbl">Seu turno</label>
     <div class="big-editor editable" id="editorText" contenteditable="true" data-placeholder="Escreva sem pressa. Descreva o lugar, o gesto, a fala…
 
 Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque sozinhas." role="textbox" aria-label="Escrever turno"></div>
     <label class="lbl">Tags</label>
-    <input class="field" id="editorTags" placeholder="#cena-aberta #fantasia #turno-longo" style="width:100%">
+    <input class="field w100" id="editorTags" placeholder="#cena-aberta #fantasia #turno-longo">
     <div class="row" style="margin-top:20px;flex-wrap:wrap">
       <span class="small muted" id="editorCount">0 caracteres · pode passar de dez mil, sem problema</span>
       <span style="flex:1"></span>
@@ -1262,20 +1273,20 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
   <div class="modal" style="max-width:540px">
     <div class="modal-head"><h2>Novo personagem</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
     <label class="lbl">Nome</label>
-    <input class="field" id="ncName" aria-label="Nome do personagem" placeholder="Ex.: Rowan Ash" style="width:100%">
+    <input class="field w100" id="ncName" aria-label="Nome do personagem" placeholder="Ex.: Rowan Ash">
     <div class="edit-grid">
       <div><label class="lbl">Título / epíteto</label>
-      <input class="field" id="ncEpithet" aria-label="Título / epíteto" placeholder="Ex.: O Executor Dissonante" style="width:100%"></div>
+      <input class="field w100" id="ncEpithet" aria-label="Título / epíteto" placeholder="Ex.: O Executor Dissonante"></div>
       <div><label class="lbl">@ do personagem</label>
-      <input class="field" id="ncHandle" aria-label="@ do personagem" placeholder="Ex.: @rowan.ash" style="width:100%"></div>
+      <input class="field w100" id="ncHandle" aria-label="@ do personagem" placeholder="Ex.: @rowan.ash"></div>
     </div>
     <label class="lbl">Especialidade</label>
-    <input class="field" id="ncSpecialty" aria-label="Especialidade" placeholder="Ex.: Especialista em combate irregular e quebra de padrões…" style="width:100%">
+    <input class="field w100" id="ncSpecialty" aria-label="Especialidade" placeholder="Ex.: Especialista em combate irregular e quebra de padrões…">
     <label class="lbl">Conceito em uma frase</label>
-    <input class="field" id="ncConcept" aria-label="Conceito em uma frase" placeholder="Ex.: bardo aposentado que foge do próprio passado" style="width:100%">
+    <input class="field w100" id="ncConcept" aria-label="Conceito em uma frase" placeholder="Ex.: bardo aposentado que foge do próprio passado">
     <label class="lbl">História (pode ser longa)</label>
     <textarea class="field" id="ncBio" rows="5" placeholder="De onde veio, o que quer, o que teme…" style="width:100%;resize:vertical"></textarea>
-    <div class="row" style="margin-top:18px"><span style="flex:1"></span>
+    <div class="row mt18"><span style="flex:1"></span>
       <button class="btn line" data-close>Cancelar</button>
       <button class="btn" id="ncCreate">Criar personagem</button></div>
   </div>
@@ -1339,13 +1350,13 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
       <button class="story-x" id="storyClose" aria-label="Fechar story">×</button>
     </div>
     <div class="story-hl-form" id="storyHlForm" hidden>
-      <input class="field" id="storyHlName" maxlength="30" placeholder="Nome do destaque (ex.: Taverna)">
+      <input class="field" id="storyHlName" maxlength="30" aria-label="Nome do destaque" placeholder="Nome do destaque (ex.: Taverna)">
       <div class="row" style="gap:8px;margin-top:8px">
         <button class="btn sm" id="storyHlSave">Salvar destaque</button>
         <button class="btn line sm" id="storyHlCancel">Cancelar</button>
       </div>
       <p class="tiny muted" id="storyHlMsg" style="margin:8px 0 0"></p>
-      <div id="storyHlLimit" style="margin-top:8px"></div>
+      <div class="mt8" id="storyHlLimit"></div>
     </div>
     <div class="story-body" id="storyBody"></div>
     <p class="story-cap" id="storyCap"></p>
@@ -1367,7 +1378,7 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
     </div>
     <label class="lbl" for="storyText">Texto do story</label>
     <textarea class="field" id="storyText" rows="3" maxlength="140" placeholder="Um recado curto para a mesa…" style="width:100%;resize:vertical"></textarea>
-    <label class="lbl" style="margin-top:12px">Fundo do texto</label>
+    <label class="lbl mt12">Fundo do texto</label>
     <div class="swatches" id="storyGrads">
       <button class="swatch on" data-grad="0" style="background:linear-gradient(150deg,#2a0a5e,#7c3aed)" aria-label="Fundo roxo"></button>
       <button class="swatch" data-grad="1" style="background:linear-gradient(150deg,#0d0718,#312e81)" aria-label="Fundo noite"></button>
@@ -1399,7 +1410,22 @@ var API_BASE = "";
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function initials(n){return n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()}
+/* ---------- utilitários de persistência (S29/P12) ---------- */
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){toast("Não coube salvar neste aparelho: o armazenamento local está cheio.");return false}}
+function isHexColor(s){return /^#[0-9a-fA-F]{6}$/.test(String(s||""))}
+/* Blobs mesaViva* versionados (S29): {v:1,data:...}; dado legado sem
+   versão ainda é aceito se passar na checagem de forma; se estiver
+   corrompido, cai para o seed em vez de quebrar a página. */
+var BLOB_VERSION=1;
+function loadBlob(key,fallback,check){try{var raw=localStorage.getItem(key);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"&&o.v===BLOB_VERSION&&check(o.data))return o.data;if(check(o))return o;}}catch(e){}return JSON.parse(JSON.stringify(fallback));}
+function saveBlob(key,val){return lsSet(key,JSON.stringify({v:BLOB_VERSION,data:val}));}
+function isObj(o){return !!o&&typeof o==="object"&&!Array.isArray(o)}
+function isArr(o){return Array.isArray(o)}
+/* P11: helper global com guarda de null — on(id,fn) ou on(id,ev,fn).
+   (Já existia um on() local dentro do bind do perfil; este é o global.) */
+function on(id,ev,fn){if(typeof ev==="function"){fn=ev;ev="click"}var el=typeof id==="string"?$(id):id;if(el)el.addEventListener(ev,fn);return el}
+function membersNum(m){var n=parseFloat(String(m||"").replace(",",".").replace(/[^0-9.]/g,""));return isNaN(n)?0:n}
+function initials(n){return String(n||"").trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()||"?"}
 
 var ICONS={
  home:'<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
@@ -1535,7 +1561,7 @@ function getFirstProfile(){
 }
 function setFirstProfile(id){
   if(id!=="me"&&!charById(id))return;
-  try{localStorage.setItem(FIRST_PROFILE_KEY,id);}catch(e){}
+  lsSet(FIRST_PROFILE_KEY,id)
   firstProfile=id;
   renderActiveIdentity(); renderMyChars(); renderCharacters();
   if($("#view-perfil").classList.contains("on"))renderCurrentProfile();
@@ -1589,11 +1615,12 @@ function renderActiveIdentity(){
     :"Escreva como "+idn.name+"… turno longo.");
   var fi=$("#feedIdentity"); if(fi)fi.textContent="agindo como "+idn.name+(idn.kind==="pessoa"?" (você)":"");
   var bn=$('.bottomnav [data-nav="perfil"]');
-  if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm");
+  if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm")+'<span class="bn-label">Perfil</span>';
   renderMiniMusica(); renderMiniDestaques(); renderMiniCargos();
 }
 function switchProfile(id,quiet){
   if(myProfiles().indexOf(id)<0)return;
+  tpPause(); /* U2: trocar de identidade pausa a música tema */
   activeProfile=id;
   renderActiveIdentity(); fillComposerSelects(); renderFeed(); renderMyChars(); renderCharacters();
   if($("#view-perfil").classList.contains("on"))renderCurrentProfile();
@@ -1608,14 +1635,18 @@ function switchProfile(id,quiet){
 function openSwitcher(){
   $("#switchList").innerHTML=myProfiles().map(function(id){
     var idn=identityOf(id), on=id===activeProfile;
-    return '<button class="switch-row'+(on?" on":"")+'" data-switch-to="'+id+'" aria-current="'+on+'">'
+    /* U8: a estrela é um botão separado, ao lado do botão de trocar —
+       antes era um span clicável DENTRO de outro botão. */
+    return '<div class="switch-row'+(on?" on":"")+'" aria-current="'+on+'">'
+      +'<button type="button" class="switch-main" data-switch-to="'+id+'" aria-label="Agir como '+esc(idn.name)+'">'
       +avatar(idn.name,idn.color)
       +'<span class="grow"><strong>'+esc(idn.name)+'</strong><span class="kind'+(idn.kind==="pessoa"?" pessoa":"")+'">'
       +(idn.kind==="pessoa"?"você":"personagem")+'</span>'
       +'<span class="small muted" style="display:block;line-height:1.4">'+esc(idn.handle)+" · "+esc(idn.headline)+"</span></span>"
-      +'<span class="first-star" data-first-profile="'+id+'" role="button" tabindex="0" title="Definir como primeiro perfil" aria-label="Definir '+esc(idn.name)+' como primeiro perfil">'+(id===firstProfile?"★":"☆")+"</span>"
       +(on?'<span class="check" aria-label="Perfil atual">✓</span>':"")
-      +"</button>";
+      +"</button>"
+      +'<button type="button" class="first-star" data-first-profile="'+id+'" aria-pressed="'+(id===firstProfile)+'" title="Definir como primeiro perfil" aria-label="Definir '+esc(idn.name)+' como primeiro perfil">'+(id===firstProfile?"★":"☆")+"</button>"
+      +"</div>";
   }).join("");
   $$("[data-switch-to]").forEach(function(b){
     b.addEventListener("click",function(){switchProfile(b.getAttribute("data-switch-to"))});
@@ -1631,8 +1662,8 @@ var COMMUNITIES=[
  {id:"c1",name:"Turnos Longos & Café Frio",cat:"RPG textual",members:"12,4 mil",scene:"biblioteca",joined:true,desc:"Para quem escreve cena extensa sem medo: turno em foto, parágrafo generoso e resposta no mesmo capricho. Sem limite de caracteres, nunca."},
  {id:"c2",name:"Cenas Abertas — Fantasia",cat:"RPG textual",members:"8,1 mil",scene:"floresta",joined:true,desc:"Poste a foto, comece a cena e deixe a porta aberta. Quem chegar, continua. Fantasia sombria, alta fantasia e tudo entre uma e outra."},
  {id:"c3",name:"RPG Textual Brasil",cat:"RPG textual",members:"21,7 mil",scene:"cidade",joined:false,desc:"A comunidade-mãe do textual em português: procura de parceiro de cena, divulgação de personagens e arquivo de cenas clássicas."},
- {id:"c4",name:"Mesas com Vaga",cat:"Mesa e sistema",tipo:"mesa_rpg",members:"5,9 mil",scene:"taverna",joined:true,desc:"Mestre procurando jogador e jogador procurando mesa, com sistema, dia e horário no título. Sem enrolação."},
- {id:"c5",name:"Fichas, Mapas e Bastidores",cat:"Mesa e sistema",members:"3,2 mil",scene:"castelo",joined:false,desc:"Ficha bonita, mapa desenhado à mão, trilha da sessão e o que mais acontece fora da cena."},
+ {id:"c4",name:"Mesas com Vaga",cat:"Mesas de RPG",tipo:"mesa_rpg",members:"5,9 mil",scene:"taverna",joined:true,desc:"Mestre procurando jogador e jogador procurando mesa, com sistema, dia e horário no título. Sem enrolação."},
+ {id:"c5",name:"Fichas, Mapas e Bastidores",cat:"Mesas de RPG",members:"3,2 mil",scene:"castelo",joined:false,desc:"Ficha bonita, mapa desenhado à mão, trilha da sessão e o que mais acontece fora da cena."},
  {id:"c6",name:"Arte de Personagem",cat:"Arte de personagem",members:"9,6 mil",scene:"castelo",joined:false,desc:"Retrato, referência visual e encomenda de arte para o seu personagem ganhar rosto."},
  {id:"c7",name:"Oficina de Escrita de Cena",cat:"Escrita",members:"4,4 mil",scene:"biblioteca",joined:false,desc:"Diálogo que soa gente, descrição sem travar a cena e como escrever turno longo sem cansar quem lê."}
 ];
@@ -1677,9 +1708,9 @@ var POSTS=[
 
 var TABLES=[
  {id:"t1",name:"O Porto Afogado",system:"Sistema leve, foco em interpretação",when:"Sábados, 19h–22h",master:"Rafael Nogueira",comm:"c4",filled:3,total:5,tags:["fantasia sombria","turno entre sessões"],applied:false},
- {id:"t2",name:"Arquivo dos Sonhos",system:"Investigação urbana",when:"Quartas, 20h–22h30",master:"Lívia Prado",filled:4,total:5,tags:["mistério","iniciante bem-vindo"],applied:false},
- {id:"t3",name:"Céus de Vesskar",system:"Aventura e exploração",when:"Domingos, 15h–18h",master:"Marina Sales",filled:2,total:4,tags:["dirigível","cena escrita"],applied:false},
- {id:"t4",name:"O Farol Apagado",system:"Noir, um caso por arco",when:"Sextas, 21h–23h",master:"Theo Almeida",filled:5,total:6,tags:["investigação","18+"],applied:false},
+ {id:"t2",name:"Arquivo dos Sonhos",system:"Investigação urbana",when:"Quartas, 20h–22h30",master:"Lívia Prado",comm:"c4",filled:4,total:5,tags:["mistério","iniciante bem-vindo"],applied:false},
+ {id:"t3",name:"Céus de Vesskar",system:"Aventura e exploração",when:"Domingos, 15h–18h",master:"Marina Sales",comm:"c4",filled:2,total:4,tags:["dirigível","cena escrita"],applied:false},
+ {id:"t4",name:"O Farol Apagado",system:"Noir, um caso por arco",when:"Sextas, 21h–23h",master:"Theo Almeida",comm:"c4",filled:5,total:6,tags:["investigação","18+"],applied:false},
  {id:"t5",name:"A Taverna do Dado Cansado",system:"Tormenta 20, mesa do Alex",when:"Sábados, 15h–18h",master:"Alex Martins",comm:"c4",filled:3,total:4,tags:["tormenta 20","iniciante bem-vindo"],applied:false}
 ];
 var EVENTS=[
@@ -1771,16 +1802,12 @@ var TESTIMONIALS=[
    POST /api/depoimentos (o depoimento só aparece para os outros
    depois da aprovação de quem recebeu). */
 var SCRAPS_KEY="mesaVivaScraps", TESTIMONIALS_KEY="mesaVivaTestimonials";
-function loadScraps(){
-  try{var raw=localStorage.getItem(SCRAPS_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}
-  return SCRAPS;
-}
-function saveScraps(){try{localStorage.setItem(SCRAPS_KEY,JSON.stringify(SCRAPS))}catch(e){}}
+function loadScraps(){return loadBlob(SCRAPS_KEY,SCRAPS,function(o){return isArr(o)})}
+function saveScraps(){if(SCRAPS.length>100)SCRAPS.length=100;saveBlob(SCRAPS_KEY,SCRAPS)}
 function loadTestimonials(){
-  try{var raw=localStorage.getItem(TESTIMONIALS_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}
-  return TESTIMONIALS;
+  return loadBlob(TESTIMONIALS_KEY,TESTIMONIALS,function(o){return isArr(o)});
 }
-function saveTestimonials(){try{localStorage.setItem(TESTIMONIALS_KEY,JSON.stringify(TESTIMONIALS))}catch(e){}}
+function saveTestimonials(){if(TESTIMONIALS.length>100)TESTIMONIALS.length=100;saveBlob(TESTIMONIALS_KEY,TESTIMONIALS)}
 SCRAPS=loadScraps(); TESTIMONIALS=loadTestimonials();
 var SORTES=["“O dado não decide a história. Ele só escolhe onde ela tropeça.”",
  "“Personagem bom é o que te desobedece na hora certa.”",
@@ -1789,7 +1816,7 @@ var SORTES=["“O dado não decide a história. Ele só escolhe onde ela tropeç
  "“A melhor entrada de cena é a que ninguém planejou.”"];
 
 /* ---------- peças visuais ---------- */
-function avatar(name,color,cls){return '<span class="av '+(cls||"")+'" style="background:linear-gradient(140deg,'+color+','+color+'bb)" aria-hidden="true">'+esc(initials(name))+"</span>"}
+function avatar(name,color,cls){if(!isHexColor(color))color="#6d28d9";return '<span class="av '+(cls||"")+'" style="background:linear-gradient(140deg,'+color+','+color+'bb)" aria-hidden="true">'+esc(initials(name))+"</span>"}
 $("#meAv").innerHTML=avatar(ME.name,ME.color,"sm");
 $("#miniAv").innerHTML=avatar(ME.name,ME.color,"lg");
 $("#composerAv").innerHTML=avatar(ME.name,ME.color);
@@ -1899,13 +1926,15 @@ function cenaHTML(post){
   return h;
 }
 function refreshPostEl(post){
-  var el=document.querySelector('[data-post="'+post.id+'"]');
-  if(!el)return;
-  var tmp=document.createElement("div");
-  tmp.innerHTML=postHTML(post);
-  var fresh=tmp.firstChild;
-  el.parentNode.replaceChild(fresh,el);
-  bindPost(fresh,post);
+  /* B10: o post pode aparecer em vários lugares (feed, busca, perfil) —
+     atualizar todas as cópias, não só a primeira. */
+  $$('[data-post="'+post.id+'"]').forEach(function(el){
+    var tmp=document.createElement("div");
+    tmp.innerHTML=postHTML(post);
+    var fresh=tmp.firstChild;
+    el.parentNode.replaceChild(fresh,el);
+    bindPost(fresh,post);
+  });
 }
 function cenaPassarVez(post){
   var ordem=(post.ordem||[]).map(function(o){return o.key;});
@@ -1971,7 +2000,7 @@ function bindCena(el,post){
       if(box.style.display!=="none"){box.style.display="none";box.innerHTML="";return;}
       box.style.display="block";
       box.innerHTML='<label class="lbl">Resumo da cena (máx. 500 caracteres)</label>'
-        +'<textarea class="field" data-cena-resumo-text rows="3" maxlength="500" style="width:100%">'+esc(post.resumo||"")+"</textarea>"
+        +'<textarea class="field w100" data-cena-resumo-text rows="3" maxlength="500">'+esc(post.resumo||"")+"</textarea>"
         +'<div class="row" style="margin-top:8px;gap:8px;align-items:center"><button class="btn sm" data-cena-resumo-save>Salvar resumo</button>'
         +'<button class="btn sm line" data-cena-resumo-cancel>Cancelar</button>'
         +'<span class="tiny muted" data-cena-resumo-count>'+(post.resumo||"").length+"/500</span></div>"
@@ -2045,6 +2074,10 @@ function collectEditableImages(el,cb){
   var last=imgs[imgs.length-1];
   var src=last.getAttribute?last.getAttribute("src")||"":(last.src||"");
   if(src.indexOf("data:image/")===0)cb(src);
+  /* B11: GIF colado pelo teclado com URL remota era descartado em silêncio —
+     se for de um host conhecido, aproveita a URL; senão, avisa. */
+  else if(gifEmbedFor(src))cb(src);
+  else if(src)toast("Essa imagem colada não pôde ser aproveitada — só GIFs de sites conhecidos e imagens do aparelho entram como anexo.");
   imgs.forEach(function(im){if(im.remove)im.remove()});
 }
 function handleEditablePaste(e,cb){
@@ -2083,10 +2116,10 @@ function postHTML(post){
     +'<div class="post-stats"><span data-stat-likes>'+post.likes+" curtidas</span><span>"+post.comments.length+(post.comments.length===1?" continuação de cena":" continuações de cena")+"</span><span>"+post.shares+" compartilhamentos</span></div>"
     +"</div>"
     +'<div class="post-actions">'
-    +'<button class="act'+(post.liked?" liked":"")+'" data-like>'+icon("heart",20)+"<span>"+(post.liked?"Curtido":"Curtir")+"</span></button>"
-    +'<button class="act" data-toggle-comments>'+icon("chat",20)+"<span>Continuar cena</span></button>"
-    +'<button class="act" data-share>'+icon("share",20)+"<span>Compartilhar</span></button>"
-    +'<button class="act'+(post.saved?" saved":"")+'" data-save>'+icon("bookmark",20)+"<span>"+(post.saved?"Salvo":"Salvar")+"</span></button>"
+    +'<button class="act'+(post.liked?" liked":"")+'" data-like aria-label="'+(post.liked?"Descurtir turno":"Curtir turno")+'" aria-pressed="'+!!post.liked+'">'+icon("heart",20)+"<span>"+(post.liked?"Curtido":"Curtir")+"</span></button>"
+    +'<button class="act" data-toggle-comments aria-label="Continuar cena">'+icon("chat",20)+"<span>Continuar cena</span></button>"
+    +'<button class="act" data-share aria-label="Compartilhar turno">'+icon("share",20)+"<span>Compartilhar</span></button>"
+    +'<button class="act'+(post.saved?" saved":"")+'" data-save aria-label="'+(post.saved?"Remover dos salvos":"Salvar turno")+'" aria-pressed="'+!!post.saved+'">'+icon("bookmark",20)+"<span>"+(post.saved?"Salvo":"Salvar")+"</span></button>"
     +"</div>"
     +'<div class="comments"><p class="small muted" style="margin-bottom:14px"><strong>Continuação da cena</strong> — cada comentário é o próximo turno. Escreva o tamanho que a cena pedir.</p>'
     +'<div data-comment-list>'+post.comments.map(commentHTML).join("")+"</div>"
@@ -2214,7 +2247,7 @@ var feedFilter="tudo";
 var FEED_FILTERS=[["tudo","Tudo"],["cenas","Só cenas em foto"],["comunidades","Minhas comunidades"],["salvos","Salvos"]];
 function renderFeedFilters(){
   $("#feedFilters").innerHTML=FEED_FILTERS.map(function(f){
-    return '<button class="chip'+(feedFilter===f[0]?" on":"")+'" data-ff="'+f[0]+'">'+f[1]+"</button>";
+    return '<button class="chip'+(feedFilter===f[0]?" on":"")+'" data-ff="'+f[0]+'" aria-pressed="'+(feedFilter===f[0])+'">'+f[1]+"</button>";
   }).join("");
   $$("[data-ff]").forEach(function(b){b.addEventListener("click",function(){feedFilter=b.getAttribute("data-ff");renderFeedFilters();renderFeed()})});
 }
@@ -2234,7 +2267,17 @@ function publishPost(data,opts){
   var post={id:"p"+Date.now(),author:"me",charId:data.charId||null,comm:data.comm||null,time:"agora",
     scene:data.scene||null,sceneCap:data.sceneCap||"",photo:data.photo||null,title:data.title||"",text:data.text,
     tags:data.tags||[],likes:0,liked:false,saved:false,shares:0,comments:[],resumo:"",ordem:[],vez:null};
-  POSTS.unshift(post); feedFilter="tudo"; renderFeedFilters(); renderFeed();
+  POSTS.unshift(post); if(POSTS.length>100)POSTS.length=100; /* P13: teto do feed em demo */
+  feedFilter="tudo"; renderFeedFilters();
+  /* P1: insere só o post novo no topo, sem reconstruir o feed inteiro. */
+  var _feed=$("#feed");
+  if(_feed){
+    var _empty=_feed.querySelector(".empty"); if(_empty)_empty.remove();
+    var _tmp=document.createElement("div"); _tmp.innerHTML=postHTML(post);
+    var _el=_tmp.firstChild;
+    if(_feed.firstChild)_feed.insertBefore(_el,_feed.firstChild); else _feed.appendChild(_el);
+    bindPost(_el,post);
+  }else renderFeed();
   if(!(opts&&opts.silent)){
     showView("feed"); window.scrollTo({top:0,behavior:"smooth"});
     toast("Publicado. Sem corte, sem limite — do tamanho que você escreveu.");
@@ -2246,7 +2289,7 @@ function publishPost(data,opts){
 var WIDE_VIEWS={comunidades:1,personagens:1,mesas:1,mensagens:1,tema:1,privacidade:1,personagem:1,perfil:1,comunidade:1,busca:1};
 function showView(name){
   $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+name)});
-  $$("[data-nav]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-nav")===name)});
+  $$("[data-nav]").forEach(function(b){var _on=b.getAttribute("data-nav")===name;b.classList.toggle("on",_on);if(_on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   $("#layout").classList.toggle("wide",!!WIDE_VIEWS[name]);
   if(name!=="perfil")applyThemeFor("me",mySiteThemeId());
   window.scrollTo({top:0});
@@ -2265,7 +2308,7 @@ document.addEventListener("click",function(e){
 function renderMyChars(){
   $("#myChars").innerHTML=CHARACTERS.filter(function(c){return c.owner==="me"}).map(function(c){
     var on=activeProfile===c.id;
-    return '<div class="mini-item char-side'+(on?" char-row-on":"")+'"><div class="row" style="width:100%">'
+    return '<div class="mini-item char-side'+(on?" char-row-on":"")+'"><div class="row w100">'
       +avatar(c.name,c.color,"sm")
       +'<div class="grow"><strong>'+esc(c.name)+'</strong><div class="tiny muted" style="line-height:1.45">'
       +esc(c.epithet||c.concept)+"</div></div></div>"
@@ -2295,7 +2338,7 @@ function renderSide(){
       +esc(t.when)+" · "+(t.total-t.filled)+" vaga(s)</div></div>"
       +'<button class="chip gold" data-go="mesas">ver</button></div>';
   }).join("");
-  $("#sideComms").innerHTML=COMMUNITIES.slice().sort(function(a,b){return parseFloat(b.members)-parseFloat(a.members)}).slice(0,4).map(function(c){
+  $("#sideComms").innerHTML=COMMUNITIES.slice().sort(function(a,b){return membersNum(b.members)-membersNum(a.members)}).slice(0,4).map(function(c){
     return '<div class="mini-item">'+avatar(c.name,"#6d28d9","sm")
       +'<div class="grow"><strong class="ellipsis" style="display:block">'+esc(c.name)+'</strong><div class="tiny muted">'+c.members+" membros</div></div>"
       +'<button class="chip" data-open-comm="'+c.id+'">abrir</button></div>';
@@ -2306,9 +2349,9 @@ function renderSide(){
 /* ---------- comunidades ---------- */
 var commFilter="todas";
 function renderCommunities(){
-  var cats=["todas","RPG textual","Mesa e sistema","Escrita","Arte de personagem"];
+  var cats=["todas","RPG textual","Mesas de RPG","Escrita","Arte de personagem"];
   $("#commFilters").innerHTML=cats.map(function(c){
-    return '<button class="chip'+(commFilter===c?" on":"")+'" data-cf="'+c+'">'+(c==="todas"?"Todas":c)+"</button>";
+    return '<button class="chip'+(commFilter===c?" on":"")+'" data-cf="'+c+'" aria-pressed="'+(commFilter===c)+'">'+(c==="todas"?"Todas":c)+"</button>";
   }).join("");
   $$("[data-cf]").forEach(function(b){b.addEventListener("click",function(){commFilter=b.getAttribute("data-cf");renderCommunities()})});
   var list=COMMUNITIES.filter(function(c){return commFilter==="todas"||c.cat===commFilter});
@@ -2344,9 +2387,9 @@ function openCommunity(id){
     +'<button class="btn '+(c.joined?"ghost":"")+'" id="commJoinBtn">'+(c.joined?"Membro ✓":"Participar")+"</button></div>"
     +'<p class="muted" style="margin-top:10px;max-width:70ch">'+esc(c.desc)+"</p>"
     +(c.tipo==="mesa_rpg"
-      ?'<p class="small" style="margin-top:10px">🎲 Comunidade do tipo <strong>Mesa de RPG</strong>: aqui o sistema de mesa é liberado — criar mesa, ficha, inventário e XP.</p>'
-      :'<p class="small muted" style="margin-top:10px">O sistema de mesa (criar mesa, ficha, inventário e XP) é exclusivo das comunidades do tipo <strong>Mesa de RPG</strong>.</p>')
-    +'<p class="small muted" style="margin-top:10px">Regras da casa: turno do outro é sagrado · cena fechada se marca no título · nada de apagar continuação alheia.</p>'
+      ?'<p class="small mt10">🎲 Comunidade do tipo <strong>Mesa de RPG</strong>: aqui o sistema de mesa é liberado — criar mesa, ficha, inventário e XP.</p>'
+      :'<p class="small muted mt10">O sistema de mesa (criar mesa, ficha, inventário e XP) é exclusivo das comunidades do tipo <strong>Mesa de RPG</strong>.</p>')
+    +'<p class="small muted mt10">Regras da casa: turno do outro é sagrado · cena fechada se marca no título · nada de apagar continuação alheia.</p>'
     +"</div></article>"
     +'<div class="card" style="margin-bottom:18px"><div class="composer">'+avatar(ME.name,ME.color)
     +'<textarea id="commQuick" rows="2" placeholder="Comece uma cena em '+esc(c.name)+'…"></textarea></div>'
@@ -2398,7 +2441,8 @@ $("#createMesa").addEventListener("click",function(){
 var charFilter="todos";
 function renderCharacters(){
   $$("[data-charfilter]").forEach(function(b){
-    b.classList.toggle("on",b.getAttribute("data-charfilter")===charFilter);
+    var _on=b.getAttribute("data-charfilter")===charFilter;
+    b.classList.toggle("on",_on); b.setAttribute("aria-pressed",_on);
     if(!b._bound){b._bound=true;b.addEventListener("click",function(){charFilter=b.getAttribute("data-charfilter");renderCharacters()})}
   });
   var list=CHARACTERS.filter(function(c){
@@ -2519,14 +2563,14 @@ function fichaHTML(c){
     +(c.owner==="me"?'<button class="chip" id="hpPlus" aria-label="Curar 1 de vida">+1</button>':"")+ "</div>"
     +'<div class="hpbar'+(hpPct<=30?" low":"")+'" id="hpBar"><i style="width:'+hpPct+'%"></i></div>'
     +(f.fromSheet?'<p class="tiny muted" style="margin:8px 0 0">Ficha da mesa '+esc(f.tableName)+' — é ela que vale aqui e no painel de RPG.</p>':"")
-    +'<div class="attrs" style="margin-top:16px">'
+    +'<div class="attrs mt16">'
     +Object.keys(f.attrs).map(function(k){
         return '<div class="attr"><div class="tiny muted" style="font-weight:700;letter-spacing:.06em">'+k+'</div><div class="v">'+f.attrs[k]
-          +'</div><div class="mod">'+mod(f.attrs[k])+'</div><button class="chip" style="margin-top:8px" data-attr-roll="'+k+'">rolar</button></div>';
+          +'</div><div class="mod">'+mod(f.attrs[k])+'</div><button class="chip mt8" data-attr-roll="'+k+'">rolar</button></div>';
       }).join("")
     +'</div><label class="lbl">Perícias</label><div class="row" style="flex-wrap:wrap;gap:7px">'
     +c.skills.map(function(s){return '<span class="chip">'+esc(s)+"</span>"}).join("")
-    +'</div><p class="tiny muted" style="margin-top:12px">A ficha é apoio: quem manda na cena é o texto. Rolar atributo usa d20 + modificador.</p>';
+    +'</div><p class="tiny muted mt12">A ficha é apoio: quem manda na cena é o texto. Rolar atributo usa d20 + modificador.</p>';
 }function charMiniCard(c){
   return '<article class="card char-card">'+avatar(c.name,c.color)
     +'<h3 style="margin:0">'+esc(c.name)+"</h3>"
@@ -2563,7 +2607,7 @@ function introColumn(info){
       +(info.kind==="me"?"<p>"+esc((ME.bio||"").split(/\n\s*\n/)[0])+"</p>":"")+"</div>"
       +introLine("pin","Cidade",esc(p.city||"—"))
       +introLine("mask","Personagens",chars.length?chars.map(function(x){return esc(x.name)}).join(" · "):"Nenhum personagem público")
-      +introLine("users","Comunidades",info.kind==="me"?(joinedCommCount()+" comunidades"):"Comunidades em comum com você")
+      +(info.kind==="me"?introLine("users","Comunidades",joinedCommCount()+" comunidades"):"")
       +"</section>"
       +(info.kind==="me"?'<div id="profileMusica"></div>':"")
       +(info.kind==="me"?rpgCardHTML("me"):"");
@@ -2675,19 +2719,19 @@ function renderCurrentProfile(){
       +'<div class="page-col"><section class="card desc-card"><h3>Relações de '+esc(info.name)+"</h3>"
       +'<p class="small muted" style="margin-bottom:8px">Quem importa na história dele(a), e por quê. Relação boa é convite de cena.</p>'
       +relationsHTML(info.char)
-      +(info.ownerMe?'<button class="btn ghost sm" id="relEdit" style="margin-top:14px">Editar relações na descrição</button>':"")
+      +(info.ownerMe?'<button class="btn ghost sm mt14" id="relEdit">Editar relações na descrição</button>':"")
       +"</section></div></div>";
   }else if(profileTab==="personagens"){
     var ownerKey=info.kind==="me"?"me":profileTarget.id;
     var chars=CHARACTERS.filter(function(x){return x.owner===ownerKey});
-    body='<div class="grid" style="margin-top:18px">'+(chars.length?chars.map(charMiniCard).join("")
+    body='<div class="grid mt18">'+(chars.length?chars.map(charMiniCard).join("")
       :'<div class="card empty"><p>Nenhum personagem por aqui ainda.</p></div>')+"</div>"
-      +(info.kind==="me"?'<div class="row" style="margin-top:16px"><button class="btn" id="pfNewChar">+ Criar personagem</button></div>':"");
+      +(info.kind==="me"?'<div class="row mt16"><button class="btn" id="pfNewChar">+ Criar personagem</button></div>':"");
   }else if(profileTab==="recados"){
-    body='<section class="card" style="margin-top:18px"><h3>Recados</h3><p class="small muted">O mural de recados, como no Orkut: curto, público e com carinho.</p>'
+    body='<section class="card mt18"><h3>Recados</h3><p class="small muted">O mural de recados, como no Orkut: curto, público e com carinho.</p>'
       +SCRAPS.map(function(sc){
         var mine=sc.from==="me";
-        var sp=mine?ME:PEOPLE[sc.person];
+        var sp=mine?ME:(sc.from&&PEOPLE[sc.from]?PEOPLE[sc.from]:PEOPLE[sc.person]);
         var who=mine?("Você → "+esc(PEOPLE[sc.person].name)):esc(sp.name);
         return '<div class="scrap">'+avatar(sp.name,sp.color,"sm")+'<div class="grow"><strong>'+who
           +'</strong> <span class="tiny muted">'+esc(sc.time)+(mine?" · no mural de "+esc(PEOPLE[sc.person].name):"")+'</span><p style="margin-top:4px;line-height:1.6">'+esc(sc.text)+"</p></div></div>";
@@ -2697,10 +2741,10 @@ function renderCurrentProfile(){
       +'<input class="field" id="scrapText" placeholder="Seu recado…" style="flex:1;min-width:200px">'
       +'<button class="btn" id="scrapSend">Enviar recado</button></div></section>';
   }else if(profileTab==="depoimentos"){
-    body='<section class="card" style="margin-top:18px"><h3>Depoimentos</h3><p class="small muted" style="margin-bottom:16px">Quem jogou com você conta como foi. Depoimento novo só aparece depois da sua aprovação.</p>'
+    body='<section class="card mt18"><h3>Depoimentos</h3><p class="small muted" style="margin-bottom:16px">Quem jogou com você conta como foi. Depoimento novo só aparece depois da sua aprovação.</p>'
       +TESTIMONIALS.map(function(t,i){
         var mine=t.from==="me";
-        var tp=mine?ME:PEOPLE[t.person];
+        var tp=mine?ME:(t.from&&PEOPLE[t.from]?PEOPLE[t.from]:PEOPLE[t.person]);
         var who=mine?("Você → "+esc(PEOPLE[t.person].name)):esc(tp.name);
         var status=t.approved?"":(mine?" · aguardando aprovação de "+esc(PEOPLE[t.person].name.split(" ")[0]):" · aguardando sua aprovação");
         return '<div class="testi"><div class="row">'+avatar(tp.name,tp.color,"sm")+'<div class="grow"><strong>'+who
@@ -2718,13 +2762,13 @@ function renderCurrentProfile(){
   }else if(profileTab==="destaques"){
     var hlOwner=info.kind==="me"?"me":profileTarget.id;
     var hl=highlightsOf(hlOwner);
-    body='<section class="card" style="margin-top:18px"><h3>Destaques</h3>'
+    body='<section class="card mt18"><h3>Destaques</h3>'
       +'<p class="small muted" style="margin-bottom:14px">Stories salvos antes de expirarem. No máximo '+HIGHLIGHTS_MAX+' por perfil — a foto fica guardada, mesmo depois das 24h do story.</p>'
       +(hl.length?'<div class="hl-row">'+hl.map(function(h){
           return '<button class="hl-item" data-hl-open="'+h.id+'" aria-label="Abrir destaque '+esc(h.nome)+'"><span class="hl-cover">'+storyCover(h.capa)+'</span><span class="hl-name">'+esc(h.nome)+"</span></button>";
         }).join("")+"</div>"
         :'<p class="muted small">Nenhum destaque ainda. Abra um story seu e toque em ＋ para salvar.</p>')
-      +(info.ownerMe&&hl.length?'<div style="margin-top:14px">'+hl.map(function(h){
+      +(info.ownerMe&&hl.length?'<div class="mt14">'+hl.map(function(h){
           return '<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px"><span class="small">'+esc(h.nome)+'</span><button class="btn line sm" data-hl-del2="'+h.id+'">Remover destaque</button></div>';
         }).join("")+"</div>":"")
       +"</section>";
@@ -2751,8 +2795,8 @@ function renderCurrentProfile(){
     +"</p></div></div>"
     +'<div class="page-stats">'+stats+"</div>"
     +'<div class="page-actions">'+actions+"</div>"
-    +'<nav class="page-tabs" aria-label="Abas do perfil">'+tabs.map(function(t){
-        return '<button class="'+(profileTab===t[0]?"on":"")+'" data-ptab="'+t[0]+'">'+t[1]+"</button>";
+    +'<nav class="page-tabs" role="tablist" aria-label="Abas do perfil">'+tabs.map(function(t){
+        return '<button role="tab" aria-selected="'+(profileTab===t[0])+'" class="'+(profileTab===t[0]?"on":"")+'" data-ptab="'+t[0]+'">'+t[1]+"</button>";
       }).join("")+"</nav>"
     +"</div></article>"+customThemeBlockHTML(info)+body;
   showView("perfil");
@@ -2795,7 +2839,7 @@ function renderCurrentProfile(){
       if(el)bindPost(el,x);
     });
   }
-  function on(id,fn){var el=$(id);if(el)el.addEventListener("click",fn)}
+  function on(id,ev,fn){if(typeof ev==="function"){fn=ev;ev="click"}var el=typeof id==="string"?$(id):id;if(el)el.addEventListener(ev,fn);return el}
   on("#badgesToggle",function(){badgesShowAll=!badgesShowAll;renderCurrentProfile()});
   on("#pfNameSwitch",openSwitcher);
   on("#pfSwitch",openSwitcher);
@@ -2885,6 +2929,7 @@ function renderCurrentProfile(){
     var key=notesKeyFor(info);
     var n=NOTES[key]||{current:null,history:[]};
     if(n.current)n.history.unshift(n.current);
+    if(n.history.length>100)n.history.length=100; /* P13: teto do histórico de notas */
     n.current={text:txt,time:"agora"};
     NOTES[key]=n; saveNotes(NOTES);
     renderCurrentProfile();
@@ -2903,12 +2948,12 @@ function editField(label,id,value,opts){
   opts=opts||{};
   var input=opts.area
     ?'<textarea class="field" id="'+id+'" aria-label="'+esc(label)+'" rows="'+(opts.rows||4)+'" placeholder="'+esc(opts.ph||"")+'" style="width:100%;resize:vertical;line-height:1.6">'+esc(value||"")+"</textarea>"
-    :'<input class="field" id="'+id+'" aria-label="'+esc(label)+'" value="'+esc(value||"")+'" placeholder="'+esc(opts.ph||"")+'" style="width:100%">';
+    :'<input class="field w100" id="'+id+'" aria-label="'+esc(label)+'" value="'+esc(value||"")+'" placeholder="'+esc(opts.ph||"")+'">';
   return "<div"+(opts.half?"":"")+'><label class="lbl">'+esc(label)+"</label>"+input
     +(opts.hint?'<p class="tiny muted" style="margin-top:5px">'+esc(opts.hint)+"</p>":"")+"</div>";
 }
 function coverSelect(id,cur){
-  return '<div><label class="lbl">Capa da página</label><select class="field" id="'+id+'" style="width:100%">'
+  return '<div><label class="lbl">Capa da página</label><select class="field w100" id="'+id+'">'
     +SCENES.map(function(s){return '<option value="'+s[0]+'"'+(cur===s[0]?" selected":"")+">"+esc(s[1])+"</option>"}).join("")
     +"</select></div>";
 }
@@ -2916,7 +2961,7 @@ function colorPick(cur){
   var colors=["#6d28d9","#312e81","#be185d","#0e7490","#b45309","#15803d","#7c3aed","#c9930a"];
   return '<div><label class="lbl">Cor da foto</label><div class="swatches" id="edColors">'
     +colors.map(function(col){
-      return '<button type="button" class="swatch'+(cur===col?" on":"")+'" data-ed-color="'+col+'" style="background:'+col+'" aria-label="Cor '+col+'"></button>';
+      return '<button type="button" class="swatch'+(cur===col?" on":"")+'" data-ed-color="'+col+'" style="background:'+col+'" aria-label="Cor '+col+'" aria-pressed="'+(cur===col)+'"></button>';
     }).join("")+'</div><input type="hidden" id="edColor" value="'+esc(cur)+'"></div>';
 }
 function openEditProfile(){
@@ -2943,7 +2988,7 @@ function openEditProfile(){
       +editField("Relações (uma por linha)","edRelations",
         (c.relations||[]).map(function(r){return r.name+" | "+(r.kind||"")+" | "+(r.note||"")}).join("\n"),
         {area:true,rows:4,ph:"Nome | tipo de relação | nota",hint:"Formato: Nome | relação | nota. Ex.: Seraphine Vale | conhecida de porto | …"})
-      +'<div class="edit-grid"><div><label class="lbl">Cenas</label><select class="field" id="edOpen" style="width:100%">'
+      +'<div class="edit-grid"><div><label class="lbl">Cenas</label><select class="field w100" id="edOpen">'
       +'<option value="1"'+(c.open?" selected":"")+'>Aberto para cena nova</option>'
       +'<option value="0"'+(!c.open?" selected":"")+'>Fechado para cena nova</option></select></div>'
       +coverSelect("edCover",c.cover)+"</div>"
@@ -3122,10 +3167,11 @@ function renderChats(){
     +'<div class="grow" style="flex:1"><strong>'+esc(p.name)+'</strong><div class="tiny muted">online agora · '+esc(p.handle)+"</div></div>"
     +'<button class="chip" id="chatScene">propor cena</button>'
     +'<button class="chip chat-popwin" id="chatPopWin" title="Voltar para janelinha flutuante">janelinha</button>';
-  $("#chatMsgs").innerHTML=ch.msgs.map(function(m){
+  var _cm=$("#chatMsgs"), _wasBottom=_cm?(_cm.scrollHeight-_cm.scrollTop-_cm.clientHeight<80):true;
+  _cm.innerHTML=ch.msgs.map(function(m){
     return '<div class="msg'+(m.me?" me":"")+'">'+chatMsgHTML(m)+"</div>";
   }).join("");
-  $("#chatMsgs").scrollTop=$("#chatMsgs").scrollHeight;
+  if(_wasBottom)_cm.scrollTop=_cm.scrollHeight;
   $("#chatBack").addEventListener("click",function(){$("#chatWrap").classList.remove("talking")});
   $("#chatScene").addEventListener("click",function(){
     openEditor(null,null,{title:"Cena com "+p.name});
@@ -3179,18 +3225,6 @@ var dockPhotoTarget=null; /* janelinha que vai receber o arquivo escolhido */
    A pessoa escolhe no botão do cabeçalho da janelinha e a escolha
    fica salva no aparelho (localStorage). Tamanho inicial: compacta,
    menor que a do Facebook; mediana é a proporção do Facebook. */
-var CHAT_SIZE_KEY="mesaVivaChatSize";
-var CHAT_SIZES={
-  compacta:{label:"Compacta",letra:"P"},
-  mediana:{label:"Mediana",letra:"M"},
-  maior:{label:"Maior",letra:"G"}
-};
-function loadChatSize(){
-  try{var s=localStorage.getItem(CHAT_SIZE_KEY);if(s&&CHAT_SIZES[s])return s;}catch(e){}
-  return "compacta";
-}
-function saveChatSize(s){try{localStorage.setItem(CHAT_SIZE_KEY,s);}catch(e){}}
-var chatSize=loadChatSize();
 function isDesktopChat(){return window.matchMedia("(min-width:821px)").matches}
 function chatById(id){return CHATS.filter(function(x){return x.id===id})[0]}
 function openChatWindow(id){
@@ -3228,6 +3262,10 @@ function popChatToWindow(){
 }
 function renderChatDock(){
   var dock=$("#chatDock"); if(!dock)return;
+  /* B6: o rascunho do contenteditable sumia quando o dock era reconstruído
+     com innerHTML — salva antes e restaura depois, por janela. */
+  var drafts={};
+  $$("[data-win-text]",dock).forEach(function(ed){drafts[ed.getAttribute("data-win-text")]=ed.innerHTML;});
   dock.innerHTML=openWins.map(function(id){
     var ch=chatById(id); if(!ch)return "";
     var p=PEOPLE[ch.person];
@@ -3236,7 +3274,7 @@ function renderChatDock(){
        expandir e nada de menu ⋯ — o tamanho padrão é o menor (Compacta)
        e quem quiser maior toca no cabeçalho, que abre a tela cheia.
        O som continua na lista de conversas da tela cheia (#chatSoundToggle). */
-    return '<section class="chat-win sz-'+chatSize+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(p.name)+'">'
+    return '<section class="chat-win sz-compacta'+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(p.name)+'">'
       +'<header class="chat-win-head" data-win-head="'+id+'" title="Tocar para abrir em tela cheia">'
       +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
       +'<span class="grow"><span class="nm">'+esc(p.name)+'</span><br><span class="tm">online agora</span></span>'
@@ -3255,9 +3293,11 @@ function renderChatDock(){
       +'<button class="btn sm" data-win-send="'+id+'">Enviar</button></div>'
       +"</section>";
   }).join("");
+  Object.keys(drafts).forEach(function(id){var ed=dock.querySelector('[data-win-text="'+id+'"]');if(ed)ed.innerHTML=drafts[id];});
+  /* U11: só rola para o fim se o usuário já estava no fim. */
   openWins.forEach(function(id){
     var b=dock.querySelector('[data-win-body="'+id+'"]');
-    if(b)b.scrollTop=b.scrollHeight;
+    if(b&&b.scrollHeight-b.scrollTop-b.clientHeight<80)b.scrollTop=b.scrollHeight;
   });
 }
 /* ---------- som e aviso de mensagem recebida ---------- */
@@ -3277,7 +3317,7 @@ var audioCtx=null;
 function loadChatSound(){
   try{var v=localStorage.getItem(CHAT_SOUND_KEY);return v!=="off";}catch(e){return true;}
 }
-function saveChatSound(on){try{localStorage.setItem(CHAT_SOUND_KEY,on?"on":"off");}catch(e){}}
+function saveChatSound(on){lsSet(CHAT_SOUND_KEY,on?"on":"off")}
 var chatSoundOn=loadChatSound();
 document.addEventListener("pointerdown",function(){
   try{
@@ -3366,9 +3406,10 @@ function chatMsgHTML(m){
   var body=m.turno?'<div class="turno">'+paras(m.text)+"</div>":embedGifLinks(esc(m.text));
   return (m.photo?photoHTML(m.photo):"")+body;
 }
+function trimChatMsgs(ch){if(ch.msgs.length>100)ch.msgs.splice(0,ch.msgs.length-100)} /* P13: teto de 100 msgs por conversa */
 function sendChatTo(id,text,turno,photo){
   var ch=chatById(id); if(!ch)return;
-  ch.msgs.push({me:true,text:text,turno:!!turno,photo:photo||null});
+  ch.msgs.push({me:true,text:text,turno:!!turno,photo:photo||null}); trimChatMsgs(ch);
   renderChats(); renderChatDock();
   var replies=["Isso rende cena. Continua daí que eu entro no próximo turno.",
     "Li duas vezes. O detalhe do gesto no final foi perfeito.",
@@ -3376,7 +3417,7 @@ function sendChatTo(id,text,turno,photo){
     "Adorei. Quer abrir essa cena na comunidade ou deixar fechada entre a gente?"];
   setTimeout(function(){
     var reply=replies[Math.floor(Math.random()*replies.length)];
-    ch.msgs.push({me:false,text:reply});
+    ch.msgs.push({me:false,text:reply}); trimChatMsgs(ch);
     /* MODO DEMONSTRAÇÃO: a resposta simulada acima é o ponto onde,
        com o backend ligado, entra o evento real de mensagem recebida
        (WebSocket/SSE/polling) — chamar notifyIncomingChat(id, texto)
@@ -3433,6 +3474,8 @@ function updateBadges(){
     var el=$(pair[0]); if(el){el.textContent=pair[1];el.style.display=pair[1]?"grid":"none"}
   });
   var menu=$("#menuMsgCnt"); if(menu){menu.textContent=m;menu.style.display=m?"":"none"}
+  $$('[data-nav="mensagens"]').forEach(function(b){b.setAttribute("aria-label",m?("Mensagens, "+m+" não lida"+(m===1?"":"s")):"Mensagens")});
+  $$('[data-nav="notificacoes"]').forEach(function(b){b.setAttribute("aria-label",n?("Notificações, "+n+" não lida"+(n===1?"":"s")):"Notificações")});
 }
 function renderNotifs(){
   $("#notifList").innerHTML=NOTIFS.length?NOTIFS.map(function(n){
@@ -3455,14 +3498,15 @@ $("#markAllRead").addEventListener("click",function(){
 
 /* ---------- busca ---------- */
 function runSearch(q){
-  q=q.trim().toLowerCase();
+  var qOrig=q.trim();
+  q=qOrig.toLowerCase();
   if(!q){showView("feed");return}
   function hit(s){return s.toLowerCase().indexOf(q)>-1}
   var chars=CHARACTERS.filter(function(c){return hit(c.name)||hit(c.concept)||hit(c.genre)||hit(c.epithet||"")||hit(c.specialty||"")});
   var comms=COMMUNITIES.filter(function(c){return hit(c.name)||hit(c.desc)||hit(c.cat)});
   var posts=POSTS.filter(function(p){return hit(p.title||"")||hit(p.text)});
   var people=Object.keys(PEOPLE).filter(function(k){return hit(PEOPLE[k].name)||hit(PEOPLE[k].handle)});
-  $("#searchSub").textContent='Resultados para “'+q+'” — personagem, comunidade, gente e cena, tudo junto.';
+  $("#searchSub").textContent='Resultados para “'+qOrig+'” — personagem, comunidade, gente e cena, tudo junto.';
   var html="";
   if(chars.length)html+='<h2 style="margin:6px 4px 12px;font-size:1.15rem">Personagens</h2><div class="grid" style="margin-bottom:20px">'
     +chars.map(function(c){return '<article class="card char-card">'+avatar(c.name,c.color)+'<h3 style="margin:0">'+esc(c.name)
@@ -3476,22 +3520,24 @@ function runSearch(q){
         +'</strong><div class="tiny muted">'+esc(p.handle)+'</div></div><button class="chip" data-open-person-btn="'+k+'">perfil</button></div>'}).join("")+"</div>";
   if(posts.length)html+='<h2 style="margin:6px 4px 12px;font-size:1.15rem">Cenas e publicações</h2><div id="searchPosts">'
     +posts.map(postHTML).join("")+"</div>";
-  $("#searchResults").innerHTML=html||'<div class="card empty"><div class="big">✦</div><p>Nada encontrado para “'+esc(q)+'”. Tente “cena”, “taverna” ou o nome de um personagem.</p></div>';
+  $("#searchResults").innerHTML=html||'<div class="card empty"><div class="big">✦</div><p>Nada encontrado para “'+esc(qOrig)+'”. Tente “cena”, “taverna” ou o nome de um personagem.</p></div>';
   showView("busca"); bindOpeners($("#searchResults"));
   $$("[data-open-person-btn]",$("#searchResults")).forEach(function(b){
     b.addEventListener("click",function(){openProfile(b.getAttribute("data-open-person-btn"))});
   });
   if(posts.length)posts.forEach(function(p){bindPost($("#searchPosts").querySelector('[data-post="'+p.id+'"]'),p)});
 }
-var searchTimer=null;
-$("#searchInput").addEventListener("input",function(){
-  clearTimeout(searchTimer); var v=this.value;
-  searchTimer=setTimeout(function(){runSearch(v)},350);
-});
-$("#searchInputM").addEventListener("input",function(){
-  clearTimeout(searchTimer); var v=this.value;
-  searchTimer=setTimeout(function(){runSearch(v)},350);
-});
+/* U12: um timer por input — antes os dois dividiam um só e um digitado
+   no outro cancelava a busca. */
+var searchTimers={};
+function bindSearchInput(id){
+  var el=$(id); if(!el)return;
+  el.addEventListener("input",function(){
+    clearTimeout(searchTimers[id]); var v=this.value;
+    searchTimers[id]=setTimeout(function(){runSearch(v)},350);
+  });
+}
+bindSearchInput("#searchInput"); bindSearchInput("#searchInputM");
 
 /* ---------- dados ---------- */
 // Cada dado tem desenho (SVG) e cor próprios; a animação de rolagem
@@ -3542,8 +3588,8 @@ function dieSVG(sides,value,themeId){
     +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'">'+value+'</text></svg>';
 }
 var DICE_HISTORY_KEY="mesaVivaDiceHistory";
-function loadDiceHistory(){try{var raw=localStorage.getItem(DICE_HISTORY_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}return []}
-function saveDiceHistory(){try{localStorage.setItem(DICE_HISTORY_KEY,JSON.stringify(DICE_HISTORY))}catch(e){}}
+function loadDiceHistory(){return loadBlob(DICE_HISTORY_KEY,[],function(o){return isArr(o)})}
+function saveDiceHistory(){saveBlob(DICE_HISTORY_KEY,DICE_HISTORY)}
 var DICE_HISTORY=loadDiceHistory();
 function diceUnlockedThemes(){
   var out={padrao:true};
@@ -3560,9 +3606,9 @@ function diceUnlockedThemes(){
 }
 var DICE_THEME_KEY="mesaVivaDiceTheme";
 function loadDiceTheme(){try{var v=localStorage.getItem(DICE_THEME_KEY);if(v&&dieThemeById(v))return v}catch(e){}return "padrao"}
-function saveDiceTheme(id){try{localStorage.setItem(DICE_THEME_KEY,id)}catch(e){}}
+function saveDiceTheme(id){lsSet(DICE_THEME_KEY,id)}
 var diceTheme=loadDiceTheme();
-var diceSides=20, diceRolling=false;
+var diceSides=20;
 function timeAgo(ts){
   var s=Math.max(0,Math.floor((Date.now()-ts)/1000));
   if(s<60)return "agora";
@@ -3589,7 +3635,7 @@ function recordDiceRoll(roll,opts){
   DICE_HISTORY.unshift({who:who,sides:roll.sides,qty:roll.qty,mod:roll.mod,rolls:roll.rolls,total:roll.total,time:Date.now()});
   while(DICE_HISTORY.length>50)DICE_HISTORY.pop();
   saveDiceHistory();
-  renderDiceHist(); renderDiceSelects();
+  renderDiceHist(); /* P21: a rolagem não reconstrói os selects de dados */
   var after=diceUnlockedThemes();
   DICE_THEMES.forEach(function(t){
     if(t.id!=="padrao"&&!before[t.id]&&after[t.id])toast("Tema de dados desbloqueado: "+t.name+"! Já dá para equipar no rolador.");
@@ -3602,6 +3648,7 @@ function recordDiceRoll(roll,opts){
   }
 }
 function renderDiceStage(){
+  if(diceAnimIv){clearInterval(diceAnimIv);diceAnimIv=null}
   var t=dieThemeById(diceTheme);
   var html=dieSVG(diceSides,diceSides,diceTheme)+'<div class="small muted">d'+diceSides+" · "+t.name+"</div>";
   var a=$("#diceStage"); if(a)a.innerHTML=html;
@@ -3620,15 +3667,17 @@ function renderDiceSelects(){
     if(th){th.innerHTML=themeHTML;th.value=diceTheme;}
   });
 }
+var diceAnimIv=null; /* P14: dá para cancelar a animação ao desmontar */
 function animateDiceRoll(stageEl,sides,theme,roll,done){
   if(!stageEl)return done();
+  if(diceAnimIv){clearInterval(diceAnimIv);diceAnimIv=null}
   var start=Date.now();
   stageEl.classList.add("die-rolling");
-  var iv=setInterval(function(){
+  var iv=diceAnimIv=setInterval(function(){
     var face=1+Math.floor(Math.random()*sides);
     stageEl.innerHTML=dieSVG(sides,face,theme)+'<div class="small muted">Rolando '+roll.label+'…</div>';
     if(Date.now()-start>=3000){
-      clearInterval(iv);
+      clearInterval(iv); diceAnimIv=null;
       stageEl.classList.remove("die-rolling");
       stageEl.innerHTML=dieSVG(sides,roll.rolls[0],theme)+'<div class="die-face-num">'+roll.total+'</div>';
       done();
@@ -3778,6 +3827,8 @@ $("#editorPhotoFile").addEventListener("change",function(){
 bindEditable($("#quickText"),{onImage:function(data){quickPhoto=data;renderQuickPhotoPreview();}});
 bindEditable($("#editorText"),{onImage:function(data){editorPhoto=data;renderEditorPhotoPreview();}});
 function openEditor(commId,charId,prefill){
+  /* B15: personagem de outra pessoa assinaria o turno errado. */
+  if(charId&&charId!=="me"){var _oc=charById(charId);if(!_oc||_oc.owner!=="me"){toast("Esse personagem não é seu — o turno seria assinado errado.");return;}}
   fillComposerSelects();
   if(commId)$("#editorComm").value=commId;
   $("#editorAs").value=charId||(activeProfile==="me"?"":activeProfile);
@@ -3812,6 +3863,8 @@ $("#shareRepost").addEventListener("click",function(){
   if(!shareTarget)return;
   var copy=JSON.parse(JSON.stringify(shareTarget));
   copy.id="p"+Date.now(); copy.repostBy=activeIdentity().name; copy.time="agora";
+  copy.liked=false; copy.saved=false; /* B9: repost nasce sem curtir nem salvar */
+  if(POSTS.length>=100)POSTS.length=99; /* P13: teto do feed em demo */
   POSTS.unshift(copy); feedFilter="tudo"; renderFeedFilters(); renderFeed(); showView("feed");
   $("#shareOverlay").classList.remove("open");
   toast("Repostado no seu perfil, com crédito de quem escreveu.");
@@ -3822,7 +3875,7 @@ $("#shareMsg").addEventListener("click",function(){
 });
 $("#shareCopy").addEventListener("click",function(){
   $("#shareOverlay").classList.remove("open");
-  var link="mesaviva.exemplo/cena/"+(shareTarget?shareTarget.id:"");
+  var link="https://mesa-viva.github.io/cena/"+(shareTarget?shareTarget.id:"");
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(link).then(function(){toast("Link copiado: "+link)},
       function(){toast("Link da cena: "+link)});
@@ -3893,6 +3946,7 @@ function sanitizeTheme(html,css){
     .replace(/(href|src|srcset|action|formaction)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,function(){removed.push("link javascript:");return ""})
     .replace(/style\s*=\s*(["'])[^"']*(?:javascript:|expression\s*\()[^"']*\1/gi,function(){removed.push("estilo com javascript:");return ""});
   var cleanCss=css
+    .replace(/behavior\s*:/gi,function(){removed.push("behavior: no CSS");return ""})
     .replace(/expression\s*\([^)]*\)/gi,function(){removed.push("expression() no CSS");return ""})
     .replace(/url\s*\(\s*["']?\s*javascript:[^)]*\)/gi,function(){removed.push("url javascript: no CSS");return ""})
     .replace(/@import[^;]+;/gi,function(){removed.push("@import no CSS");return ""});
@@ -3901,8 +3955,11 @@ function sanitizeTheme(html,css){
 /* Documento completo do tema (prévia e página do perfil usam o mesmo). */
 function themeDocFor(html,css,accent){
   var res=sanitizeTheme(html,css);
+  /* S9: o accent só entra no CSS se for hex de 6 dígitos — qualquer outra
+     coisa vira o roxo padrão, sem chance de injetar CSS. */
+  var safeAccent=isHexColor(accent)?accent:"#6d28d9";
   return {doc:"<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><style>"+res.css
-    +"\n.perfil{border-top:6px solid "+(accent||"#6d28d9")+"}</style></head><body>"+res.html+"</body></html>",
+    +"\n.perfil{border-top:6px solid "+safeAccent+"}</style></head><body>"+res.html+"</body></html>",
     removed:res.removed};
 }
 function renderThemePreview(){
@@ -3924,11 +3981,8 @@ function renderThemePreview(){
 // /api/profiles/:id/tema-customizado (html/css/acento já sanitizados
 // no servidor) e o tema do perfil visitado vem junto com o perfil.
 var CUSTOM_THEMES_KEY="mesaVivaCustomThemes";
-function loadCustomThemes(){
-  try{var raw=localStorage.getItem(CUSTOM_THEMES_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
-  return {};
-}
-function saveCustomThemes(){try{localStorage.setItem(CUSTOM_THEMES_KEY,JSON.stringify(CUSTOM_THEMES))}catch(e){}}
+function loadCustomThemes(){return loadBlob(CUSTOM_THEMES_KEY,{},function(o){return isObj(o)})}
+function saveCustomThemes(){saveBlob(CUSTOM_THEMES_KEY,CUSTOM_THEMES)}
 var CUSTOM_THEMES=loadCustomThemes();
 function customThemeOf(key){return CUSTOM_THEMES[key]||null}
 function myCustomTheme(){return customThemeOf("me")}
@@ -3970,7 +4024,7 @@ function loadPreset(i){
 function renderSwatches(){
   var colors=["#6d28d9","#be185d","#b45309","#0e7490","#15803d","#312e81","#c9930a"];
   $("#swatches").innerHTML=colors.map(function(c){
-    return '<button class="swatch'+(themeAccent===c?" on":"")+'" data-swatch="'+c+'" style="background:'+c+'" aria-label="Cor '+c+'"></button>';
+    return '<button class="swatch'+(themeAccent===c?" on":"")+'" data-swatch="'+c+'" style="background:'+c+'" aria-label="Cor '+c+'" aria-pressed="'+(themeAccent===c)+'"></button>';
   }).join("");
   $$("[data-swatch]").forEach(function(b){b.addEventListener("click",function(){
     themeAccent=b.getAttribute("data-swatch"); renderSwatches(); renderThemePreview();
@@ -4039,22 +4093,19 @@ function applySiteTheme(id){
   root.setAttribute("data-site-theme",t.id);
   return t.id;
 }
-var MY_THEME_KEY="mesaVivaSiteTheme";
 var PROFILE_THEMES_KEY="mesaVivaProfileThemes";
 var PROFILE_THEMES_SEED={me:"taverna",livia:"cottagecore"};
-function loadProfileThemes(){
-  try{var raw=localStorage.getItem(PROFILE_THEMES_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
-  return JSON.parse(JSON.stringify(PROFILE_THEMES_SEED));
-}
-function saveProfileThemes(){try{localStorage.setItem(PROFILE_THEMES_KEY,JSON.stringify(PROFILE_THEMES))}catch(e){}}
+function loadProfileThemes(){return loadBlob(PROFILE_THEMES_KEY,PROFILE_THEMES_SEED,function(o){return isObj(o)})}
+function saveProfileThemes(){saveBlob(PROFILE_THEMES_KEY,PROFILE_THEMES)}
 var PROFILE_THEMES=loadProfileThemes();
+/* P20: uma só fonte de verdade para o tema do site — PROFILE_THEMES.me.
+   A chave duplicada MY_THEME_KEY foi removida. */
 function mySiteThemeId(){
-  var saved=null;
-  try{saved=localStorage.getItem(MY_THEME_KEY)}catch(e){}
-  if(saved&&(saved==="padrao"||siteThemeById(saved)))return saved;
-  return PROFILE_THEMES.me||"padrao";
+  var id=PROFILE_THEMES.me;
+  if(id&&(id==="padrao"||siteThemeById(id)))return id;
+  return "padrao";
 }
-function saveMySiteTheme(id){try{localStorage.setItem(MY_THEME_KEY,id)}catch(e){}}
+function saveMySiteTheme(id){PROFILE_THEMES.me=id;saveProfileThemes();}
 function profileThemeOf(key){
   if(!key)return null;
   var id=PROFILE_THEMES[key];
@@ -4130,11 +4181,8 @@ function initSiteTheme(){
 // guardar só a URL + as cores derivadas no perfil — nunca o arquivo
 // em base64. Em demo a foto vive só no localStorage deste aparelho.
 var PROFILE_BG_KEY="mesaVivaProfileBgPhotos";
-function loadProfileBgPhotos(){
-  try{var raw=localStorage.getItem(PROFILE_BG_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
-  return {};
-}
-function saveProfileBgPhotos(){try{localStorage.setItem(PROFILE_BG_KEY,JSON.stringify(PROFILE_BG_PHOTOS))}catch(e){toast("A foto é grande demais para salvar neste aparelho. Tente uma foto menor.")}}
+function loadProfileBgPhotos(){return loadBlob(PROFILE_BG_KEY,{},function(o){return isObj(o)})}
+function saveProfileBgPhotos(){if(!saveBlob(PROFILE_BG_KEY,PROFILE_BG_PHOTOS))toast("A foto é grande demais para salvar neste aparelho. Tente uma foto menor.")}
 var PROFILE_BG_PHOTOS=loadProfileBgPhotos();
 function bgPhotoOf(key){return key?PROFILE_BG_PHOTOS[key]||null:null}
 function myBgPhoto(){return bgPhotoOf("me")}
@@ -4235,7 +4283,7 @@ function deriveThemeFromDominant(dom){
   }
   accent=fitBtnAccent(accent);
   accent2=fitBtnAccent(accent2);
-  var ink2=ensureContrast(mixHex(ink,card,0.45),card,3);
+  var ink2=ensureContrast(mixHex(ink,card,0.45),card,4.5);
   var btnInk=ensureContrast(contrastRatio("#ffffff",accent)>=4.5?"#ffffff":"#14092b",accent);
   return {bg:bg,bg2:card2,card:card,card2:card2,ink:ink,ink2:ink2,line:mixHex(card,ink,0.16),vio:accent,vio2:accent2,vioSoft:mixHex(accent,card,0.82),btn1:accent,btn2:accent2,btnInk:btnInk};
 }
@@ -4335,13 +4383,10 @@ var SETTINGS=[
  {id:"aviso-login-novo",group:"security",title:"Avisar de login em aparelho novo",desc:"Você recebe aviso na hora, com cidade e aparelho, e pode encerrar a sessão.",on:true},
  {id:"alerta-link",group:"security",title:"Alertar sobre link suspeito em mensagem",desc:"A Mesa Viva marca link estranho antes de você clicar, sem ler suas conversas.",on:true}
 ];
-function loadSettings(){
-  try{var raw=localStorage.getItem(SETTINGS_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
-  return {};
-}
+function loadSettings(){return loadBlob(SETTINGS_KEY,{},function(o){return isObj(o)})}
 function saveSettings(){
   var o={}; SETTINGS.forEach(function(x){o[x.id]=x.on});
-  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(o))}catch(e){}
+  saveBlob(SETTINGS_KEY,o);
 }
 (function applySavedSettings(){
   var saved=loadSettings();
@@ -4357,9 +4402,10 @@ function settingRow(s,i){
 function applyFontSize(key){
   var k=(key==="confortavel"||key==="grande")?key:"compacta";
   document.documentElement.setAttribute("data-font",k);
-  try{localStorage.setItem("mesaVivaFont",k);}catch(e){}
+  lsSet("mesaVivaFont",k)
   $$("#fontSizeBtns [data-font-size]").forEach(function(b){
-    b.classList.toggle("on",b.getAttribute("data-font-size")===k);
+    var _on=b.getAttribute("data-font-size")===k;
+    b.classList.toggle("on",_on); b.setAttribute("aria-pressed",_on);
   });
 }
 function initFontSize(){
@@ -4387,16 +4433,38 @@ function renderSettings(){
      servidor (GET /api/me/sessoes). */
   $("#sessionList").innerHTML='<div class="mini-item"><div class="grow"><strong>Este aparelho</strong><div class="tiny muted">navegador · agora</div></div>'
     +'<span class="chip gold">sessão atual</span></div>'
-    +'<p class="tiny muted" style="margin-top:8px">Em demonstração, só a sessão atual aparece aqui.</p>';
+    +'<p class="tiny muted mt8">Em demonstração, só a sessão atual aparece aqui.</p>';
 }
-var blocked=[];
+/* B19: bloqueios persistem no aparelho, sem duplicar, com botão de remover. */
+var BLOCKED_KEY="mesaVivaBlocked";
+function loadBlocked(){
+  try{var raw=localStorage.getItem(BLOCKED_KEY);if(raw){var o=JSON.parse(raw);
+    if(o&&o.v===BLOB_VERSION&&Array.isArray(o.data))return o.data.filter(function(x){return typeof x==="string"});
+    if(Array.isArray(o))return o.filter(function(x){return typeof x==="string"});
+  }}catch(e){}
+  return [];
+}
+var blocked=loadBlocked();
+function saveBlocked(){saveBlob(BLOCKED_KEY,blocked)}
+function renderBlocked(){
+  var box=$("#blockList"); if(!box)return;
+  box.innerHTML=blocked.map(function(b){
+    return '<span class="chip line">'+esc(b)+' · bloqueado <button type="button" class="linklike" data-unblock="'+esc(b)+'" aria-label="Desbloquear '+esc(b)+'">Desbloquear</button></span>';
+  }).join("");
+  $$("[data-unblock]",box).forEach(function(btn){btn.addEventListener("click",function(){
+    var v=btn.getAttribute("data-unblock");
+    blocked=blocked.filter(function(x){return x!==v}); saveBlocked(); renderBlocked();
+    toast(v+" desbloqueado.");
+  });});
+}
 $("#blockBtn").addEventListener("click",function(){
   var v=$("#blockInput").value.trim();
   if(!v){toast("Digite o @ de quem você quer bloquear.");return}
-  blocked.push(v); $("#blockInput").value="";
-  $("#blockList").innerHTML=blocked.map(function(b){return '<span class="chip line">'+esc(b)+" · bloqueado</span>"}).join("");
+  if(blocked.indexOf(v)<0){blocked.push(v);saveBlocked();}
+  $("#blockInput").value=""; renderBlocked();
   toast(v+" bloqueado. A pessoa não é avisada.");
 });
+renderBlocked();
 
 /* ---------- miudezas ---------- */
 var sorteIdx=0;
@@ -4435,7 +4503,7 @@ function clearAuthMsg(el) { el.textContent = ""; el.className = "auth-msg"; }
 
 async function apiPost(path, body) {
   var res = await fetch(API_BASE + path, {
-    method: "POST", credentials: "include",
+    method: "POST", credentials: "include", signal: AbortSignal.timeout(5000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
   });
@@ -4457,7 +4525,7 @@ function ageFromDob(value) {
 function setLoggedIn(user, mode) {
   AUTH.user = user; AUTH.mode = mode;
   document.body.classList.remove("logged-out");
-  try { localStorage.setItem("mesaVivaUser", JSON.stringify({ user: user, mode: mode })); } catch (e) {}
+  lsSet("mesaVivaUser", JSON.stringify({ user: user, mode: mode }))
   if (mode === "api" && user) {
     var name = user.display_name || user.name || "Você";
     $("#meName").textContent = name;
@@ -4475,7 +4543,7 @@ function setLoggedOut() {
 
 async function doLogout() {
   if (API_BASE) {
-    try { await fetch(API_BASE + "/api/auth/logout", { method: "POST", credentials: "include" }); } catch (e) {}
+    try { await fetch(API_BASE + "/api/auth/logout", { method: "POST", credentials: "include", signal: AbortSignal.timeout(5000) }); } catch (e) {}
   }
   setLoggedOut();
 }
@@ -4487,6 +4555,15 @@ function backToDemo() {
 }
 
 function initAuth() {
+  /* B7: sessão demo sobrevive a F5 — setLoggedIn() grava mesaVivaUser;
+     aqui ela é lida de volta no boot (só em modo demonstração). */
+  var restored=false;
+  if(!API_BASE){
+    try{var _sv=JSON.parse(localStorage.getItem("mesaVivaUser")||"null");
+      if(_sv&&_sv.mode==="demo"&&_sv.user){AUTH.user=_sv.user;AUTH.mode="demo";
+        document.body.classList.remove("logged-out");showView("feed");restored=true;}
+    }catch(e){}
+  }
   // O seletor de data não aceita quem tem menos de 14 anos.
   var limit = new Date();
   limit.setFullYear(limit.getFullYear() - 14);
@@ -4494,6 +4571,7 @@ function initAuth() {
 
   $("#loginBtn").addEventListener("click", function () { showView("login"); });
   $("#logoutBtn").addEventListener("click", doLogout);
+  on("#moreLogoutBtn","click",doLogout); /* B2: Sair também no sheet "Mais" */
   $("#demoBackLogin").addEventListener("click", backToDemo);
   $("#demoBackReg").addEventListener("click", backToDemo);
   $("#forgotBtn").addEventListener("click", function () {
@@ -4505,7 +4583,8 @@ function initAuth() {
     var msg = $("#loginMsg"); clearAuthMsg(msg);
     var email = $("#loginEmail").value.trim(), password = $("#loginPassword").value;
     if (!email || !password) { showAuthMsg(msg, "Preencha e-mail e senha.", "err"); return; }
-    if (!API_BASE) { showAuthMsg(msg, "O servidor ainda não está ligado — este é o modo de demonstração. Nada foi enviado.", "info"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthMsg(msg, "Digite um e-mail válido.", "err"); return; }
+    if (!API_BASE) { setLoggedIn({ display_name: ME.name, name: ME.name }, "demo"); toast("Entrando na demonstração como Alex."); startTour(); return; }
     var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
     try {
       var data = await apiPost("/api/auth/login", { email: email, password: password });
@@ -4524,10 +4603,11 @@ function initAuth() {
     var password = $("#regPassword").value;
     var dobVal = $("#regDob").value;
     if (!name || !email || !password || !dobVal) { showAuthMsg(msg, "Preencha todos os campos.", "err"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthMsg(msg, "Digite um e-mail válido.", "err"); return; }
     if (password.length < 8) { showAuthMsg(msg, "A senha precisa ter pelo menos 8 caracteres.", "err"); return; }
     var age = ageFromDob(dobVal);
     if (age === null || age < 14) { showAuthMsg(msg, "O Mesa Viva é só para quem tem 14 anos ou mais.", "err"); return; }
-    if (!API_BASE) { showAuthMsg(msg, "O servidor ainda não está ligado — este é o modo de demonstração. Nada foi enviado.", "info"); startTour(); return; }
+    if (!API_BASE) { setLoggedIn({ display_name: name, name: name }, "demo"); toast("Conta criada na demonstração. Bem-vindo ao Mesa Viva."); startTour(); return; }
     var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
     try {
       // date_of_birth vai junto: o Worker atual ignora o campo, e a
@@ -4546,7 +4626,7 @@ function initAuth() {
 
   // Sessão: se o backend estiver ligado, tenta reaproveitar o login.
   if (API_BASE) {
-    fetch(API_BASE + "/api/auth/me", { credentials: "include" })
+    fetch(API_BASE + "/api/auth/me", { credentials: "include", signal: AbortSignal.timeout(5000) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (data && data.user) setLoggedIn(data.user, "api");
@@ -4554,6 +4634,7 @@ function initAuth() {
       })
       .catch(function () { setLoggedOut(); });
   }
+  return restored;
 }
 
 /* ---------- stories ---------- */
@@ -4579,7 +4660,7 @@ function renderStories(){
     +'<span class="sc-add-name">Criar story</span></button>';
   html+=STORIES.map(function(g,gi){
     var a=storyAuthor(g.author), first=g.items[0];
-    return '<button class="story-card'+(storySeen[gi]?" seen":"")+'" data-story-group="'+gi+'" aria-label="Ver stories de '+esc(a.name)+'">'
+    return '<button class="story-card'+(storySeen[g.author]?" seen":"")+'" data-story-group="'+gi+'" aria-label="Ver stories de '+esc(a.name)+'">'
       +'<span class="sc-media">'+storyCover(first)+'</span>'
       +'<span class="sc-shade"></span>'
       +'<span class="sc-av">'+avatar(a.name,a.color)+"</span>"
@@ -4604,7 +4685,7 @@ function openStoryViewer(gi,ii){
 function showStoryItem(){
   var SRC=viewerSource||STORIES;
   var g=SRC[svGroup], item=g.items[svItem], a=storyAuthor(g.author);
-  if(!viewerSource)storySeen[svGroup]=true;
+  if(!viewerSource)storySeen[g.author]=true;
   var body="";
   if(item.kind==="photo")body='<img src="'+item.img+'" alt="">';
   else if(item.kind==="scene")body=sceneSVG(item.scene,"Cena do story");
@@ -4632,7 +4713,12 @@ function storyAdvance(d){
   var SRC=viewerSource||STORIES;
   var g=SRC[svGroup];
   svItem+=d;
-  if(svItem<0){svItem=0;return}
+  /* B16: voltar no item 0 volta ao grupo anterior, no último item dele. */
+  if(svItem<0){
+    if(svGroup>0){svGroup--;svItem=SRC[svGroup].items.length-1;showStoryItem();}
+    else svItem=0;
+    return;
+  }
   if(svItem>=g.items.length){
     if(svGroup+1<SRC.length){svGroup++;svItem=0;showStoryItem();}
     else closeStoryViewer();
@@ -4648,7 +4734,7 @@ function closeStoryViewer(){
 }
 function storyGradPick(i){
   storyDraft.bg=i;
-  $$("#storyGrads .swatch").forEach(function(b){b.classList.toggle("on",+b.getAttribute("data-grad")===i)});
+  $$("#storyGrads .swatch").forEach(function(b){var _on=+b.getAttribute("data-grad")===i;b.classList.toggle("on",_on);b.setAttribute("aria-pressed",_on)});
   storyPreview();
 }
 function storyPreview(){
@@ -4729,13 +4815,10 @@ var HIGHLIGHTS_SEED={
     {kind:"text",text:"Sessão de sábado confirmada. Quem vai mestrar?",bg:0,time:"há 2 h"}]}
  ]
 };
-function loadHighlights(){
-  try{var raw=localStorage.getItem(HIGHLIGHTS_KEY);if(raw)return JSON.parse(raw)}catch(e){}
-  return JSON.parse(JSON.stringify(HIGHLIGHTS_SEED));
-}
-function saveHighlights(){try{localStorage.setItem(HIGHLIGHTS_KEY,JSON.stringify(HIGHLIGHTS))}catch(e){}}
+function loadHighlights(){return loadBlob(HIGHLIGHTS_KEY,HIGHLIGHTS_SEED,function(o){return isObj(o)&&Object.keys(o).every(function(k){return Array.isArray(o[k])})})}
+function saveHighlights(){saveBlob(HIGHLIGHTS_KEY,HIGHLIGHTS)}
 var HIGHLIGHTS=loadHighlights();
-function highlightsOf(owner){return HIGHLIGHTS[owner]||[]}
+function highlightsOf(owner){if(!HIGHLIGHTS[owner])HIGHLIGHTS[owner]=[];return HIGHLIGHTS[owner]}
 function renderMiniDestaques(){
   var box=$("#miniDestaques"); if(!box)return;
   var idn=activeIdentity();
@@ -4819,13 +4902,10 @@ var CARGOS_SEED={
  rowan:[{titulo:"Dissonante",descricao:"Homem que usa da dissonancia de tempo para deitar vilão na porrada."}],
  lyra:[{titulo:"Guardiã do Arquivo",descricao:"Cataloga sonhos que não deveriam existir e cobra um sonho de quem fica depois do horário."}]
 };
-function loadCargos(){
-  try{var raw=localStorage.getItem(CARGOS_KEY);if(raw)return JSON.parse(raw)}catch(e){}
-  return JSON.parse(JSON.stringify(CARGOS_SEED));
-}
-function saveCargos(){try{localStorage.setItem(CARGOS_KEY,JSON.stringify(CARGOS))}catch(e){}}
+function loadCargos(){return loadBlob(CARGOS_KEY,CARGOS_SEED,function(o){return isObj(o)&&Object.keys(o).every(function(k){return Array.isArray(o[k])})})}
+function saveCargos(){saveBlob(CARGOS_KEY,CARGOS)}
 var CARGOS=loadCargos();
-function cargosOf(charId){return CARGOS[charId]||[]}
+function cargosOf(charId){if(!CARGOS[charId])CARGOS[charId]=[];return CARGOS[charId]}
 function renderMiniCargos(){
   var box=$("#miniCargos"); if(!box)return;
   var idn=activeIdentity();
@@ -4854,11 +4934,11 @@ function cargosHTML(c){
   if(owner){
     if(list.length<CARGOS_MAX){
       h+='<div class="cargo-form"><label class="lbl">Título do cargo (até '+CARGO_TITULO_MAX+' caracteres)</label>'
-        +'<input class="field" id="cargoTitulo" maxlength="'+CARGO_TITULO_MAX+'" placeholder="Ex.: Dissonante" style="width:100%">'
-        +'<label class="lbl" style="margin-top:10px">Descrição (até '+CARGO_DESC_MAX+' caracteres)</label>'
+        +'<input class="field w100" id="cargoTitulo" maxlength="'+CARGO_TITULO_MAX+'" placeholder="Ex.: Dissonante">'
+        +'<label class="lbl mt10">Descrição (até '+CARGO_DESC_MAX+' caracteres)</label>'
         +'<textarea class="field" id="cargoDesc" rows="3" maxlength="'+CARGO_DESC_MAX+'" placeholder="O que esse título quer dizer…" style="width:100%;resize:vertical"></textarea>'
         +'<p class="tiny muted" id="cargoCount" style="margin-top:4px">0/'+CARGO_DESC_MAX+' caracteres</p>'
-        +'<button class="btn sm" id="cargoAdd" style="margin-top:8px">Adicionar cargo</button></div>';
+        +'<button class="btn sm mt8" id="cargoAdd">Adicionar cargo</button></div>';
     }else{
       h+='<p class="small muted">Máximo de '+CARGOS_MAX+' cargos por personagem. Remova um antigo para abrir espaço.</p>';
     }
@@ -4893,8 +4973,8 @@ function bindCargos(c){
       var i=+b.getAttribute("data-cargo-edit"), cg=list[i];
       var box=document.querySelector('[data-cargo="'+i+'"]');
       box.innerHTML='<label class="lbl">Título (até '+CARGO_TITULO_MAX+')</label>'
-        +'<input class="field" id="cargoEditTitulo" maxlength="'+CARGO_TITULO_MAX+'" value="'+esc(cg.titulo)+'" style="width:100%">'
-        +'<label class="lbl" style="margin-top:8px">Descrição (até '+CARGO_DESC_MAX+')</label>'
+        +'<input class="field w100" id="cargoEditTitulo" maxlength="'+CARGO_TITULO_MAX+'" value="'+esc(cg.titulo)+'">'
+        +'<label class="lbl mt8">Descrição (até '+CARGO_DESC_MAX+')</label>'
         +'<textarea class="field" id="cargoEditDesc" rows="3" maxlength="'+CARGO_DESC_MAX+'" style="width:100%;resize:vertical">'+esc(cg.descricao)+'</textarea>'
         +'<p class="tiny muted" id="cargoEditCount" style="margin-top:4px">'+cg.descricao.length+"/"+CARGO_DESC_MAX+' caracteres</p>'
         +'<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="cargoEditSave">Salvar</button><button class="btn line sm" id="cargoEditCancel">Cancelar</button></div>';
@@ -4926,11 +5006,8 @@ function bindCargos(c){
 // no YouTube o vídeo fica escondido e só a barra de áudio aparece.
 var MUSIC_KEY="mesaVivaMusicaTema";
 var MUSIC_SEED={me:{url:"https://www.youtube.com/watch?v=4Tr0otuiQuU",name:"Nuvole Bianche — Ludovico Einaudi"}};
-function loadMusic(){
-  try{var raw=localStorage.getItem(MUSIC_KEY);if(raw)return JSON.parse(raw)}catch(e){}
-  return JSON.parse(JSON.stringify(MUSIC_SEED));
-}
-function saveMusic(){try{localStorage.setItem(MUSIC_KEY,JSON.stringify(MUSIC))}catch(e){}}
+function loadMusic(){return loadBlob(MUSIC_KEY,MUSIC_SEED,function(o){return isObj(o)})}
+function saveMusic(){saveBlob(MUSIC_KEY,MUSIC)}
 var MUSIC=loadMusic();
 function parseMusicLink(url){
   if(!url)return null;
@@ -4988,8 +5065,15 @@ function tpSetBtn(playing){
    ainda não carregou, o estado visual troca mesmo assim e nada quebra. */
 function tpToggle(){
   if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});tpSetBtn(false)}
-  else{tpSend({event:"command",func:"playVideo",args:""});tpSetBtn(true)}
+  else{
+    /* U1: o iframe do YouTube só nasce no primeiro play, não no boot. */
+    var _p=parseMusicLink((MUSIC.me||{}).url);
+    if(_p&&_p.host==="youtube")tpEnsureFrame(_p.id);
+    tpSend({event:"command",func:"playVideo",args:""});tpSetBtn(true)
+  }
 }
+/* U2: pausa de fato — usada ao trocar de identidade (a música é da pessoa). */
+function tpPause(){if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});tpSetBtn(false)}}
 function tpBindButtons(){
   $$(".tp-play").forEach(function(btn){
     if(btn.getAttribute("data-tp-bound"))return;
@@ -5006,6 +5090,8 @@ function tpSyncSlot(){
 if(!window.__tpListener){
   window.__tpListener=true;
   window.addEventListener("message",function(e){
+    /* S26: só aceitar mensagens do player (YouTube/Spotify). */
+    if(e.origin!=="https://www.youtube.com"&&e.origin!=="https://open.spotify.com")return;
     var d; try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(err){return}
     if(!d||typeof d!=="object")return;
     if(d.event==="infoDelivery"&&d.info){
@@ -5044,9 +5130,9 @@ function tpRenderSlot(box){
   if(!box)return;
   var p=parseMusicLink((MUSIC.me||{}).url);
   box.innerHTML=themePlayerHTML(MUSIC.me);
+  /* U1: nada de criar o iframe aqui — tpRenderSlot roda no boot. */
   var changed=false;
-  if(p&&p.host==="youtube")changed=tpEnsureFrame(p.id);
-  else if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});changed=true}
+  if(!p||p.host!=="youtube"){if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});changed=true}}
   if(changed){tpPlaying=false;tpStopPoll()}
   tpBindButtons();
   tpSyncSlot();
@@ -5088,11 +5174,8 @@ var NOTES_SEED={
  rowan:{current:{text:"Devo dinheiro em metade das tavernas da costa. Na outra metade, me devem.",time:"há 2 h"},history:[]},
  seraphine:{current:{text:"A chave-mestra continua comigo. O nome de quem acendeu o fósforo, não.",time:"há 2 dias"},history:[]}
 };
-function loadNotes(){
-  try{var raw=localStorage.getItem(NOTES_KEY);if(raw)return JSON.parse(raw);}catch(e){}
-  return JSON.parse(JSON.stringify(NOTES_SEED));
-}
-function saveNotes(n){try{localStorage.setItem(NOTES_KEY,JSON.stringify(n));}catch(e){}}
+function loadNotes(){return loadBlob(NOTES_KEY,NOTES_SEED,function(o){return isObj(o)})}
+function saveNotes(n){saveBlob(NOTES_KEY,n)}
 var NOTES=loadNotes();
 function notesKeyFor(info){
   if(info.kind==="me")return "me";
@@ -5101,7 +5184,7 @@ function notesKeyFor(info){
 }
 function notasHTML(info){
   var key=notesKeyFor(info), n=NOTES[key]||{current:null,history:[]};
-  var h='<section class="card" style="margin-top:18px"><h3>Notas</h3>'
+  var h='<section class="card mt18"><h3>Notas</h3>'
     +'<p class="small muted" style="margin-bottom:16px">Um recado curto do momento, como um humor do perfil. '
     +(info.ownerMe?"Só você edita as suas notas.":"Só o dono edita as notas dele.")+"</p>";
   if(n.current){
@@ -5111,7 +5194,7 @@ function notasHTML(info){
     h+='<div class="card empty"><p>Nenhuma nota por aqui ainda.</p></div>';
   }
   if(info.ownerMe){
-    h+='<label class="lbl" for="noteText" style="margin-top:18px">Escrever uma nota nova</label>'
+    h+='<label class="lbl mt18" for="noteText">Escrever uma nota nova</label>'
       +'<textarea class="field" id="noteText" rows="2" maxlength="140" placeholder="Um recado curto para quem visitar seu perfil…" style="width:100%;resize:vertical"></textarea>'
       +'<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn sm" id="noteSave">Salvar nota</button></div>'
       +'<p class="tiny muted">A nota nova vira a atual; a anterior vai para o histórico.</p>';
@@ -5176,7 +5259,11 @@ var BADGE_STATS={
  livia:{posts:41,turnos:96,comentarios:210,curtidas_dadas:180,curtidas_recebidas_max:112,mesas:9,personagens:4,comunidades:8,comunidades_criadas:1,dados_nat20:23,dias_conta:320,verificado:1},
  rafael:{posts:12,turnos:61,comentarios:45,curtidas_dadas:88,curtidas_recebidas_max:57,mesas:3,personagens:1,comunidades:5,comunidades_criadas:0,dados_nat20:3,dias_conta:150,verificado:0}
 };
+var BADGES_LIVE=false; /* vira true quando a API devolver os números reais */
 function badgeStatsFor(info){
+  /* P22: com backend ligado e sem resposta da API, falhar explicitamente
+     (zeros) em vez de mostrar os números fictícios da demonstração. */
+  if(API_BASE&&!BADGES_LIVE)return BADGE_STATS_ZERO;
   if(info.kind==="me")return BADGE_STATS.me;
   if(info.kind==="person")return BADGE_STATS[profileTarget.id]||BADGE_STATS_ZERO;
   return BADGE_STATS_ZERO;
@@ -5201,7 +5288,7 @@ var badgesShowAll=false;
 function badgesHTML(info){
   var st=badgeStatsFor(info);
   var earned=BADGES.filter(function(b){return st[BADGE_STAT[b.categoria]]>=b.limite});
-  var h='<section class="card" style="margin-top:18px"><h3>Conquistas</h3>'
+  var h='<section class="card mt18"><h3>Conquistas</h3>'
     +'<p class="small muted" style="margin-bottom:16px">Badges são conquistas automáticas: o sistema entrega sozinho quando o número chega lá.</p>';
   if(!earned.length){
     h+='<div class="card empty"><p>Nenhuma conquista ainda. Publique um turno para começar a coleção.</p></div>';
@@ -5226,14 +5313,14 @@ function badgesHTML(info){
   shown.forEach(function(t){
     if(!t.next){
       h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(t.label)+'</strong><span class="small muted">Completo ✓</span></div>'
-        +'<div class="badge-bar" style="margin-top:6px"><i style="width:100%"></i></div></div>';
+        +'<div class="badge-bar" style="margin-top:6px"><i class="w100"></i></div></div>';
     }else{
       h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(t.label)+'</strong><span class="small muted">'+t.atual+" / "+t.next.limite+" · próxima: "+esc(t.next.nome)+"</span></div>"
         +'<div class="badge-bar" style="margin-top:6px"><i style="width:'+t.pct+'%"></i></div></div>';
     }
   });
   if(tracks.length>3){
-    h+='<button class="btn ghost sm" id="badgesToggle" style="margin-top:10px">'
+    h+='<button class="btn ghost sm mt10" id="badgesToggle">'
       +(badgesShowAll?"Ver menos":"Ver todas as trilhas ("+tracks.length+")")+"</button>";
   }
   return h+"</section>";
@@ -5306,11 +5393,8 @@ var RPG_SEED={
   }}
  }
 };
-function loadRpg(){
-  try{var raw=localStorage.getItem(RPG_KEY);if(raw)return JSON.parse(raw);}catch(e){}
-  return JSON.parse(JSON.stringify(RPG_SEED));
-}
-function saveRpg(){try{localStorage.setItem(RPG_KEY,JSON.stringify(RPG));}catch(e){}}
+function loadRpg(){return loadBlob(RPG_KEY,RPG_SEED,function(o){return isObj(o)&&(!o.tables||isObj(o.tables))})}
+function saveRpg(){saveBlob(RPG_KEY,RPG)}
 var RPG=loadRpg();
 /* Migração de fichas antigas (sem ouro/baseAttrs): ouro inicial 100 e
    base = os atributos atuais da ficha. Regra do reset: os atributos
@@ -5337,7 +5421,7 @@ function rpgTableCfg(tableId){
   var cfg={};
   Object.keys(sys.defaultXp).forEach(function(k){cfg[k]=sys.defaultXp[k]});
   if(st.xpConfig)Object.keys(st.xpConfig).forEach(function(k){cfg[k]=st.xpConfig[k]});
-  return {table:t,state:st,sys:sys,
+  return {table:t,state:st,sys:sys,sysKey:sysKey,
     sysLabel:st.system==="custom"?("Personalizado (base "+sys.nome+")"):sys.nome,
     xpTable:sys.xpTable,cfg:cfg,isMaster:!!t&&t.master===ME.name};
 }
@@ -5410,11 +5494,11 @@ function rpgCardHTML(charId){
       return '<div style="margin-bottom:16px"><div class="row" style="justify-content:space-between;gap:8px"><strong>'+esc(x.table.name)+'</strong><span class="lvl-chip">Nv '+rpgLevel(x.sheet.xp,x.cfg.xpTable).nivel+"</span></div>"
         +'<p class="small muted" style="margin:4px 0 8px">'+esc(x.sheet.classe)+" · "+esc(x.sheet.raca)+" · "+esc(x.cfg.sysLabel)+"</p>"
         +rpgXpBarHTML(x.sheet.xp,x.cfg.xpTable)
-        +'<div class="rpg-attrs" style="margin-top:10px">'+["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
+        +'<div class="rpg-attrs mt10">'+["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
             return '<div class="rpg-attr"><div class="tiny muted" style="font-weight:700">'+k+'</div><div class="v">'+(x.sheet.attrs[k]!==undefined?x.sheet.attrs[k]:10)+"</div></div>";
           }).join("")+"</div></div>";
     }).join("");
-    h+='<button class="btn ghost sm" data-go="mesas" style="width:100%">Ver sistema de RPG nas mesas</button>';
+    h+='<button class="btn ghost sm w100" data-go="mesas">Ver sistema de RPG nas mesas</button>';
   }
   return h+"</section>";
 }
@@ -5452,7 +5536,7 @@ function rpgBaseValido(sys,attrs){
 }
 function rpgBaseHTML(c){
   var sys=c.sys, b=sys.base||{};
-  var h='<label class="lbl" style="margin-top:14px">Atributos iniciais — nível 1 ('+esc(sys.nome)+')</label>';
+  var h='<label class="lbl mt14">Atributos iniciais — nível 1 ('+esc(sys.nome)+')</label>';
   if(b.tipo==="matriz"){
     h+='<p class="small muted" style="margin-top:0">Matriz padrão: '+(b.valores||[15,14,13,12,10,8]).join(", ")+'. Cada valor vai para um atributo — escolha onde cada um fica.</p>'
       +'<div class="rpg-attrs">'
@@ -5518,7 +5602,7 @@ function renderRpgPanel(){
   var c=rpgTableCfg(rpgTableSel);
   var h='<div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:14px">'
     +TABLES.map(function(t){
-        return '<button class="chip'+(t.id===rpgTableSel?" gold":"")+'" data-rpg-table="'+t.id+'" style="min-height:34px">'+esc(t.name)+"</button>";
+        return '<button class="chip'+(t.id===rpgTableSel?" gold":"")+'" data-rpg-table="'+t.id+'" aria-pressed="'+(t.id===rpgTableSel)+'" style="min-height:34px">'+esc(t.name)+"</button>";
       }).join("")+"</div>";
   if(!c.table){panel.innerHTML=h;bindRpgPanel();return;}
   /* Trava de tipo: o sistema de RPG só existe em mesas de comunidades
@@ -5545,12 +5629,13 @@ function renderRpgPanel(){
   h+='<p class="small" style="margin-bottom:4px"><strong>Sistema:</strong> '+esc(c.sysLabel)+"</p>"
     +'<p class="small muted" style="margin-top:0">'+esc(c.sys.descricao)+"</p>";
   if(c.isMaster){
-    h+='<h3 style="margin-top:18px">Valores da mesa <span class="hint" title="Só o mestre muda. Vale para todo mundo da mesa.">?</span></h3>'
+    h+='<h3 class="mt18">Valores da mesa <span class="hint" title="Só o mestre muda. Vale para todo mundo da mesa.">?</span></h3>'
       +'<div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:6px">'
       +'<button class="btn sm'+(st.system==="tormenta"?"":" line")+'" data-rpg-sys="tormenta">Tormenta 20</button>'
       +'<button class="btn sm'+(st.system==="dnd5e"?"":" line")+'" data-rpg-sys="dnd5e">D&D 5ª edição</button>'
       +'<button class="btn sm'+(st.system==="custom"?"":" line")+'" data-rpg-sys="custom">Personalizado</button></div>'
-      +'<p class="tiny muted">Personalizado usa a tabela de XP de Tormenta 20 como base. <span class="hint" title="No backend, o mestre pode trocar a tabela de XP por nível inteira.">?</span></p>'
+      +(st.system==="custom"?'<label class="lbl" for="rpgXpBase">Tabela-base de XP do sistema personalizado</label><select class="field" id="rpgXpBase" aria-label="Tabela-base de XP"><option value="tormenta"'+(c.sysKey==="tormenta"?" selected":"")+'>Tormenta 20</option><option value="dnd5e"'+(c.sysKey==="dnd5e"?" selected":"")+'>D&D 5ª edição</option></select>':"")
+      +'<p class="tiny muted">Personalizado usa a tabela de XP escolhida acima como base. <span class="hint" title="No backend, o mestre pode trocar a tabela de XP por nível inteira.">?</span></p>'
       +'<label class="lbl">XP por evento</label>'
       +'<div class="row" style="gap:10px;flex-wrap:wrap">'
       +["turno","teste","sessao","critico"].map(function(k){
@@ -5565,8 +5650,8 @@ function renderRpgPanel(){
       +'<input class="field" type="number" min="0" max="10000" id="rpgXp-ouro-sessao" value="'+(c.cfg.ouro_sessao===undefined||c.cfg.ouro_sessao===null?100:c.cfg.ouro_sessao)+'" style="width:90px"></label>'
       +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Reset de atributos (ouro) <span class="hint" title="Custa a base × o nível do personagem (Nv 1 = 100, Nv 5 = 500).">?</span>'
       +'<input class="field" type="number" min="0" max="10000" id="rpgXp-reset-custo" value="'+(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null?100:c.cfg.reset_custo)+'" style="width:90px"></label></div>'
-      +'<p class="tiny muted" style="margin-top:10px">O reset custa a base × o nível do personagem; a sessão concluída paga o ouro acima para todo mundo.</p>'
-      +'<div class="row" style="margin-top:10px"><button class="btn sm" data-rpg-xp-save>Salvar valores</button></div>';
+      +'<p class="tiny muted mt10">O reset custa a base × o nível do personagem; a sessão concluída paga o ouro acima para todo mundo.</p>'
+      +'<div class="row mt10"><button class="btn sm" data-rpg-xp-save>Salvar valores</button></div>';
   }
   var sheets=st.sheets||{};
   var ids=Object.keys(sheets);
@@ -5581,7 +5666,7 @@ function renderRpgPanel(){
         +avatar(ch.name,ch.color)
         +'<div class="grow" style="flex:1;min-width:0"><strong>'+esc(ch.name)+'</strong><div class="small muted">'+esc(sh.classe)+" · "+esc(sh.raca)+"</div></div>"
         +'<span class="lvl-chip">Nv '+lv.nivel+"</span></div>"
-        +'<div style="margin-top:10px">'+rpgXpBarHTML(sh.xp,c.xpTable)+"</div>"
+        +'<div class="mt10">'+rpgXpBarHTML(sh.xp,c.xpTable)+"</div>"
         +'<p class="small muted" style="margin:8px 0 0">PV '+sh.hp+" / "+sh.hpMax+" · "+(sh.items||[]).length+" item(ns) no inventário"
         +(ch.owner==="me"&&(sh.pontos||0)>0?' · <span class="chip gold">⭐ '+(sh.pontos)+' ponto'+(sh.pontos>1?"s":"")+" para distribuir</span>":"")
         +"</p></div>";
@@ -5593,7 +5678,7 @@ function renderRpgPanel(){
   h+='<h3 style="margin-top:22px">Minha ficha nesta mesa</h3>'
     +'<label class="lbl">Personagem</label><div class="row" style="gap:7px;flex-wrap:wrap">'
     +myChars.map(function(x){
-        return '<button class="chip'+(x.id===rpgCharSel?" gold":"")+'" data-rpg-char="'+x.id+'" style="min-height:34px">'+esc(x.name)+"</button>";
+        return '<button class="chip'+(x.id===rpgCharSel?" gold":"")+'" data-rpg-char="'+x.id+'" aria-pressed="'+(x.id===rpgCharSel)+'" style="min-height:34px">'+esc(x.name)+"</button>";
       }).join("")+"</div>";
   var mySheet=selChar?sheets[selChar.id]:null;
   if(!selChar){
@@ -5604,19 +5689,19 @@ function renderRpgPanel(){
       +'<div class="row" style="gap:8px;flex-wrap:wrap"><input class="field" id="rpgNewClasse" placeholder="Classe (ex.: Bardo)" style="flex:1;min-width:140px">'
       +'<input class="field" id="rpgNewRaca" placeholder="Raça (ex.: Humano)" style="flex:1;min-width:140px"></div>'
       +'<div id="rpgBaseBox">'+rpgBaseHTML(c)+'</div>'
-      +'<div class="row" style="margin-top:12px"><button class="btn sm" data-rpg-create>Criar ficha</button></div>'
+      +'<div class="row mt12"><button class="btn sm" data-rpg-create>Criar ficha</button></div>'
       +'<p class="tiny muted">A ficha nasce no nível 1, com 0 XP e os atributos base do sistema '+esc(c.sys.nome)+'.</p>';
   }else{
     var myNivel=rpgLevel(mySheet.xp,c.xpTable).nivel;
     var myResetBase=(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null)?100:c.cfg.reset_custo;
     var myResetCusto=myResetBase*myNivel;
     var myOuro=(mySheet.ouro===undefined||mySheet.ouro===null)?100:mySheet.ouro;
-    h+='<div style="margin-top:12px">'+rpgXpBarHTML(mySheet.xp,c.xpTable)+"</div>"
+    h+='<div class="mt12">'+rpgXpBarHTML(mySheet.xp,c.xpTable)+"</div>"
       +'<p class="small" style="margin:6px 0 0">🪙 <strong>'+myOuro+'</strong> ouro nesta mesa</p>'
       +((mySheet.pontos||0)>0?'<div class="pontos-banner">⭐ <strong>Você tem '+(mySheet.pontos)+' ponto'+(mySheet.pontos>1?"s":"")+' de atributo para distribuir.</strong> Toque em +1 no atributo que quiser melhorar.</div>':"")
       +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><input class="field" id="rpgClasse" value="'+esc(mySheet.classe)+'" placeholder="Classe" style="flex:1;min-width:130px">'
       +'<input class="field" id="rpgRaca" value="'+esc(mySheet.raca)+'" placeholder="Raça" style="flex:1;min-width:130px"></div>'
-      +'<label class="lbl" style="margin-top:12px">Atributos</label>'
+      +'<label class="lbl mt12">Atributos</label>'
       +'<p class="tiny muted" style="margin:0 0 8px">Os atributos só mudam com os botões +1 (gastam pontos de nível) ou com o reset (custa ouro). Digitar o valor não vale — sem isso, qualquer um furava a economia de pontos.</p><div class="rpg-attrs">'
       +["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
           return '<label class="rpg-attr"><span class="tiny muted" style="font-weight:700;display:block">'+k+'</span>'
@@ -5665,6 +5750,7 @@ function bindRpgPanel(){
     c.state.system=b.getAttribute("data-rpg-sys"); saveRpg();
     toast("Sistema da mesa "+c.table.name+": "+(c.state.system==="custom"?"Personalizado":RPG_SYSTEMS[c.state.system].nome)+"."); renderRpgPanel();
   });});
+  on("#rpgXpBase","change",function(){var c=rpgTableCfg(rpgTableSel);c.state.customBase=$("#rpgXpBase").value;saveRpg();renderRpgPanel();toast("Tabela-base do sistema personalizado: "+RPG_SYSTEMS[c.state.customBase].nome+".");});
   $$("[data-rpg-xp-save]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
     var over={};
@@ -5762,7 +5848,7 @@ function bindRpgPanel(){
     if(roll===20)grantXpDemo(rpgTableSel,rpgCharSel,"critico",true);
     var depois=sh?rpgLevel(sh.xp,c.xpTable).nivel:0;
     if(depois>antes){
-      toast("🎲 d20: "+roll+" — "+charById(rpgCharSel).name+" subiu para o nível "+depois+"!");
+      toast("🎲 d20: "+roll+" — "+charOrMe(rpgCharSel).name+" subiu para o nível "+depois+"!");
     }else{
       toast("🎲 d20 na mesa: "+roll+(roll===20?" — 20 natural! Crítico: +"+(c.cfg.critico||0)+" XP de bônus.":" · +"+(c.cfg.teste||0)+" XP de teste."));
     }
@@ -5775,7 +5861,7 @@ function bindRpgPanel(){
     var ouroSessao=c.cfg.ouro_sessao===undefined||c.cfg.ouro_sessao===null?100:c.cfg.ouro_sessao;
     Object.keys(c.state.sheets||{}).forEach(function(id){var sh=c.state.sheets[id];sh.ouro=(sh.ouro===undefined||sh.ouro===null?100:sh.ouro)+ouroSessao;});
     saveRpg(); renderRpgPanel(); refreshProfileIfOpen();
-    var subiram=Object.keys(c.state.sheets||{}).filter(function(id){return rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel>antes[id];}).map(function(id){return charById(id).name+" (Nv "+rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel+")";});
+    var subiram=Object.keys(c.state.sheets||{}).filter(function(id){return rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel>antes[id];}).map(function(id){return charOrMe(id).name+" (Nv "+rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel+")";});
     toast("Sessão concluída: +"+(c.cfg.sessao||0)+" XP e +"+ouroSessao+" ouro para todos da mesa."+(subiram.length?" Subiram de nível: "+subiram.join(", ")+".":""));
   });});
 }
@@ -5795,7 +5881,7 @@ var TOUR_STEPS = [
 ];
 var tourIdx = 0, tourEl = null;
 function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return false; } }
-function markTourSeen() { try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {} }
+function markTourSeen() { lsSet(TOUR_KEY, "1") }
 function placeTourSpot(el) {
   var spot = $("#tourSpot"); if (!spot) return;
   var r = el.getBoundingClientRect();
@@ -5854,6 +5940,16 @@ window.addEventListener("resize", function () {
   if ($("#tourOverlay").style.display === "block" && tourEl) placeTourSpot(tourEl);
 });
 
+/* U7: todo label de input[type=file][hidden] é focável e dispara com Enter/Espaço. */
+function initFileLabels(){
+  $$('label[for]').forEach(function(lb){
+    var inp=document.getElementById(lb.getAttribute("for"));
+    if(!inp||inp.type!=="file"||!inp.hidden)return;
+    lb.setAttribute("tabindex","0");
+    lb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click();}});
+  });
+}
+
 /* ---------- início ---------- */
 renderActiveIdentity();
 fillComposerSelects();
@@ -5871,8 +5967,8 @@ renderDiceSelects(); renderDiceStage(); renderDiceHist(); initFontSize(); initSi
     b.remove();
   });
 })();
-initAuth();
-setLoggedOut();
+initFileLabels(); /* U7: labels de upload funcionam por teclado */
+if(!initAuth())setLoggedOut(); /* B7: com sessão demo salva, não desloga no boot */
 </script>
 </body>
 </html>
