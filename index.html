@@ -67,6 +67,16 @@ img,svg{display:block;max-width:100%}
 
 /* ---------- topo ---------- */
 .topbar{position:sticky;top:10px;z-index:60;max-width:1280px;margin:10px auto 0;padding:0 14px}
+/* banner único de demonstração (item 8c da revisão): antes o aviso
+   estava em 6 lugares; agora é um só, no topo, descartável. */
+.demo-banner{max-width:1280px;margin:12px auto 0;padding:10px 16px;display:flex;gap:10px;align-items:center;
+  background:var(--vio-soft);border:1.5px solid var(--line);border-radius:16px;font-size:.9rem}
+.demo-banner button{margin-left:auto;flex:none}
+/* menu "⋯" do post: copiar link funciona; silenciar e denunciar vão
+   para a moderação quando o backend ligar (item 10 da revisão) */
+.post-menu{position:fixed;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;min-width:230px}
+.post-menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.post-menu button:hover{background:var(--vio-soft)}
 .topbar-in{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
   backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:var(--shadow)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;white-space:nowrap;background:none;border:0;color:var(--ink);padding:4px 0}
@@ -342,6 +352,17 @@ body.logged-out .chat-dock{display:none}
 .code{width:100%;min-height:190px;border:1.5px solid var(--line);background:#1d1236;color:#e9e2ff;border-radius:16px;padding:15px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;outline:0;resize:vertical}
 .code:focus{border-color:var(--vio)}
 .preview-frame{width:100%;height:430px;border:1.5px solid var(--line);border-radius:18px;background:#fff}
+/* "?" de dica: explicação longa vira título ao passar o mouse (item 8f) */
+.hint{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--vio-soft);color:var(--vio);font-size:.72rem;font-weight:700;cursor:help;border:0;padding:0;vertical-align:middle}
+/* editor avançado de tema (estilo Tumblr): recolhível, completo para quem usa */
+.theme-advanced summary{cursor:pointer;font-weight:800;font-size:1.05rem;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.theme-advanced summary::-webkit-details-marker{display:none}
+.theme-advanced summary::before{content:"▸";color:var(--vio);font-size:1.1rem}
+.theme-advanced[open] summary::before{content:"▾"}
+.theme-advanced[open] summary{margin-bottom:12px}
+/* tema personalizado no topo da página do perfil: só iframe isolado, nunca innerHTML */
+.custom-theme-card{padding:0;overflow:hidden;margin-bottom:18px}
+.custom-theme-frame{width:100%;min-height:280px;border:0;display:block;background:#fff}
 .warn-box{background:var(--gold-soft);border-radius:16px;padding:14px 16px;font-size:.9rem;display:none}
 .warn-box.show{display:block}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
@@ -379,6 +400,7 @@ body.logged-out .chat-dock{display:none}
 
 /* nav inferior (celular) */
 .bottomnav{display:none}
+.more-sheet,.dice-fab,.dice-sheet{display:none}
 .view{display:none}.view.on{display:block}
 
 /* ---------- login / cadastro ---------- */
@@ -421,6 +443,25 @@ body.logged-out .layout .rail{display:none}
   .bottomnav button{position:relative;flex:1;border:0;background:none;border-radius:999px;height:50px;display:grid;place-items:center;color:var(--ink2)}
   .bottomnav button.on{background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff}
   .bottomnav .badge{position:absolute;top:4px;right:calc(50% - 20px);background:var(--heart);color:#fff;font-size:.64rem;font-weight:700;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+  /* "Mais" no menu inferior: Mesas, Tema e Privacidade, que a coluna
+     esquerda escondida levava junto (item 1 da revisão, 29 dez 2026). */
+  .more-sheet{position:fixed;left:12px;right:12px;z-index:85;
+    bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:8px;display:none}
+  .more-sheet.open{display:block}
+  .more-sheet button,.more-sheet a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:13px 12px;border-radius:14px;font-weight:700;color:var(--ink);text-decoration:none;font-size:.95rem;text-align:left}
+  .more-sheet button:hover,.more-sheet a:hover{background:var(--vio-soft)}
+  .more-sheet .cnt{margin-left:auto;color:var(--ink2);font-size:.82rem;font-weight:600}
+  /* botão de dado flutuante: o rolador some com a coluna direita até
+     1080px, então no celular o dado vive aqui (item 1 da revisão). */
+  .dice-fab{position:fixed;right:16px;z-index:84;width:54px;height:54px;border-radius:50%;border:0;
+    bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
+    display:grid;place-items:center;cursor:pointer}
+  .dice-sheet{position:fixed;inset:0;z-index:90;background:rgba(20,10,40,.5);display:none;align-items:flex-end}
+  .dice-sheet.open{display:flex}
+  .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
+  .hero-art svg{height:110px}
   .chat-wrap{grid-template-columns:minmax(0,1fr)}
   .chat-list{border-right:0}
   .chat-wrap.talking .chat-list{display:none}
@@ -482,6 +523,9 @@ button.page-name:hover{color:var(--vio)}
 .switch-row.on{border-color:var(--vio);background:var(--vio-soft)}
 .switch-row .grow{flex:1;min-width:0}
 .switch-row .check{width:28px;height:28px;flex:none;border-radius:50%;background:#5b21b6;color:#fff;display:grid;place-items:center;font-weight:800}
+/* estrela do primeiro perfil: ☆ vira ★ no personagem principal */
+.first-star{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;color:var(--ink2);cursor:pointer}
+.first-star:hover{background:var(--gold-soft);color:var(--gold)}
 .switch-row .kind{font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--gold-soft);color:var(--gold);vertical-align:2px;margin-left:6px}
 .switch-row .kind.pessoa{background:var(--vio-soft);color:var(--vio)}
 .active-note{display:flex;gap:10px;align-items:center;background:var(--gold-soft);border-radius:16px;padding:12px 16px;font-size:.92rem;margin-bottom:16px;line-height:1.45}
@@ -569,8 +613,12 @@ button.page-name:hover{color:var(--vio)}
    reticências se for longo); a barra cresce para dar espaço ao nome,
    sem estourar o cartão. */
 .theme-player{margin:10px 6px 2px;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
-.tp-bar{position:relative;flex:1 1 210px;min-width:0;max-width:320px;height:26px;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;overflow:hidden}
-.tp-play{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:#5b21b6;color:#fff;cursor:pointer;padding:0;display:grid;place-items:center}
+.tp-bar{position:relative;flex:1 1 210px;min-width:0;max-width:320px;height:26px;display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 12px;overflow:hidden}
+/* Botão de play FORA da barrinha, ao lado dela (correção 29 dez 2026:
+   dentro da barra ele parecia bugado). Redondo, 26px — mesma altura
+   da barra — ícone SVG de play/pause, nada de caractere de texto. */
+.tp-play{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:#5b21b6;color:#fff;cursor:pointer;padding:0;display:grid;place-items:center}
+.tp-play:hover{background:#3b0f7a}
 .tp-play svg{display:block}
 .tp-prog{position:absolute;left:0;bottom:0;height:3px;width:0%;background:var(--gold2);transition:width .4s linear}
 .tp-name{position:relative;z-index:1;flex:1 1 auto;min-width:0;font-size:.78rem;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -651,6 +699,8 @@ button.page-name:hover{color:var(--vio)}
   </label>
 </header>
 
+<div class="demo-banner" id="demoBanner" role="status"><span>✦ Você está na demonstração — nada é salvo no servidor.</span><button class="btn ghost sm" id="demoBannerClose" aria-label="Fechar aviso">✕</button></div>
+
 <div class="layout" id="layout">
   <!-- coluna esquerda -->
   <aside class="rail rail-l">
@@ -674,7 +724,7 @@ button.page-name:hover{color:var(--vio)}
       <button data-go="feed" data-nav="feed"><span data-icon="home"></span> Início</button>
       <button data-go="comunidades" data-nav="comunidades"><span data-icon="users"></span> Comunidades</button>
       <button data-go="personagens" data-nav="personagens"><span data-icon="mask"></span> Personagens</button>
-      <button data-go="mesas" data-nav="mesas"><span data-icon="dice"></span> Mesas e sessões <span class="cnt">4 vagas</span></button>
+      <button data-go="mesas" data-nav="mesas"><span data-icon="dice"></span> Mesas e sessões <span class="cnt" id="menuVagasCnt"></span></button>
       <button data-go="mensagens" data-nav="mensagens"><span data-icon="chat"></span> Mensagens <span class="cnt" id="menuMsgCnt">2</span></button>
       <button data-go="perfil" data-nav="perfil"><span data-icon="book"></span> Minha página de perfil</button>
       <button data-go="tema" data-nav="tema"><span data-icon="palette"></span> Meu tema (HTML/CSS)</button>
@@ -755,15 +805,15 @@ button.page-name:hover{color:var(--vio)}
       <div class="card" style="margin-bottom:18px">
         <div class="composer">
           <span id="composerAv"></span>
-          <textarea id="quickText" rows="2" placeholder="Comece um turno, uma cena, um recado… sem limite de caracteres."></textarea>
+          <textarea id="quickText" rows="2" placeholder="Comece um turno, uma cena, um recado…"></textarea>
         </div>
         <div class="composer-actions">
           <select class="field" id="quickAs" aria-label="Publicar como" style="min-height:40px;padding:7px 12px"></select>
           <select class="field" id="quickComm" aria-label="Comunidade" style="min-height:40px;padding:7px 12px"></select>
           <span style="flex:1"></span>
-          <label class="btn line sm" for="quickPhotoFile" title="Anexar uma foto ao turno">📷 Foto</label>
+          <label class="btn line sm" for="quickPhotoFile" title="Anexar uma foto ao turno">📷 Anexar foto</label>
           <input type="file" id="quickPhotoFile" accept="image/*" hidden>
-          <button class="btn line sm" id="openEditor">Turno em foto</button>
+          <button class="btn line sm" id="openEditor">Editor completo</button>
           <button class="btn sm" id="quickPublish">Publicar</button>
         </div>
         <div class="photo-preview" id="quickPhotoPreview"></div>
@@ -798,7 +848,7 @@ button.page-name:hover{color:var(--vio)}
           </select>
           <button class="btn" id="createComm">Criar</button>
         </div>
-        <p class="tiny muted" style="margin:10px 0 0">“Mesa de RPG” libera o sistema de mesa: criar mesa, ficha, inventário e XP. Nos outros tipos, o sistema de mesa não aparece.</p>
+
       </div>
     </section>
 
@@ -828,8 +878,7 @@ button.page-name:hover{color:var(--vio)}
     <!-- MESAS E SESSÕES -->
     <section class="view" id="view-mesas">
       <h1 class="section-title">Mesas e sessões</h1>
-      <p class="section-sub">Apoio para quem também joga com dado e horário marcado. O centro continua sendo a cena escrita.</p>
-      <div class="card" style="margin-top:14px">
+            <div class="card" style="margin-top:14px">
         <h3 style="margin-top:0">Criar mesa</h3>
         <p class="small muted" style="margin-top:-6px">A mesa nasce dentro de uma comunidade do tipo <strong>Mesa de RPG</strong> — é lá que o sistema de RPG (ficha, inventário e XP) funciona.</p>
         <div class="row" style="flex-wrap:wrap">
@@ -861,8 +910,7 @@ button.page-name:hover{color:var(--vio)}
     <!-- MENSAGENS -->
     <section class="view" id="view-mensagens">
       <h1 class="section-title">Mensagens</h1>
-      <p class="section-sub">Conversa privada, com dado embutido para decidir cena sem sair do chat.</p>
-      <div class="card chat-wrap" id="chatWrap">
+            <div class="card chat-wrap" id="chatWrap">
         <div class="chat-list" id="chatList"></div>
         <div class="chat-main">
           <div class="chat-head" id="chatHead"></div>
@@ -893,31 +941,35 @@ button.page-name:hover{color:var(--vio)}
         <div class="site-theme-grid" id="siteThemeGrid"></div>
         <p class="tiny muted" id="siteThemeNote" style="margin:10px 0 0"></p>
       </div>
-      <div class="card" style="margin-bottom:16px">
-        <h3>Comece por um modelo</h3>
-        <div class="filters" style="margin:0" id="themePresets"></div>
-        <label class="lbl">Cor de destaque do perfil</label>
-        <div class="swatches" id="swatches"></div>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
-        <div class="card">
-          <h3>HTML do perfil</h3>
-          <textarea class="code" id="themeHtml" spellcheck="false" aria-label="HTML do perfil"></textarea>
-          <label class="lbl">CSS do perfil</label>
-          <textarea class="code" id="themeCss" spellcheck="false" aria-label="CSS do perfil" style="min-height:150px"></textarea>
-          <div class="warn-box" id="themeWarn" style="margin-top:14px"></div>
-          <div class="row" style="margin-top:16px;flex-wrap:wrap">
-            <button class="btn" id="themeApply">Aplicar tema</button>
-            <button class="btn line" id="themeReset">Voltar ao padrão</button>
+      <details class="card theme-advanced" id="themeAdvanced" style="margin-bottom:16px">
+        <summary>Editor avançado (HTML/CSS) <span class="small muted" style="font-weight:400">— customize tudo, estilo Tumblr</span></summary>
+        <p class="small muted" style="margin-bottom:14px">HTML e CSS livres do seu perfil: mude fundo, cores, fontes, bordas e o layout dos cartões. Conteúdo perigoso (script, eventos, javascript:) é removido por segurança — e o tema continua sendo do perfil: quem visitar vê a sua customização.</p>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Comece por um modelo</h3>
+          <div class="filters" style="margin:0" id="themePresets"></div>
+          <label class="lbl">Cor de destaque do perfil</label>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+          <div class="card">
+            <h3>HTML do perfil</h3>
+            <textarea class="code" id="themeHtml" spellcheck="false" aria-label="HTML do perfil"></textarea>
+            <label class="lbl">CSS do perfil</label>
+            <textarea class="code" id="themeCss" spellcheck="false" aria-label="CSS do perfil" style="min-height:150px"></textarea>
+            <div class="warn-box" id="themeWarn" style="margin-top:14px"></div>
+            <div class="row" style="margin-top:16px;flex-wrap:wrap">
+              <button class="btn" id="themeApply">Salvar tema</button>
+              <button class="btn line" id="themeReset">Voltar ao padrão</button>
+            </div>
+            <p class="tiny muted" style="margin-top:12px">Experimente colar um <code>&lt;script&gt;</code> ou um <code>onclick</code> aí dentro e veja ele ser removido na prévia.</p>
           </div>
-          <p class="tiny muted" style="margin-top:12px">Experimente colar um <code>&lt;script&gt;</code> ou um <code>onclick</code> aí dentro e veja ele ser removido na prévia.</p>
+          <div class="card">
+            <h3>Prévia ao vivo <span class="chip gold">isolada</span></h3>
+            <iframe class="preview-frame" id="themePreview" sandbox="" title="Prévia do tema"></iframe>
+            <p class="tiny muted" style="margin-top:10px">A prévia roda numa caixa isolada, sem acesso à sua conta, aos seus dados ou à página de quem visita. Salvar publica no topo do seu perfil.</p>
+          </div>
         </div>
-        <div class="card">
-          <h3>Prévia ao vivo <span class="chip gold">isolada</span></h3>
-          <iframe class="preview-frame" id="themePreview" sandbox="" title="Prévia do tema"></iframe>
-          <p class="tiny muted" style="margin-top:10px">A prévia roda numa caixa isolada, sem acesso à sua conta, aos seus dados ou à página de quem visita.</p>
-        </div>
-      </div>
+      </details>
     </section>
 
     <!-- PRIVACIDADE -->
@@ -987,7 +1039,7 @@ button.page-name:hover{color:var(--vio)}
             <button class="linklike" type="button" data-go="cadastro">Criar conta</button>
           </div>
           <p class="tiny muted auth-note" id="forgotNote" style="display:none">A recuperação de senha ainda está sendo construída. Por enquanto, fale com o suporte do Mesa Viva.</p>
-          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="btn ghost" type="button" id="demoBackLogin" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
+          <p class="auth-note"><button class="btn ghost" type="button" id="demoBackLogin" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
         </div>
       </div>
     </section>
@@ -1021,7 +1073,7 @@ button.page-name:hover{color:var(--vio)}
           </form>
           <p class="tiny muted" style="margin-top:16px;text-align:center">Ao criar sua conta, você concorda com as regras do Mesa Viva: é preciso ter 14 anos ou mais, e quem tentar cometer crime na internet é banido. Verificação de identidade com documento é opcional — nunca obrigatória.</p>
           <p class="auth-note"><button class="linklike" type="button" data-go="login">Já tenho conta</button></p>
-          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="btn ghost" type="button" id="demoBackReg" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
+          <p class="auth-note"><button class="btn ghost" type="button" id="demoBackReg" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
         </div>
       </div>
     </section>
@@ -1057,6 +1109,18 @@ button.page-name:hover{color:var(--vio)}
       <h3>Comunidades em alta</h3>
       <div id="sideComms"></div>
     </section>
+
+    <section class="card" id="gamesCard">
+      <h3>Jogos</h3>
+      <div id="gamesList">
+        <div class="mini-item">
+          <span class="av sm" style="background:linear-gradient(140deg,#6b4423,#3b0f7a)" aria-hidden="true">☕</span>
+          <div class="grow"><strong>Café da Taverna</strong><div class="tiny muted" style="line-height:1.45">Gerencie um café: atenda os clientes, sirva no tempo certo e desbloqueie receitas.</div></div>
+          <a class="btn sm" href="jogos/cafe.html">Jogar</a>
+        </div>
+      </div>
+      <p class="tiny muted" style="margin-top:10px">A fazendinha vem aí — os jogos aparecem aqui.</p>
+    </section>
   </aside>
 </div>
 
@@ -1067,12 +1131,42 @@ button.page-name:hover{color:var(--vio)}
   <button data-go="mensagens" data-nav="mensagens" aria-label="Mensagens"><span data-icon="chat"></span><span class="bn-label">Mensagens</span><span class="badge" id="msgBadgeM">2</span></button>
   <button data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="bn-label">Avisos</span><span class="badge" id="notifBadgeM">3</span></button>
   <button data-go="perfil" data-nav="perfil" aria-label="Perfil"><span data-icon="book"></span><span class="bn-label">Perfil</span></button>
+  <button id="moreNavBtn" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false"><span data-icon="dots"></span><span class="bn-label">Mais</span></button>
 </nav>
 
+<div class="more-sheet" id="moreSheet" role="menu" aria-label="Mais opções">
+  <button data-go="mesas" role="menuitem"><span data-icon="dice"></span> Mesas e sessões <span class="cnt" id="moreVagasCnt"></span></button>
+  <button data-go="tema" role="menuitem"><span data-icon="palette"></span> Meu tema</button>
+  <button data-go="privacidade" role="menuitem"><span data-icon="shield"></span> Privacidade e segurança</button>
+  <a href="jogos/cafe.html" role="menuitem"><span data-icon="dice"></span> Café da Taverna <span class="cnt">Jogar →</span></a>
+</div>
+
+<button class="dice-fab" id="diceFab" aria-label="Rolar dado">🎲</button>
+<div class="dice-sheet" id="diceSheet" role="dialog" aria-modal="true" aria-label="Rolador de dados">
+  <div class="dice-sheet-card">
+    <h3 style="margin-top:0">Rolador de dados</h3>
+    <div class="dice-grid" id="diceSheetBtns"></div>
+    <div class="row" style="margin-top:14px;gap:8px;align-items:flex-end;flex-wrap:wrap">
+      <label class="small muted">Qtd <input class="field" id="diceSheetQty" type="number" value="1" min="1" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
+      <label class="small muted">Mod <input class="field" id="diceSheetMod" type="number" value="0" min="-20" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
+      <span style="flex:1"></span>
+      <button class="btn gold" id="diceSheetRoll">Rolar</button>
+    </div>
+    <div class="dice-result" id="diceSheetResult" style="display:none"></div>
+    <button class="btn ghost sm" id="diceSheetPublish" style="margin-top:12px;display:none;width:100%">Publicar resultado no feed</button>
+    <button class="btn line sm" id="diceSheetClose" style="margin-top:12px;width:100%">Fechar</button>
+  </div>
+</div>
+
 <!-- editor de turno -->
+<div class="post-menu" id="postMenu" role="menu" aria-label="Opções da publicação" hidden>
+  <button data-pm="copy" role="menuitem">Copiar link</button>
+  <button data-pm="mute" role="menuitem">Silenciar autor <span class="chip gold">em breve</span></button>
+  <button data-pm="report" role="menuitem">Denunciar <span class="chip gold">em breve</span></button>
+</div>
 <div class="overlay" id="editorOverlay" role="dialog" aria-modal="true" aria-label="Editor de turno">
   <div class="modal wide">
-    <div class="modal-head"><h2>Turno em foto</h2><span class="chip gold">sem limite de caracteres</span>
+    <div class="modal-head"><h2>Editor de turno</h2><span class="chip gold">sem limite de caracteres</span>
       <button class="x" data-close aria-label="Fechar">✕</button></div>
     <p class="small muted">Escreva o turno inteiro embaixo e publique. Quem lê continua a cena nos comentários, como o próximo turno.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
@@ -1081,6 +1175,7 @@ button.page-name:hover{color:var(--vio)}
       <input type="file" id="editorPhotoFile" accept="image/*" hidden>
     </div>
     <div class="photo-preview" id="editorPhotoPreview"></div>
+    <p class="tiny muted" style="margin-top:8px">Vídeo: suba no YouTube como “não listado”, no Vimeo ou no PeerTube e cole o link na postagem — o vídeo aparece embutido, mas nunca vai para o servidor do Mesa Viva.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px"><label class="lbl">Interpretando</label>
         <select class="field" id="editorAs" style="width:100%"></select></div>
@@ -1217,7 +1312,7 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 <div class="overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-label="Criar story">
   <div class="modal">
     <div class="modal-head"><h2>Criar story</h2><button class="x" data-close aria-label="Fechar">×</button></div>
-    <p class="small muted" style="margin-bottom:14px">Foto — some em 24 horas. Story é só imagem, sem música. Em demonstração, o story fica só nesta aba.</p>
+    <p class="small muted" style="margin-bottom:14px">Foto — some em 24 horas. Story é só imagem, sem música.</p>
     <div class="story-preview" id="storyPreview"><p class="muted small">Escolha uma foto, ou escreva um texto.</p></div>
     <div class="row" style="flex-wrap:wrap;gap:8px;margin:14px 0">
       <label class="btn line sm" for="storyFile">Escolher foto</label>
@@ -1306,7 +1401,9 @@ var SCENES=[["taverna","Taverna à noite"],["floresta","Floresta e lua"],["cidad
 /* ---------- dados fictícios ---------- */
 var ME={name:"Alex Martins",handle:"@alex.turna",color:"#6d28d9",cover:"cidade",city:"Fortaleza, CE",
  tagline:"Turno longo, café frio e personagem que não obedece.",
- bio:"Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.\n\nJogo RPG textual há anos e acredito que cena boa precisa de tempo, parágrafo e respeito ao turno do outro. Aqui na Mesa Viva eu interpreto o Rowan Ash e a Lyra Nocturne — histórias separadas, sem misturar.\n\nAceito convite de cena fechada e adoro cena aberta em foto. Só não me peça turno de duas linhas: eu não sei fazer."};
+ bio:"Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.\n\nJogo RPG textual há anos e acredito que cena boa precisa de tempo, parágrafo e respeito ao turno do outro. Aqui na Mesa Viva eu interpreto o Rowan Ash e a Lyra Nocturne — histórias separadas, sem misturar.\n\nAceito convite de cena fechada e adoro cena aberta em foto. Só não me peça turno de duas linhas: eu não sei fazer.",
+ attrs:{FOR:12,DES:13,CON:12,INT:15,SAB:14,CAR:16},hp:28,hpMax:32,
+ skills:["Interpretação +6","Mestragem +5","Escrita +6"]};
 var PEOPLE={
  livia:{name:"Lívia Prado",handle:"@livia.escreve",color:"#be185d",cover:"taverna",city:"São Paulo, SP",tagline:"Mestra de mistério lento e cena de taverna."},
  rafael:{name:"Rafael Nogueira",handle:"@rafa.mestra",color:"#0e7490",cover:"castelo",city:"Curitiba, PR",tagline:"Mestro aos sábados; entre sessões, turno escrito."},
@@ -1365,10 +1462,52 @@ var CHARACTERS=[
   attrs:{FOR:13,DES:11,CON:14,INT:16,SAB:16,CAR:12},hp:33,hpMax:36,skills:["Investigação +7","Intuição +6","História +5"]}
 ];
 function charById(id){return CHARACTERS.filter(function(c){return c.id===id})[0]}
+/* Números calculados (item 7 da revisão, 29 dez 2026): nada de número
+   inventado — comunidades com participação e vagas abertas vêm das
+   listas reais; amigos não têm dado real e o número saiu. */
+function joinedCommCount(){return COMMUNITIES.filter(function(c){return c.joined}).length}
+function openSlotsCount(){return TABLES.reduce(function(n,t){return n+Math.max(0,(t.total||0)-(t.filled||0))},0)}
+function renderMenuCounts(){
+  var v=openSlotsCount();
+  var m=$("#menuVagasCnt"); if(m)m.textContent=v+" vaga"+(v===1?"":"s");
+  var m2=$("#moreVagasCnt"); if(m2)m2.textContent=v+" vaga"+(v===1?"":"s");
+}
 function personOf(owner){return owner==="me"?ME:PEOPLE[owner]}
 
 /* ---------- perfil ativo: seletor tipo Instagram ---------- */
-var activeProfile="me"; /* "me" = a pessoa; senão, id de um personagem meu */
+/* ---------- primeiro perfil: é um personagem, escolhido pela pessoa ---------- */
+// O primeiro perfil É um personagem (decisão do usuário, 29 dez 2026):
+// por padrão é o Alex ("me"), mas a pessoa escolhe qual personagem é o
+// perfil principal — nome, avatar, bio, cargos e ficha dele. Em demo,
+// fica no localStorage; BACKEND: campo da conta
+// (GET/PUT /api/me/primeiro-perfil).
+var FIRST_PROFILE_KEY="mesaVivaFirstProfile";
+function getFirstProfile(){
+  try{var v=localStorage.getItem(FIRST_PROFILE_KEY);if(v&&(v==="me"||charById(v)))return v;}catch(e){}
+  return "me";
+}
+function setFirstProfile(id){
+  if(id!=="me"&&!charById(id))return;
+  try{localStorage.setItem(FIRST_PROFILE_KEY,id);}catch(e){}
+  firstProfile=id;
+  renderActiveIdentity(); renderMyChars(); renderCharacters();
+  if($("#view-perfil").classList.contains("on"))renderCurrentProfile();
+  toast("Primeiro perfil: "+identityOf(id).name+". É esse personagem que aparece como o seu perfil principal.");
+}
+var firstProfile=getFirstProfile();
+/* Alex como personagem: mesma forma dos outros, para a aba Ficha e o
+   cartão de RPG funcionarem para o primeiro perfil. */
+function meAsChar(){
+  return {id:"me",name:ME.name,owner:"me",concept:"mestre e jogador de RPG textual",color:ME.color,
+    open:true,genre:"RPG textual",handle:ME.handle,cover:ME.cover,epithet:ME.tagline||"",
+    specialty:"Mestra quando dá, joga turno longo e coleciona personagens que não obedecem.",
+    abilities:[],relations:[],bio:ME.bio||"",
+    attrs:ME.attrs||{FOR:10,DES:10,CON:10,INT:10,SAB:10,CAR:10},hp:ME.hp||20,hpMax:ME.hpMax||20,
+    skills:ME.skills||["Interpretação +6"]};
+}
+function charOrMe(id){return id==="me"?meAsChar():charById(id)}
+
+var activeProfile=firstProfile; /* começa no primeiro perfil escolhido */
 function activeChar(){return activeProfile==="me"?null:charById(activeProfile)}
 function identityOf(id){
   if(id==="me")return {id:"me",kind:"pessoa",name:ME.name,handle:ME.handle,color:ME.color,cover:ME.cover||"cidade",
@@ -1391,16 +1530,16 @@ function renderActiveIdentity(){
   $("#miniBio").textContent=idn.kind==="pessoa"?(ME.tagline||""):(idn.headline+" — "+(idn.char.concept||""));
   var myPosts=POSTS.filter(function(x){return idn.kind==="pessoa"?x.author==="me"&&!x.charId:x.charId===idn.id}).length;
   $("#miniStats").innerHTML=idn.kind==="pessoa"
-    ?'<div><strong>128</strong><div class="tiny muted">amigos</div></div><div><strong>'
+    ?'<div><strong>'
       +CHARACTERS.filter(function(c){return c.owner==="me"}).length
-      +'</strong><div class="tiny muted">personagens</div></div><div><strong>14</strong><div class="tiny muted">comunidades</div></div>'
+      +'</strong><div class="tiny muted">personagens</div></div><div><strong>'+joinedCommCount()+'</strong><div class="tiny muted">comunidades</div></div>'
     :'<div><strong>'+myPosts+'</strong><div class="tiny muted">turnos</div></div><div><strong>'
       +(idn.char.open?"aberto":"fechado")+'</strong><div class="tiny muted">para cena</div></div><div><strong>'
       +esc(idn.char.genre.split(" ")[0])+'</strong><div class="tiny muted">gênero</div></div>';
   $("#composerAv").innerHTML=avatar(idn.name,idn.color);
   $("#quickText").placeholder=idn.kind==="pessoa"
-    ?"Comece um turno, uma cena, um recado… sem limite de caracteres."
-    :"Escreva como "+idn.name+"… turno longo, sem limite de caracteres.";
+    ?"Comece um turno, uma cena, um recado…"
+    :"Escreva como "+idn.name+"… turno longo.";
   var fi=$("#feedIdentity"); if(fi)fi.textContent="agindo como "+idn.name+(idn.kind==="pessoa"?" (você)":"");
   var bn=$('.bottomnav [data-nav="perfil"]');
   if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm");
@@ -1427,15 +1566,19 @@ function openSwitcher(){
       +'<span class="grow"><strong>'+esc(idn.name)+'</strong><span class="kind'+(idn.kind==="pessoa"?" pessoa":"")+'">'
       +(idn.kind==="pessoa"?"você":"personagem")+'</span>'
       +'<span class="small muted" style="display:block;line-height:1.4">'+esc(idn.handle)+" · "+esc(idn.headline)+"</span></span>"
+      +'<span class="first-star" data-first-profile="'+id+'" role="button" tabindex="0" title="Definir como primeiro perfil" aria-label="Definir '+esc(idn.name)+' como primeiro perfil">'+(id===firstProfile?"★":"☆")+"</span>"
       +(on?'<span class="check" aria-label="Perfil atual">✓</span>':"")
       +"</button>";
   }).join("");
   $$("[data-switch-to]").forEach(function(b){
     b.addEventListener("click",function(){switchProfile(b.getAttribute("data-switch-to"))});
   });
+  $$("#switchList [data-first-profile]").forEach(function(b){
+    b.addEventListener("click",function(e){e.stopPropagation();setFirstProfile(b.getAttribute("data-first-profile"));openSwitcher();});
+  });
   $("#switchOverlay").classList.add("open");
 }
-function openActiveProfile(){profileTarget=activeProfile==="me"?{type:"me"}:{type:"char",id:activeProfile};profileTab="publicacoes";renderCurrentProfile()}
+function openActiveProfile(){profileTarget=firstProfile==="me"?{type:"me"}:{type:"char",id:firstProfile};profileTab="publicacoes";renderCurrentProfile()}
 
 var COMMUNITIES=[
  {id:"c1",name:"Turnos Longos & Café Frio",cat:"RPG textual",members:"12,4 mil",scene:"biblioteca",joined:true,desc:"Para quem escreve cena extensa sem medo: turno em foto, parágrafo generoso e resposta no mesmo capricho. Sem limite de caracteres, nunca."},
@@ -1573,6 +1716,25 @@ var TESTIMONIALS=[
  {person:"bia",time:"ontem",text:"O Alex é o parceiro de cena que todo mundo procura: turno longo, caprichado, e sempre deixa a bola do seu lado da quadra. Escrever com ele fez minha personagem crescer mais em um mês do que em um ano de turno curto.",approved:true},
  {person:"rafael",time:"há 1 semana",text:"Mestro para ele há meses e digo sem medo: é o jogador que lê o turno dos outros inteiro, lembra dos detalhes e devolve cena melhor do que recebeu. Mesa com Alex não morre.",approved:true}
 ];
+/* Recados e depoimentos (item 5 da revisão, 29 dez 2026): antes o
+   texto sumia ao enviar — agora salva em localStorage, como as notas.
+   Recado vai para o mural da pessoa escolhida (marcado como enviado
+   por você); depoimento fica "aguardando aprovação" na lista.
+   BACKEND: quando API_BASE ligar, trocar por POST /api/recados e
+   POST /api/depoimentos (o depoimento só aparece para os outros
+   depois da aprovação de quem recebeu). */
+var SCRAPS_KEY="mesaVivaScraps", TESTIMONIALS_KEY="mesaVivaTestimonials";
+function loadScraps(){
+  try{var raw=localStorage.getItem(SCRAPS_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}
+  return SCRAPS;
+}
+function saveScraps(){try{localStorage.setItem(SCRAPS_KEY,JSON.stringify(SCRAPS))}catch(e){}}
+function loadTestimonials(){
+  try{var raw=localStorage.getItem(TESTIMONIALS_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}
+  return TESTIMONIALS;
+}
+function saveTestimonials(){try{localStorage.setItem(TESTIMONIALS_KEY,JSON.stringify(TESTIMONIALS))}catch(e){}}
+SCRAPS=loadScraps(); TESTIMONIALS=loadTestimonials();
 var SORTES=["“O dado não decide a história. Ele só escolhe onde ela tropeça.”",
  "“Personagem bom é o que te desobedece na hora certa.”",
  "“Hoje é um bom dia para terminar o turno com uma pergunta.”",
@@ -1842,7 +2004,7 @@ function bindPost(el,post){
   });
   $("[data-share]",el).addEventListener("click",function(){openShare(post)});
   var menu=$("[data-post-menu]",el);
-  if(menu)menu.addEventListener("click",function(){toast("Opções: silenciar autor, denunciar, copiar link. Denúncia vai para moderação humana.")});
+  if(menu)menu.addEventListener("click",function(e){e.stopPropagation();openPostMenu(post,menu)});
   $("[data-reply-send]",el).addEventListener("click",function(){
     var ta=$("[data-reply-text]",el), txt=ta.value.trim();
     if(!txt){toast("Escreva a continuação antes de publicar.");ta.focus();return}
@@ -1857,6 +2019,40 @@ function bindPost(el,post){
   bindCommentButtons(el);
   bindOpeners(el);
 }
+/* Menu "⋯" do post (item 10 da revisão): copiar link funciona de
+   verdade; silenciar e denunciar mostram "em breve" até a moderação
+   existir (BACKEND: POST /api/posts/:id/denunciar e
+   POST /api/me/silenciados). */
+var postMenuPost=null;
+function openPostMenu(post,btn){
+  postMenuPost=post;
+  var m=$("#postMenu"); if(!m)return;
+  var r=btn.getBoundingClientRect();
+  m.hidden=false;
+  var w=230;
+  m.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+"px";
+  m.style.top=Math.min(window.innerHeight-180,r.bottom+6)+"px";
+}
+function closePostMenu(){var m=$("#postMenu");if(m)m.hidden=true;}
+document.addEventListener("click",function(e){
+  if(!e.target.closest("#postMenu,[data-post-menu]"))closePostMenu();
+});
+$("#postMenu").addEventListener("click",function(e){
+  var b=e.target.closest("[data-pm]"); if(!b)return;
+  var act=b.getAttribute("data-pm");
+  if(act==="copy"){
+    var link="https://mesa-viva.github.io/#post-"+(postMenuPost?postMenuPost.id:"");
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(function(){toast("Link copiado: "+link)},
+        function(){toast("Link da cena: "+link)});
+    }else toast("Link da cena: "+link);
+  }else if(act==="mute"){
+    toast("Silenciar autor: em breve. A moderação ainda não está ligada.");
+  }else if(act==="report"){
+    toast("Denúncia: em breve. Vai para a moderação humana quando o backend ligar.");
+  }
+  closePostMenu();
+});
 function bindCommentButtons(scope){
   $$("[data-clike]",scope).forEach(function(b){
     if(b._bound)return; b._bound=true;
@@ -1890,6 +2086,15 @@ function bindOpeners(scope){
     b.addEventListener("click",function(){
       if(b.getAttribute("data-go")==="perfil")openActiveProfile();
       else showView(b.getAttribute("data-go"));
+    });
+  });
+  /* escolha do primeiro perfil (item 3): vale em qualquer lista de
+     personagens; o clique na estrela não troca o perfil ativo. */
+  $$("[data-first-profile]",scope).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(e){
+      e.stopPropagation(); e.preventDefault();
+      setFirstProfile(b.getAttribute("data-first-profile"));
     });
   });
 }
@@ -1955,6 +2160,8 @@ function renderMyChars(){
       +'<div class="char-btns">'
       +(on?'<span class="chip gold">perfil ativo ✓</span>'
           :'<button class="chip" data-use-char="'+c.id+'">usar este perfil</button>')
+      +(firstProfile===c.id?'<span class="chip gold">★ primeiro perfil</span>'
+          :'<button class="chip" data-first-profile="'+c.id+'">★ primeiro perfil</button>')
       +'<button class="chip line" data-open-char="'+c.id+'">ver página</button></div></div>';
   }).join("");
   bindOpeners($("#myChars"));
@@ -2030,9 +2237,9 @@ function openCommunity(id){
     +'<p class="small muted" style="margin-top:10px">Regras da casa: turno do outro é sagrado · cena fechada se marca no título · nada de apagar continuação alheia.</p>'
     +"</div></article>"
     +'<div class="card" style="margin-bottom:18px"><div class="composer">'+avatar(ME.name,ME.color)
-    +'<textarea id="commQuick" rows="2" placeholder="Comece uma cena em '+esc(c.name)+'… sem limite de caracteres."></textarea></div>'
+    +'<textarea id="commQuick" rows="2" placeholder="Comece uma cena em '+esc(c.name)+'…"></textarea></div>'
     +'<div class="composer-actions"><select class="field" id="commQuickAs" style="min-height:40px;padding:7px 12px">'+myCharOptions("rowan")+"</select>"
-    +'<span style="flex:1"></span><button class="btn line sm" id="commEditor">Turno em foto</button>'
+    +'<span style="flex:1"></span><button class="btn line sm" id="commEditor">Editor completo</button>'
     +'<button class="btn sm" id="commPublish">Publicar aqui</button></div></div>'
     +'<div id="commFeed">'+(posts.length?posts.map(postHTML).join("")
       :'<div class="card empty"><div class="big">✦</div><p>Nenhuma cena aqui ainda. A primeira pode ser a sua.</p></div>')+"</div>";
@@ -2071,7 +2278,7 @@ $("#createMesa").addEventListener("click",function(){
     desc:$("#newMesaDesc").value.trim()};
   TABLES.unshift(t);
   $("#newMesaName").value=""; $("#newMesaWhen").value=""; $("#newMesaDesc").value="";
-  renderTables();
+  renderTables(); renderMenuCounts();
   toast("Mesa “"+name+"” criada dentro de "+comm.name+". Você é o mestre — ative o RPG no painel abaixo quando quiser.");
 });
 
@@ -2100,6 +2307,8 @@ function renderCharacters(){
       +(c.owner!=="me"?'<button class="btn sm line" data-invite-scene="'+c.id+'">Convidar para cena</button>'
         :(activeProfile===c.id?'<span class="chip gold">perfil ativo ✓</span>'
           :'<button class="btn sm line" data-use-char="'+c.id+'">Usar este perfil</button>'))
+      +(c.owner==="me"?(firstProfile===c.id?'<span class="chip gold">★ primeiro perfil</span>'
+          :'<button class="btn sm line" data-first-profile="'+c.id+'">★ Primeiro perfil</button>'):"")
       +"</div></article>";
   }).join("");
   bindOpeners($("#charGrid"));
@@ -2151,7 +2360,7 @@ function targetInfo(){
 function tabsFor(info){
   if(info.kind==="char")return [["publicacoes","Publicações"],["descricao","Descrição"],["ficha","Ficha"],["relacoes","Relações"],["notas","Notas"]];
   if(info.kind==="person")return [["publicacoes","Publicações"],["descricao","Sobre"],["destaques","Destaques"],["personagens","Personagens"],["conquistas","Conquistas"],["notas","Notas"]];
-  return [["publicacoes","Publicações"],["descricao","Sobre"],["destaques","Destaques"],["personagens","Personagens"],["conquistas","Conquistas"],["recados","Recados"],["depoimentos","Depoimentos"],["notas","Notas"]];
+  return [["publicacoes","Publicações"],["descricao","Sobre"],["ficha","Ficha"],["destaques","Destaques"],["personagens","Personagens"],["conquistas","Conquistas"],["recados","Recados"],["depoimentos","Depoimentos"],["notas","Notas"]];
 }
 function introLine(ic,label,value){
   return '<div class="intro-line"><span class="ic">'+icon(ic,17)+'</span><div><small>'+esc(label)+"</small>"+value+"</div></div>";
@@ -2175,23 +2384,38 @@ function relationsHTML(c,limit){
       +(r.note?'<p class="small muted" style="line-height:1.55">'+esc(r.note)+"</p>":"")+"</div></div>";
   }).join("");
 }
+/* ---------- ficha única (item 4 da revisão, 29 dez 2026) ---------- */
+// A ficha da mesa (localStorage) é a fonte de verdade quando existe;
+// sem ela, vale a semente do personagem. A aba Ficha, o cartão de RPG
+// e o painel de RPG leem daqui — nada de dois PVs divergentes.
+// BACKEND: quando API_BASE ligar, a ficha vem de GET /api/mesas/:id/fichas/:charId.
+function resolveFicha(charId){
+  var list=rpgSheetsOf(charId);
+  if(list.length){
+    var sh=list[0].sheet;
+    return {attrs:sh.attrs||{},hp:sh.hp,hpMax:sh.hpMax,sheet:sh,tableName:list[0].table.name,fromSheet:true};
+  }
+  var c=charOrMe(charId);
+  return {attrs:(c&&c.attrs)||{},hp:c?c.hp:20,hpMax:c?c.hpMax:20,sheet:null,tableName:null,fromSheet:false};
+}
 function fichaHTML(c){
-  var hpPct=Math.max(0,Math.round(c.hp/c.hpMax*100));
+  var f=resolveFicha(c.id);
+  var hpPct=Math.max(0,Math.round(f.hp/f.hpMax*100));
   return '<div class="row" style="margin-bottom:8px"><strong>Pontos de vida</strong><span style="flex:1"></span>'
     +(c.owner==="me"?'<button class="chip" id="hpMinus" aria-label="Tirar 1 de vida">−1</button>':"")
-    +'<strong id="hpTxt">'+c.hp+" / "+c.hpMax+"</strong>"
-    +(c.owner==="me"?'<button class="chip" id="hpPlus" aria-label="Curar 1 de vida">+1</button>':"")+"</div>"
+    +'<strong id="hpTxt">'+f.hp+" / "+f.hpMax+"</strong>"
+    +(c.owner==="me"?'<button class="chip" id="hpPlus" aria-label="Curar 1 de vida">+1</button>':"")+ "</div>"
     +'<div class="hpbar'+(hpPct<=30?" low":"")+'" id="hpBar"><i style="width:'+hpPct+'%"></i></div>'
+    +(f.fromSheet?'<p class="tiny muted" style="margin:8px 0 0">Ficha da mesa '+esc(f.tableName)+' — é ela que vale aqui e no painel de RPG.</p>':"")
     +'<div class="attrs" style="margin-top:16px">'
-    +Object.keys(c.attrs).map(function(k){
-        return '<div class="attr"><div class="tiny muted" style="font-weight:700;letter-spacing:.06em">'+k+'</div><div class="v">'+c.attrs[k]
-          +'</div><div class="mod">'+mod(c.attrs[k])+'</div><button class="chip" style="margin-top:8px" data-attr-roll="'+k+'">rolar</button></div>';
+    +Object.keys(f.attrs).map(function(k){
+        return '<div class="attr"><div class="tiny muted" style="font-weight:700;letter-spacing:.06em">'+k+'</div><div class="v">'+f.attrs[k]
+          +'</div><div class="mod">'+mod(f.attrs[k])+'</div><button class="chip" style="margin-top:8px" data-attr-roll="'+k+'">rolar</button></div>';
       }).join("")
     +'</div><label class="lbl">Perícias</label><div class="row" style="flex-wrap:wrap;gap:7px">'
     +c.skills.map(function(s){return '<span class="chip">'+esc(s)+"</span>"}).join("")
     +'</div><p class="tiny muted" style="margin-top:12px">A ficha é apoio: quem manda na cena é o texto. Rolar atributo usa d20 + modificador.</p>';
-}
-function charMiniCard(c){
+}function charMiniCard(c){
   return '<article class="card char-card">'+avatar(c.name,c.color)
     +'<h3 style="margin:0">'+esc(c.name)+"</h3>"
     +(c.epithet?'<p class="page-epithet" style="font-size:1rem;margin:0">'+esc(c.epithet)+"</p>":"")
@@ -2201,6 +2425,8 @@ function charMiniCard(c){
     +'<div class="row" style="margin-top:auto;gap:8px;flex-wrap:wrap"><button class="btn sm" data-open-char="'+c.id+'">Ver página</button>'
     +(c.owner==="me"?(activeProfile===c.id?'<span class="chip gold">perfil ativo ✓</span>'
       :'<button class="btn sm line" data-use-char="'+c.id+'">Usar este perfil</button>'):"")
+    +(c.owner==="me"?(firstProfile===c.id?'<span class="chip gold">★ primeiro perfil</span>'
+      :'<button class="btn sm line" data-first-profile="'+c.id+'">★ Primeiro perfil</button>'):"")
     +"</div></article>";
 }
 function introColumn(info){
@@ -2214,12 +2440,8 @@ function introColumn(info){
       +introLine("book","Gênero",esc(c.genre))
       +introLine("spark","Cenas",c.open?"Aberto para cena nova":"Fechado para cena nova no momento")
       +introLine("users","Interpretado por","<strong>"+esc(info.person.name)+"</strong> "+esc(info.person.handle))
-      +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:14px;width:100%">Ver descrição completa</button></section>'
-      +rpgCardHTML(c.id)
-      +'<section class="card intro-card"><h3>Habilidades</h3>'+abilitiesHTML(c,3)
-      +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:12px">Todas as habilidades</button></section>'
-      +'<section class="card intro-card"><h3>Relações</h3>'+relationsHTML(c,3)
-      +'<button class="btn ghost sm" data-ptab-jump="relacoes" style="margin-top:12px">Todas as relações</button></section>';
+      +"</section>"
+      +rpgCardHTML(c.id);
   }else{
     var p=info.person, ownerKey=info.kind==="me"?"me":profileTarget.id;
     var chars=CHARACTERS.filter(function(x){return x.owner===ownerKey});
@@ -2228,23 +2450,9 @@ function introColumn(info){
       +(info.kind==="me"?"<p>"+esc((ME.bio||"").split(/\n\s*\n/)[0])+"</p>":"")+"</div>"
       +introLine("pin","Cidade",esc(p.city||"—"))
       +introLine("mask","Personagens",chars.length?chars.map(function(x){return esc(x.name)}).join(" · "):"Nenhum personagem público")
-      +introLine("users","Comunidades",info.kind==="me"?"14 comunidades":"Comunidades em comum com você")
-      +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:14px;width:100%">Ver sobre completo</button></section>'
-      +'<section class="card intro-card"><h3>Personagens</h3>'
-      +(chars.length?chars.map(function(x){
-          return '<div class="mini-item">'+avatar(x.name,x.color,"sm")
-            +'<div class="grow"><strong>'+esc(x.name)+'</strong><div class="tiny muted" style="line-height:1.4">'
-            +esc(x.epithet||x.concept)+'</div></div><button class="chip" data-open-char="'+x.id+'">página</button></div>';
-        }).join(""):'<p class="muted small">Nenhum personagem por aqui ainda.</p>')
-      +"</section>";
-    if(info.kind==="me"){
-      h+='<section class="card intro-card"><h3>Recados recentes</h3>'
-        +SCRAPS.slice(0,2).map(function(sc){var sp=PEOPLE[sc.person];
-          return '<div class="scrap">'+avatar(sp.name,sp.color,"sm")+'<div class="grow"><strong>'+esc(sp.name)
-            +'</strong> <span class="tiny muted">'+esc(sc.time)+'</span><p class="small" style="margin-top:3px;line-height:1.55">'+esc(sc.text)+"</p></div></div>";
-        }).join("")
-        +'<button class="btn ghost sm" data-ptab-jump="recados" style="margin-top:10px">Mural de recados</button></section>';
-    }
+      +introLine("users","Comunidades",info.kind==="me"?(joinedCommCount()+" comunidades"):"Comunidades em comum com você")
+      +"</section>"
+      +(info.kind==="me"?rpgCardHTML("me"):"");
   }
   return h;
 }
@@ -2259,15 +2467,12 @@ function descricaoHTML(info){
       +introLine("spark","Cenas",c.open?"Aberto para cena nova":"Fechado para cena nova no momento")
       +"</section>"
       +'<section class="card desc-card"><h3>História</h3><div class="turno" style="margin:0">'+paras(c.bio)+"</div>"
-      +'<p class="tiny muted" style="margin-top:14px">História sem limite de caracteres, do tamanho que o personagem pedir.</p></section>'
+      +'</section>'
       +"</div>"
       +'<div class="page-col">'
       +'<section class="card desc-card"><h3>Habilidades</h3>'+abilitiesHTML(c)+"</section>"
       +cargosHTML(c)
-      +'<section class="card desc-card"><h3>Relações</h3>'+relationsHTML(c)
-      +'<button class="btn ghost sm" data-ptab-jump="relacoes" style="margin-top:12px">Abrir aba de relações</button></section>'
-      +'<section class="card desc-card"><h3>Ficha rápida</h3>'+fichaHTML(c)
-      +'<button class="btn ghost sm" data-ptab-jump="ficha" style="margin-top:12px">Abrir ficha completa</button></section>'
+      +'<section class="card desc-card"><h3>Relações</h3>'+relationsHTML(c)+'</section>' 
       +"</div></div>";
   }
   var p=info.person, ownerKey=info.kind==="me"?"me":profileTarget.id;
@@ -2300,7 +2505,7 @@ function renderCurrentProfile(){
   var stats=info.kind==="char"
     ?"<div><strong>"+info.posts.length+"</strong> turnos publicados</div><div><strong>"+comments+"</strong> continuações de cena</div><div><strong>"
       +((info.char.relations||[]).length)+"</strong> relações</div>"
-    :"<div><strong>"+(info.kind==="me"?"128":"—")+"</strong> amigos</div><div><strong>"
+    :"<div><strong>"
       +CHARACTERS.filter(function(x){return x.owner===(info.kind==="me"?"me":profileTarget.id)}).length
       +"</strong> personagens</div><div><strong>"+info.posts.length+"</strong> publicações</div>";
   var actions="";
@@ -2314,7 +2519,9 @@ function renderCurrentProfile(){
         :'<button class="btn gold" id="pfUse">Usar este perfil</button>')
       +'<button class="btn" id="pfEdit">'+icon("edit",17)+" Editar descrição</button>"
       +'<button class="btn line" id="pfTurn">Escrever turno como '+esc(info.name.split(" ")[0])+"</button>"
-      +'<button class="btn line" id="pfToggleOpen">'+(info.char.open?"Fechar para cena":"Abrir para cena")+"</button>";
+      +'<button class="btn line" id="pfToggleOpen">'+(info.char.open?"Fechar para cena":"Abrir para cena")+"</button>"
+      +(firstProfile===info.char.id?'<span class="chip gold">★ primeiro perfil</span>'
+        :'<button class="btn line" id="pfFirst">★ Primeiro perfil</button>');
   }else if(info.kind==="char"){
     actions='<button class="btn" id="pfInvite">Convidar para cena</button>'
       +'<button class="btn line" data-go="mensagens">Mensagem</button>'
@@ -2331,9 +2538,9 @@ function renderCurrentProfile(){
   if(profileTab==="publicacoes"){
     var composer=info.ownerMe
       ?'<div class="card" style="margin-bottom:18px"><div class="composer">'+avatar(info.name,info.color)
-        +'<textarea id="pageQuick" rows="2" placeholder="Publicar como '+esc(info.name)+'… sem limite de caracteres."></textarea></div>'
+        +'<textarea id="pageQuick" rows="2" placeholder="Publicar como '+esc(info.name)+'…"></textarea></div>'
         +'<div class="composer-actions"><span class="small muted">Publicando na página de <strong>'+esc(info.name)+"</strong></span>"
-        +'<span style="flex:1"></span><button class="btn line sm" id="pageTurnBtn">Turno em foto</button>'
+        +'<span style="flex:1"></span><button class="btn line sm" id="pageTurnBtn">Editor completo</button>'
         +'<button class="btn sm" id="pageQuickBtn">Publicar</button></div></div>'
       :"";
     body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
@@ -2343,11 +2550,12 @@ function renderCurrentProfile(){
       +"</div></div></div>";
   }else if(profileTab==="descricao"){
     body=descricaoHTML(info);
-  }else if(profileTab==="ficha"&&info.kind==="char"){
+  }else if(profileTab==="ficha"&&(info.kind==="char"||info.kind==="me")){
+    var fc=info.kind==="char"?info.char:meAsChar();
     body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
       +'<div class="page-col"><section class="card desc-card"><h3>Ficha de '+esc(info.name)+"</h3>"
-      +'<div class="spec-box" style="margin-bottom:16px"><div class="ep">'+esc(info.char.epithet||info.name)+"</div><p>"+esc(info.char.specialty||"")+"</p></div>"
-      +fichaHTML(info.char)+"</section></div></div>";
+      +'<div class="spec-box" style="margin-bottom:16px"><div class="ep">'+esc(fc.epithet||info.name)+"</div><p>"+esc(fc.specialty||"")+"</p></div>"
+      +fichaHTML(fc)+"</section></div></div>";
   }else if(profileTab==="relacoes"&&info.kind==="char"){
     body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
       +'<div class="page-col"><section class="card desc-card"><h3>Relações de '+esc(info.name)+"</h3>"
@@ -2363,9 +2571,12 @@ function renderCurrentProfile(){
       +(info.kind==="me"?'<div class="row" style="margin-top:16px"><button class="btn" id="pfNewChar">+ Criar personagem</button></div>':"");
   }else if(profileTab==="recados"){
     body='<section class="card" style="margin-top:18px"><h3>Recados</h3><p class="small muted">O mural de recados, como no Orkut: curto, público e com carinho.</p>'
-      +SCRAPS.map(function(sc){var sp=PEOPLE[sc.person];
-        return '<div class="scrap">'+avatar(sp.name,sp.color,"sm")+'<div class="grow"><strong>'+esc(sp.name)
-          +'</strong> <span class="tiny muted">'+esc(sc.time)+'</span><p style="margin-top:4px;line-height:1.6">'+esc(sc.text)+"</p></div></div>";
+      +SCRAPS.map(function(sc){
+        var mine=sc.from==="me";
+        var sp=mine?ME:PEOPLE[sc.person];
+        var who=mine?("Você → "+esc(PEOPLE[sc.person].name)):esc(sp.name);
+        return '<div class="scrap">'+avatar(sp.name,sp.color,"sm")+'<div class="grow"><strong>'+who
+          +'</strong> <span class="tiny muted">'+esc(sc.time)+(mine?" · no mural de "+esc(PEOPLE[sc.person].name):"")+'</span><p style="margin-top:4px;line-height:1.6">'+esc(sc.text)+"</p></div></div>";
       }).join("")
       +'<label class="lbl">Deixar recado no perfil de alguém</label><div class="row" style="flex-wrap:wrap;gap:8px">'
       +'<select class="field" id="scrapTo">'+Object.keys(PEOPLE).map(function(k){return '<option value="'+k+'">'+esc(PEOPLE[k].name)+"</option>"}).join("")+"</select>"
@@ -2373,10 +2584,14 @@ function renderCurrentProfile(){
       +'<button class="btn" id="scrapSend">Enviar recado</button></div></section>';
   }else if(profileTab==="depoimentos"){
     body='<section class="card" style="margin-top:18px"><h3>Depoimentos</h3><p class="small muted" style="margin-bottom:16px">Quem jogou com você conta como foi. Depoimento novo só aparece depois da sua aprovação.</p>'
-      +TESTIMONIALS.map(function(t,i){var tp=PEOPLE[t.person];
-        return '<div class="testi"><div class="row">'+avatar(tp.name,tp.color,"sm")+'<div class="grow"><strong>'+esc(tp.name)
-          +'</strong><div class="tiny muted">'+esc(t.time)+(t.approved?"":" · aguardando sua aprovação")+"</div></div>"
-          +(t.approved?"":'<button class="btn sm" data-approve="'+i+'">Aprovar</button><button class="btn sm line" data-reject="'+i+'">Recusar</button>')
+      +TESTIMONIALS.map(function(t,i){
+        var mine=t.from==="me";
+        var tp=mine?ME:PEOPLE[t.person];
+        var who=mine?("Você → "+esc(PEOPLE[t.person].name)):esc(tp.name);
+        var status=t.approved?"":(mine?" · aguardando aprovação de "+esc(PEOPLE[t.person].name.split(" ")[0]):" · aguardando sua aprovação");
+        return '<div class="testi"><div class="row">'+avatar(tp.name,tp.color,"sm")+'<div class="grow"><strong>'+who
+          +'</strong><div class="tiny muted">'+esc(t.time)+status+"</div></div>"
+          +((!t.approved&&!mine)?'<button class="btn sm" data-approve="'+i+'">Aprovar</button><button class="btn sm line" data-reject="'+i+'">Recusar</button>':"")
           +'</div><div class="turno">'+paras(t.text)+"</div></div>";
       }).join("")
       +'<label class="lbl">Escrever depoimento para alguém</label><div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-start">'
@@ -2425,9 +2640,14 @@ function renderCurrentProfile(){
     +'<nav class="page-tabs" aria-label="Abas do perfil">'+tabs.map(function(t){
         return '<button class="'+(profileTab===t[0]?"on":"")+'" data-ptab="'+t[0]+'">'+t[1]+"</button>";
       }).join("")+"</nav>"
-    +"</div></article>"+body;
+    +"</div></article>"+customThemeBlockHTML(info)+body;
   showView("perfil");
   bindOpeners($("#view-perfil"));
+  var ctFrame=$("#customThemeFrame");
+  if(ctFrame){
+    var ct=customThemeOf(profileThemeKey(info));
+    if(ct)ctFrame.srcdoc=themeDocFor(ct.html,ct.css,ct.accent).doc;
+  }
   $$("[data-ptab]",$("#view-perfil")).forEach(function(b){
     b.addEventListener("click",function(){profileTab=b.getAttribute("data-ptab");renderCurrentProfile()});
   });
@@ -2461,10 +2681,12 @@ function renderCurrentProfile(){
     });
   }
   function on(id,fn){var el=$(id);if(el)el.addEventListener("click",fn)}
+  on("#badgesToggle",function(){badgesShowAll=!badgesShowAll;renderCurrentProfile()});
   on("#pfNameSwitch",openSwitcher);
   on("#pfSwitch",openSwitcher);
   on("#pfUse",function(){switchProfile(info.profileId)});
   on("#pfUseNote",function(){switchProfile(info.profileId)});
+  on("#pfFirst",function(){setFirstProfile(info.char.id)});
   on("#pfEdit",openEditProfile);
   on("#relEdit",openEditProfile);
   on("#pfNewChar",openCharModal);
@@ -2498,33 +2720,48 @@ function renderCurrentProfile(){
     toast("Publicado na página de "+info.name+".");
   });
   /* ficha */
-  if(info.kind==="char"&&$("#hpTxt")){
-    var c=info.char;
+  if((info.kind==="char"||info.kind==="me")&&$("#hpTxt")){
+    var c=info.kind==="char"?info.char:meAsChar();
     function hpUI(){
-      $("#hpTxt").textContent=c.hp+" / "+c.hpMax;
-      var pct=Math.max(0,Math.round(c.hp/c.hpMax*100));
+      var cur=resolveFicha(c.id);
+      $("#hpTxt").textContent=cur.hp+" / "+cur.hpMax;
+      var pct=Math.max(0,Math.round(cur.hp/cur.hpMax*100));
       $("#hpBar").classList.toggle("low",pct<=30);
       $("#hpBar i").style.width=pct+"%";
     }
-    on("#hpMinus",function(){c.hp=Math.max(0,c.hp-1);hpUI();if(c.hp===0)toast(c.name+" caiu. Hora da cena de resgate.")});
-    on("#hpPlus",function(){c.hp=Math.min(c.hpMax,c.hp+1);hpUI()});
+    function setHp(v){
+      var cur=resolveFicha(c.id);
+      var nv=Math.max(0,Math.min(cur.hpMax,v));
+      if(cur.sheet){cur.sheet.hp=nv;saveRpg();}
+      else if(c.id==="me"){ME.hp=nv;}
+      else{c.hp=nv;}
+      hpUI();
+    }
+    on("#hpMinus",function(){var cur=resolveFicha(c.id);setHp(cur.hp-1);if(resolveFicha(c.id).hp===0)toast(c.name+" caiu. Hora da cena de resgate.")});
+    on("#hpPlus",function(){var cur=resolveFicha(c.id);setHp(cur.hp+1)});
     $$("[data-attr-roll]",$("#view-perfil")).forEach(function(b){
       b.addEventListener("click",function(){
         var k=b.getAttribute("data-attr-roll"), roll=1+Math.floor(Math.random()*20);
-        var total=roll+Math.floor((c.attrs[k]-10)/2);
-        toast(c.name+" rolou "+k+": d20 = "+roll+" "+mod(c.attrs[k])+" → "+total+(roll===20?" · crítico!":roll===1?" · falha crítica":""));
+        var cur=resolveFicha(c.id), val=cur.attrs[k]===undefined?10:cur.attrs[k];
+        var total=roll+Math.floor((val-10)/2);
+        toast(c.name+" rolou "+k+": d20 = "+roll+" "+mod(val)+" → "+total+(roll===20?" · crítico!":roll===1?" · falha crítica":""));
       });
     });
   }
   /* recados e depoimentos */
   on("#scrapSend",function(){
     var txt=$("#scrapText").value.trim(); if(!txt){toast("Escreva o recado primeiro.");return}
-    toast("Recado deixado no perfil de "+PEOPLE[$("#scrapTo").value].name+"."); $("#scrapText").value="";
+    var to=$("#scrapTo").value;
+    SCRAPS.unshift({person:to,from:"me",time:"agora",text:txt}); saveScraps();
+    $("#scrapText").value=""; renderCurrentProfile();
+    toast("Recado deixado no mural de "+PEOPLE[to].name+".");
   });
   on("#testiSend",function(){
     var txt=$("#testiText").value.trim(); if(!txt){toast("Escreva o depoimento primeiro.");return}
-    toast("Depoimento enviado. Ele aparece quando "+PEOPLE[$("#testiTo").value].name.split(" ")[0]+" aprovar.");
-    $("#testiText").value="";
+    var to=$("#testiTo").value;
+    TESTIMONIALS.unshift({person:to,from:"me",time:"agora",text:txt,approved:false}); saveTestimonials();
+    $("#testiText").value=""; renderCurrentProfile();
+    toast("Depoimento enviado para "+PEOPLE[to].name+". Ele aparece quando essa pessoa aprovar.");
   });
   /* notas: só o dono edita; os outros só leem */
   on("#noteSave",function(){
@@ -2775,7 +3012,10 @@ function renderChats(){
   }).join("");
   $("#chatMsgs").scrollTop=$("#chatMsgs").scrollHeight;
   $("#chatBack").addEventListener("click",function(){$("#chatWrap").classList.remove("talking")});
-  $("#chatScene").addEventListener("click",function(){toast("Proposta de cena enviada para "+p.name+".")});
+  $("#chatScene").addEventListener("click",function(){
+    openEditor(null,null,{title:"Cena com "+p.name});
+    toast("Escreva a cena para "+p.name+" — ela vai para o feed quando publicar.");
+  });
   $("#chatPopWin").addEventListener("click",popChatToWindow);
 }
 function sendChat(text,turno){
@@ -3149,6 +3389,60 @@ $("#dicePublish").addEventListener("click",function(){
     tags:["#rolagem"]});
 });
 
+/* ---------- "Mais" e dado flutuante (celular, item 1 da revisão) ---------- */
+var moreSheet=$("#moreSheet"), moreBtn=$("#moreNavBtn");
+function closeMoreSheet(){if(moreSheet){moreSheet.classList.remove("open");moreBtn.setAttribute("aria-expanded","false")}}
+if(moreBtn)moreBtn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var open=moreSheet.classList.toggle("open");
+  moreBtn.setAttribute("aria-expanded",open?"true":"false");
+});
+if(moreSheet)moreSheet.addEventListener("click",function(e){
+  if(e.target.closest("[data-go],a"))closeMoreSheet();
+});
+document.addEventListener("click",function(e){
+  if(moreSheet&&moreSheet.classList.contains("open")&&!e.target.closest("#moreSheet,#moreNavBtn"))closeMoreSheet();
+});
+/* Rolador de dados no celular: mesmos dados do painel do PC, numa
+   folha que abre do botão flutuante. */
+var diceSheetSides=20, diceSheetLast=null;
+function renderDiceSheetBtns(){
+  var box=$("#diceSheetBtns"); if(!box)return;
+  box.innerHTML=[4,6,8,10,12,20,100].map(function(s){
+    return '<button class="die-btn'+(diceSheetSides===s?" on":"")+'" data-die-sheet="'+s+'">d'+s+"</button>";
+  }).join("");
+  $$("[data-die-sheet]").forEach(function(b){b.addEventListener("click",function(){
+    diceSheetSides=+b.getAttribute("data-die-sheet"); renderDiceSheetBtns();
+  })});
+}
+renderDiceSheetBtns();
+var diceSheet=$("#diceSheet");
+function openDiceSheet(){if(diceSheet){diceSheet.classList.add("open");renderDiceSheetBtns()}}
+function closeDiceSheet(){if(diceSheet)diceSheet.classList.remove("open")}
+$("#diceFab").addEventListener("click",function(){closeMoreSheet();openDiceSheet()});
+$("#diceSheetClose").addEventListener("click",closeDiceSheet);
+if(diceSheet)diceSheet.addEventListener("click",function(e){if(e.target===diceSheet)closeDiceSheet()});
+$("#diceSheetRoll").addEventListener("click",function(){
+  var qty=Math.max(1,Math.min(20,+$("#diceSheetQty").value||1));
+  var modv=Math.max(-20,Math.min(20,+$("#diceSheetMod").value||0));
+  var rolls=[],total=modv;
+  for(var i=0;i<qty;i++){var r=1+Math.floor(Math.random()*diceSheetSides);rolls.push(r);total+=r}
+  var crit=diceSheetSides===20&&qty===1&&rolls[0]===20, fail=diceSheetSides===20&&qty===1&&rolls[0]===1;
+  diceSheetLast={label:qty+"d"+diceSheetSides+(modv?(modv>0?"+":"")+modv:""),rolls:rolls,total:total};
+  var box=$("#diceSheetResult");
+  box.style.display="block";
+  box.className="dice-result"+(crit?" crit":fail?" fail":"");
+  box.innerHTML='<div class="big">'+total+'</div><div class="small muted">'+diceSheetLast.label+" → ["+rolls.join(", ")+"]"
+    +(crit?" · <strong>crítico!</strong>":fail?" · <strong>falha crítica</strong>":"")+"</div>";
+  $("#diceSheetPublish").style.display="block";
+});
+$("#diceSheetPublish").addEventListener("click",function(){
+  if(!diceSheetLast)return;
+  publishPost({charId:activeProfile==="me"?null:activeProfile,text:"Rolagem pública: "+diceSheetLast.label+" → ["+diceSheetLast.rolls.join(", ")+"] = "+diceSheetLast.total+".\n\nQue o resultado vire cena, não desculpa.",
+    tags:["#rolagem"]});
+  closeDiceSheet();
+});
+
 /* ---------- publicar: rápido + editor de turno ---------- */
 function fillComposerSelects(){
   var qc=$("#quickComm").value, ec=$("#editorComm").value;
@@ -3212,10 +3506,14 @@ $("#quickPhotoFile").addEventListener("change",function(){
 $("#editorPhotoFile").addEventListener("change",function(){
   readPhotoFile(this,function(data){editorPhoto=data;renderEditorPhotoPreview();});
 });
-function openEditor(commId,charId){
+function openEditor(commId,charId,prefill){
   fillComposerSelects();
   if(commId)$("#editorComm").value=commId;
   $("#editorAs").value=charId||(activeProfile==="me"?"":activeProfile);
+  if(prefill){
+    if(prefill.title!==undefined)$("#editorTitle").value=prefill.title;
+    if(prefill.text!==undefined)$("#editorText").value=prefill.text;
+  }
   $("#editorOverlay").classList.add("open");
   setTimeout(function(){$("#editorText").focus()},60);
 }
@@ -3297,35 +3595,101 @@ var THEME_PRESETS=[
   css:'body{font-family:Georgia,serif;background:#1d0d2e;margin:0;padding:28px;color:#f5e9d3}\n.perfil{border:2px solid #c9930a;border-radius:18px;padding:28px;background:#2a1608}\nh1{color:#f2c94c;margin:0 0 4px}\n.sub{color:#d8b98a;font-style:italic}'},
  {name:"Arquivo da noite",accent:"#312e81",
   html:'<div class="perfil">\n  <p class="ficha">FICHA Nº 4.096 · ALA NOTURNA</p>\n  <h1>Alex Martins</h1>\n  <p>Arquivista de cenas. Catalogo turnos que a cidade esqueceu de terminar.</p>\n  <p class="sub">horário de atendimento: depois da meia-noite</p>\n</div>',
-  css:'body{font-family:"Courier New",monospace;background:#e8e4f5;margin:0;padding:28px}\n.perfil{background:#fffdf4;border:1px dashed #312e81;border-radius:6px;padding:28px}\n.ficha{letter-spacing:2px;font-size:12px;color:#312e81}\nh1{margin:6px 0}\n.sub{color:#6d5b8f}'}
+  css:'body{font-family:"Courier New",monospace;background:#e8e4f5;margin:0;padding:28px}\n.perfil{background:#fffdf4;border:1px dashed #312e81;border-radius:6px;padding:28px}\n.ficha{letter-spacing:2px;font-size:12px;color:#312e81}\nh1{margin:6px 0}\n.sub{color:#6d5b8f}'},
+ /* Modelo inicial: perfil completo pronto para copiar e mexer — capa,
+    avatar, nome, bio, tags e seções. É o ponto de partida do editor
+    avançado: troque texto, cores e layout à vontade. */
+ {name:"Modelo inicial",accent:"#6d28d9",
+  html:'<div class="capa"></div>\n<div class="perfil">\n  <div class="avatar">A</div>\n  <h1>Alex Martins</h1>\n  <p class="sub">@alex.turna · Fortaleza, CE</p>\n  <p>Turno longo, café frio e personagem que não obedece. Interpreto Rowan Ash e Lyra Nocturne — histórias separadas, sem misturar.</p>\n  <div class="tags"><span>turno longo</span><span>fantasia sombria</span><span>cena aberta</span></div>\n  <h2>Na mesa agora</h2>\n  <p>Rowan Ash, bardo aposentado, e Lyra Nocturne, arquivista de sonhos. Cena aberta em foto, turno longo, sem pressa.</p>\n</div>',
+  css:'body{font-family:Georgia,serif;background:#efe7fa;margin:0;padding:0}\n.capa{height:120px;background:linear-gradient(120deg,#3b0f7a,#5b21b6 60%,#7c3aed)}\n.perfil{background:#fffdf8;max-width:640px;margin:-40px auto 28px;border-radius:24px;padding:28px;box-shadow:0 12px 30px rgba(76,29,149,.18)}\n.avatar{width:76px;height:76px;border-radius:50%;background:#6d28d9;color:#fff;font-size:34px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin-top:-66px;border:4px solid #fffdf8}\nh1{color:#4c1d95;margin:12px 0 4px}\nh2{color:#4c1d95;font-size:18px;margin:20px 0 6px}\n.sub{color:#c9930a;font-weight:bold;margin:0 0 12px}\n.tags span{background:#ede4fd;color:#6d28d9;border-radius:999px;padding:5px 12px;margin:0 6px 6px 0;display:inline-block;font-size:13px}'}
 ];
 var themeAccent="#6d28d9";
+/* Sanitizador do tema customizado (demo): regex de emergência, nunca
+   confiar só nele. BACKEND: quando API_BASE ligar, o tema vai para o
+   servidor e o sanitizador de verdade roda lá (ex.: DOMPurify no
+   servidor, lista de tags/atributos permitidos) — o front só renderiza
+   o que o servidor devolveu limpo. O HTML customizado NUNCA entra na
+   página principal: só dentro de iframe com sandbox="", sem scripts. */
 function sanitizeTheme(html,css){
   var removed=[];
-  var cleanHtml=html
-    .replace(/<script[\s\S]*?<\/script\s*>/gi,function(){removed.push("script");return ""})
-    .replace(/<iframe[\s\S]*?<\/iframe\s*>/gi,function(){removed.push("iframe");return ""})
-    .replace(/<object[\s\S]*?<\/object\s*>/gi,function(){removed.push("object");return ""})
+  function dropTag(s,tag){return s.replace(new RegExp("<"+tag+"[\\s\\S]*?</"+tag+"\\s*>","gi"),function(){removed.push(tag);return ""})}
+  function dropVoid(s,tag){return s.replace(new RegExp("<"+tag+"(?:\\s[^>]*)?\\/?>","gi"),function(){removed.push(tag);return ""})}
+  var cleanHtml=html;
+  ["script","iframe","object","embed","applet","form","audio","video","title"].forEach(function(t){cleanHtml=dropTag(cleanHtml,t)});
+  ["meta","link","base","source","track"].forEach(function(t){cleanHtml=dropVoid(cleanHtml,t)});
+  cleanHtml=cleanHtml
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,function(){removed.push("atributo de evento (onclick e afins)");return ""})
-    .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,function(){removed.push("link javascript:");return ""});
+    .replace(/(href|src|srcset|action|formaction)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,function(){removed.push("link javascript:");return ""})
+    .replace(/style\s*=\s*(["'])[^"']*(?:javascript:|expression\s*\()[^"']*\1/gi,function(){removed.push("estilo com javascript:");return ""});
   var cleanCss=css
     .replace(/expression\s*\([^)]*\)/gi,function(){removed.push("expression() no CSS");return ""})
     .replace(/url\s*\(\s*["']?\s*javascript:[^)]*\)/gi,function(){removed.push("url javascript: no CSS");return ""})
     .replace(/@import[^;]+;/gi,function(){removed.push("@import no CSS");return ""});
   return {html:cleanHtml,css:cleanCss,removed:removed};
 }
+/* Documento completo do tema (prévia e página do perfil usam o mesmo). */
+function themeDocFor(html,css,accent){
+  var res=sanitizeTheme(html,css);
+  return {doc:"<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><style>"+res.css
+    +"\n.perfil{border-top:6px solid "+(accent||"#6d28d9")+"}</style></head><body>"+res.html+"</body></html>",
+    removed:res.removed};
+}
 function renderThemePreview(){
-  var res=sanitizeTheme($("#themeHtml").value,$("#themeCss").value);
-  var doc="<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><style>"+res.css
-    +"\n.perfil{border-top:6px solid "+themeAccent+"}</style></head><body>"+res.html+"</body></html>";
-  $("#themePreview").srcdoc=doc;
+  var built=themeDocFor($("#themeHtml").value,$("#themeCss").value,themeAccent);
+  $("#themePreview").srcdoc=built.doc;
   var warn=$("#themeWarn");
-  if(res.removed.length){
+  if(built.removed.length){
     warn.className="warn-box show";
-    warn.innerHTML="<strong>Removido por segurança:</strong> "+esc(res.removed.join(", "))
+    warn.innerHTML="<strong>Removido por segurança:</strong> "+esc(built.removed.join(", "))
       +". O resto do seu tema continua valendo — liberdade visual sem abrir buraco na conta dos outros.";
   }else{warn.className="warn-box";warn.innerHTML=""}
-  return res;
+  return built;
+}
+/* ---------- tema personalizado (estilo Tumblr) ---------- */
+// O tema customizado é do PERFIL e é público: quem visita o perfil vê
+// a customização daquela pessoa no topo da página, no lugar do tema
+// pronto. Em demo, os temas ficam no localStorage deste aparelho;
+// BACKEND: quando API_BASE ligar, virar GET/PUT
+// /api/profiles/:id/tema-customizado (html/css/acento já sanitizados
+// no servidor) e o tema do perfil visitado vem junto com o perfil.
+var CUSTOM_THEMES_KEY="mesaVivaCustomThemes";
+function loadCustomThemes(){
+  try{var raw=localStorage.getItem(CUSTOM_THEMES_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
+  return {};
+}
+function saveCustomThemes(){try{localStorage.setItem(CUSTOM_THEMES_KEY,JSON.stringify(CUSTOM_THEMES))}catch(e){}}
+var CUSTOM_THEMES=loadCustomThemes();
+function customThemeOf(key){return CUSTOM_THEMES[key]||null}
+function myCustomTheme(){return customThemeOf("me")}
+function saveMyCustomTheme(){
+  var built=renderThemePreview();
+  CUSTOM_THEMES.me={html:$("#themeHtml").value,css:$("#themeCss").value,accent:themeAccent};
+  saveCustomThemes(); renderSiteThemes();
+  toast("Tema personalizado salvo. Ele aparece no topo do seu perfil, no lugar do tema pronto.");
+  return built;
+}
+function clearMyCustomTheme(){
+  delete CUSTOM_THEMES.me; saveCustomThemes(); renderSiteThemes();
+}
+function loadMyCustomThemeIntoEditor(){
+  var t=myCustomTheme();
+  if(!t)return false;
+  $("#themeHtml").value=t.html||""; $("#themeCss").value=t.css||""; themeAccent=t.accent||"#6d28d9";
+  renderSwatches(); renderThemePreview();
+  return true;
+}
+/* Bloco do tema personalizado no topo da página do perfil: só um
+   iframe isolado (sandbox, sem scripts). O srcdoc é preenchido por JS
+   depois do render — nunca vai HTML do usuário no innerHTML da página. */
+function customThemeBlockHTML(info){
+  var key=profileThemeKey(info);
+  if(!key||!customThemeOf(key))return "";
+  return '<section class="card custom-theme-card"><iframe class="custom-theme-frame" id="customThemeFrame" sandbox="" title="Tema personalizado de '+esc(info.name)+'"></iframe></section>';
+}
+function initCustomTheme(){
+  var has=loadMyCustomThemeIntoEditor();
+  if(!has)loadPreset(THEME_PRESETS.length-1); // sem tema salvo: modelo inicial
+  var det=$("#themeAdvanced"); if(det)det.open=has; // quem usa, já abre
 }
 function loadPreset(i){
   var p=THEME_PRESETS[i];
@@ -3347,11 +3711,11 @@ $("#themePresets").innerHTML=THEME_PRESETS.map(function(p,i){
 $$("[data-preset]").forEach(function(b){b.addEventListener("click",function(){loadPreset(+b.getAttribute("data-preset"))})});
 $("#themeHtml").addEventListener("input",renderThemePreview);
 $("#themeCss").addEventListener("input",renderThemePreview);
-$("#themeApply").addEventListener("click",function(){
-  renderThemePreview();
-  toast("Tema aplicado ao seu perfil. Código limpo, isolado e publicado.");
+$("#themeApply").addEventListener("click",function(){saveMyCustomTheme()});
+$("#themeReset").addEventListener("click",function(){
+  clearMyCustomTheme(); loadPreset(THEME_PRESETS.length-1);
+  toast("Tema personalizado removido. Voltou ao modelo inicial.");
 });
-$("#themeReset").addEventListener("click",function(){loadPreset(0);toast("Tema padrão restaurado.")});
 
 /* ---------- temas prontos do site ---------- */
 // LOJA DE TEMAS (futuro): o catálogo SITE_THEMES já é a fonte da loja —
@@ -3450,7 +3814,10 @@ function renderSiteThemes(){
   $$("[data-site-theme-pick]",box).forEach(function(b){b.addEventListener("click",function(){chooseSiteTheme(b.getAttribute("data-site-theme-pick"))})});
   var note=$("#siteThemeNote");
   var cur=mine==="padrao"?null:siteThemeById(mine);
-  if(note)note.textContent=cur?("Tema atual: "+cur.name+" — é o tema que aparece no seu perfil para quem visitar."):"Tema atual: Padrão — seu perfil segue claro/escuro do aparelho de quem visita.";
+  var custom=myCustomTheme();
+  if(note)note.textContent=custom
+    ?"Tema personalizado ativo: ele aparece no topo do seu perfil, no lugar do tema pronto."
+    :(cur?("Tema atual: "+cur.name+" — é o tema que aparece no seu perfil para quem visitar."):"Tema atual: Padrão — seu perfil segue claro/escuro do aparelho de quem visita.");
 }
 function chooseSiteTheme(id){
   var real=id==="padrao"?"padrao":(siteThemeById(id)?id:"padrao");
@@ -3468,6 +3835,10 @@ function profileThemeKey(info){
 }
 function applyViewingTheme(info){
   var key=profileThemeKey(info);
+  // Perfil com tema personalizado: a customização dele é a identidade
+  // visual — o tema pronto não é aplicado; o site fica no tema de quem
+  // está navegando e o bloco personalizado aparece no topo do perfil.
+  if(key&&customThemeOf(key)){applySiteTheme(mySiteThemeId());return;}
   var id=key?profileThemeOf(key):null;
   applySiteTheme(id||mySiteThemeId());
 }
@@ -3477,18 +3848,45 @@ function initSiteTheme(){
 }
 
 /* ---------- privacidade e segurança ---------- */
+/* Interruptores de privacidade (item 6 da revisão, 29 dez 2026): antes
+   só mudavam na memória e voltavam ao padrão ao recarregar — agora
+   salvam em localStorage. A verificação em duas etapas ainda não
+   existe: fica desligada e marcada como "em breve", sem mentir que
+   está ligada. Decisão dele (29 dez 2026): o 2FA vai ser via
+   aplicativo autenticador (TOTP), não por SMS. BACKEND: quando
+   API_BASE ligar, trocar por GET/PUT /api/me/configuracoes e
+   implementar o 2FA assim: gerar um segredo TOTP por usuário no
+   servidor, mostrar o QR code para escanear no aplicativo
+   (Google Authenticator, Authy e similares), confirmar a ativação
+   com um código de 6 dígitos e guardar códigos de recuperação como
+   backup. Nada de TOTP em demo — só o texto e o plano. */
+var SETTINGS_KEY="mesaVivaSettings";
 var SETTINGS=[
- {group:"privacy",title:"Perfil público",desc:"Quem não é seu amigo vê seu nome, foto e personagens abertos.",on:true},
- {group:"privacy",title:"Personagens visíveis para todos",desc:"Desligado, só amigos veem a lista completa dos seus personagens.",on:true},
- {group:"privacy",title:"Aceitar convites de cena de desconhecidos",desc:"Convite de quem você não conhece vai para uma caixa separada, sem notificação.",on:false},
- {group:"privacy",title:"Mostrar quando estou online",desc:"Amigos veem o pontinho verde no seu nome.",on:true},
- {group:"privacy",title:"Recados só de amigos",desc:"Quem não é amigo não escreve no seu mural de recados.",on:false},
- {group:"privacy",title:"Depoimentos precisam da minha aprovação",desc:"Nada aparece no seu perfil sem você aprovar antes.",on:true},
- {group:"security",title:"Verificação em duas etapas",desc:"Além da senha, um código do seu celular para entrar em aparelho novo.",on:true},
- {group:"security",title:"Avisar de login em aparelho novo",desc:"Você recebe aviso na hora, com cidade e aparelho, e pode encerrar a sessão.",on:true},
- {group:"security",title:"Alertar sobre link suspeito em mensagem",desc:"A Mesa Viva marca link estranho antes de você clicar, sem ler suas conversas.",on:true}
+ {id:"perfil-publico",group:"privacy",title:"Perfil público",desc:"Quem não é seu amigo vê seu nome, foto e personagens abertos.",on:true},
+ {id:"personagens-todos",group:"privacy",title:"Personagens visíveis para todos",desc:"Desligado, só amigos veem a lista completa dos seus personagens.",on:true},
+ {id:"convites-desconhecidos",group:"privacy",title:"Aceitar convites de cena de desconhecidos",desc:"Convite de quem você não conhece vai para uma caixa separada, sem notificação.",on:false},
+ {id:"mostrar-online",group:"privacy",title:"Mostrar quando estou online",desc:"Amigos veem o pontinho verde no seu nome.",on:true},
+ {id:"recados-amigos",group:"privacy",title:"Recados só de amigos",desc:"Quem não é amigo não escreve no seu mural de recados.",on:false},
+ {id:"depoimentos-aprovacao",group:"privacy",title:"Depoimentos precisam da minha aprovação",desc:"Nada aparece no seu perfil sem você aprovar antes.",on:true},
+ {id:"dois-fatores",group:"security",title:"Verificação em duas etapas",desc:"Em breve: além da senha, um código de 6 dígitos do aplicativo autenticador (Google Authenticator, Authy e similares), que muda a cada 30 segundos — sem SMS e sem número de telefone.",on:false,soon:true},
+ {id:"aviso-login-novo",group:"security",title:"Avisar de login em aparelho novo",desc:"Você recebe aviso na hora, com cidade e aparelho, e pode encerrar a sessão.",on:true},
+ {id:"alerta-link",group:"security",title:"Alertar sobre link suspeito em mensagem",desc:"A Mesa Viva marca link estranho antes de você clicar, sem ler suas conversas.",on:true}
 ];
+function loadSettings(){
+  try{var raw=localStorage.getItem(SETTINGS_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
+  return {};
+}
+function saveSettings(){
+  var o={}; SETTINGS.forEach(function(x){o[x.id]=x.on});
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(o))}catch(e){}
+}
+(function applySavedSettings(){
+  var saved=loadSettings();
+  SETTINGS.forEach(function(x){if(saved[x.id]!==undefined&&!x.soon)x.on=!!saved[x.id]});
+})();
 function settingRow(s,i){
+  if(s.soon)return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+' <span class="chip gold">em breve</span></strong><p class="small muted">'+esc(s.desc)+"</p></div>"
+    +'<button class="switch" role="switch" aria-checked="false" aria-label="'+esc(s.title)+' (em breve)" disabled style="opacity:.45;cursor:not-allowed"></button></div>';
   return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+'</strong><p class="small muted">'+esc(s.desc)+"</p></div>"
     +'<button class="switch" role="switch" aria-checked="'+s.on+'" aria-label="'+esc(s.title)+'" data-setting="'+i+'"></button></div>';
 }
@@ -3517,20 +3915,16 @@ function renderSettings(){
   $("#securityRows").innerHTML=SETTINGS.map(function(s,i){return s.group==="security"?settingRow(s,i):""}).join("");
   $$("[data-setting]").forEach(function(b){b.addEventListener("click",function(){
     var s=SETTINGS[+b.getAttribute("data-setting")];
-    s.on=!s.on; b.setAttribute("aria-checked",s.on);
+    if(s.soon)return;
+    s.on=!s.on; b.setAttribute("aria-checked",s.on); saveSettings();
     toast(s.title+": "+(s.on?"ligado":"desligado")+".");
   })});
-  $("#sessionList").innerHTML=[
-    ["Este aparelho","navegador · agora",true],
-    ["Celular","Android · há 2 h",false],
-    ["Computador de casa","navegador · ontem",false]
-  ].map(function(s,i){
-    return '<div class="mini-item"><div class="grow"><strong>'+s[0]+'</strong><div class="tiny muted">'+s[1]+"</div></div>"
-      +(s[2]?'<span class="chip gold">sessão atual</span>':'<button class="chip" data-kill-session="'+i+'">encerrar</button>')+"</div>";
-  }).join("");
-  $$("[data-kill-session]").forEach(function(b){b.addEventListener("click",function(){
-    b.closest(".mini-item").remove(); toast("Sessão encerrada naquele aparelho.");
-  })});
+  /* Sessões: em demonstração só existe a sessão atual — as outras duas
+     da lista antiga eram inventadas. Com backend, a lista vem do
+     servidor (GET /api/me/sessoes). */
+  $("#sessionList").innerHTML='<div class="mini-item"><div class="grow"><strong>Este aparelho</strong><div class="tiny muted">navegador · agora</div></div>'
+    +'<span class="chip gold">sessão atual</span></div>'
+    +'<p class="tiny muted" style="margin-top:8px">Em demonstração, só a sessão atual aparece aqui.</p>';
 }
 var blocked=[];
 $("#blockBtn").addEventListener("click",function(){
@@ -3634,8 +4028,6 @@ function initAuth() {
   var limit = new Date();
   limit.setFullYear(limit.getFullYear() - 14);
   $("#regDob").max = limit.toISOString().slice(0, 10);
-
-  if (API_BASE) $$(".demo-only").forEach(function (el) { el.style.display = "none"; });
 
   $("#loginBtn").addEventListener("click", function () { showView("login"); });
   $("#logoutBtn").addEventListener("click", doLogout);
@@ -4129,9 +4521,11 @@ function themePlayerHTML(music){
     // limitada pelo CSS para não ocupar o cartão.
     return '<div class="theme-player"><iframe class="sp" src="https://open.spotify.com/embed/track/'+p.id+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Música tema no Spotify"></iframe></div>';
   }
-  // YouTube: barrinha fina estilo lápis — só play/pause, nome dentro
-  // da barra (sempre visível) e a linha de progresso dourada.
-  return '<div class="theme-player"><div class="tp-bar"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">'+TP_ICON_PLAY+'</button><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-prog" id="tpProg"></span></div>'
+  // YouTube: botão redondo de play/pause FORA da barrinha, ao lado
+  // dela — [botão] [barra fina com o nome]. Nome sempre visível
+  // dentro da barra (com reticências se for longo) e a linha de
+  // progresso dourada na base. Sem autoplay: só toca quando apertar.
+  return '<div class="theme-player"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">'+TP_ICON_PLAY+'</button><div class="tp-bar"><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-prog" id="tpProg"></span></div>'
     +'<iframe id="tpYt" src="https://www.youtube.com/embed/'+p.id+'?enablejsapi=1&rel=0" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true" title="Música tema no YouTube"></iframe></div>';
 }
 function renderMiniMusica(){
@@ -4250,7 +4644,7 @@ var BADGES=[
 // funcionando; com backend, viram GET /api/users/:id/badges).
 var BADGE_STATS_ZERO={posts:0,turnos:0,comentarios:0,curtidas_dadas:0,curtidas_recebidas_max:0,mesas:0,personagens:0,comunidades:0,comunidades_criadas:0,dados_nat20:0,dias_conta:0,verificado:0};
 var BADGE_STATS={
- me:{posts:27,turnos:214,comentarios:132,curtidas_dadas:260,curtidas_recebidas_max:84,mesas:6,personagens:2,comunidades:14,comunidades_criadas:2,dados_nat20:7,dias_conta:214,verificado:0},
+ me:{posts:27,turnos:214,comentarios:132,curtidas_dadas:260,curtidas_recebidas_max:84,mesas:6,personagens:CHARACTERS.filter(function(c){return c.owner==="me"}).length,comunidades:COMMUNITIES.filter(function(c){return c.joined}).length,comunidades_criadas:2,dados_nat20:7,dias_conta:214,verificado:0},
  livia:{posts:41,turnos:96,comentarios:210,curtidas_dadas:180,curtidas_recebidas_max:112,mesas:9,personagens:4,comunidades:8,comunidades_criadas:1,dados_nat20:23,dias_conta:320,verificado:1},
  rafael:{posts:12,turnos:61,comentarios:45,curtidas_dadas:88,curtidas_recebidas_max:57,mesas:3,personagens:1,comunidades:5,comunidades_criadas:0,dados_nat20:3,dias_conta:150,verificado:0}
 };
@@ -4275,11 +4669,12 @@ function badgeTierLabel(nivel){
   var cls=nivel===3?"ouro":nivel===2?"prata":"bronze";
   return '<span class="badge-tier '+cls+'">'+t.label+"</span>";
 }
+var badgesShowAll=false;
 function badgesHTML(info){
   var st=badgeStatsFor(info);
   var earned=BADGES.filter(function(b){return st[BADGE_STAT[b.categoria]]>=b.limite});
   var h='<section class="card" style="margin-top:18px"><h3>Conquistas</h3>'
-    +'<p class="small muted" style="margin-bottom:16px">Badges são conquistas automáticas: o sistema conta sua atividade — turnos, comentários, curtidas, mesas, dados — e entrega sozinho quando o número chega lá. Nada aqui é pedido: é ganho jogando.</p>';
+    +'<p class="small muted" style="margin-bottom:16px">Badges são conquistas automáticas: o sistema entrega sozinho quando o número chega lá.</p>';
   if(!earned.length){
     h+='<div class="card empty"><p>Nenhuma conquista ainda. Publique um turno para começar a coleção.</p></div>';
   }else{
@@ -4291,22 +4686,30 @@ function badgesHTML(info){
   }
   h+='<h3 style="margin-top:24px">Progresso</h3>'
     +'<p class="small muted" style="margin-bottom:8px">O que falta para o próximo nível de cada trilha.</p>';
-  Object.keys(BADGE_CAT_LABEL).forEach(function(cat){
+  var tracks=Object.keys(BADGE_CAT_LABEL).map(function(cat){
     var key=BADGE_STAT[cat], atual=st[key]||0;
     var next=BADGES.filter(function(b){return b.categoria===cat&&b.limite>atual}).sort(function(a,b){return a.limite-b.limite})[0];
-    var label=BADGE_CAT_LABEL[cat];
-    if(!next){
-      h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(label)+'</strong><span class="small muted">Completo ✓</span></div>'
+    return {cat:cat,label:BADGE_CAT_LABEL[cat],atual:atual,next:next,
+      pct:next?Math.min(100,Math.round(atual/next.limite*100)):100};
+  });
+  var open=tracks.filter(function(t){return t.next}).sort(function(a,b){return b.pct-a.pct});
+  var done=tracks.filter(function(t){return !t.next});
+  var shown=badgesShowAll?open.concat(done):open.slice(0,3);
+  shown.forEach(function(t){
+    if(!t.next){
+      h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(t.label)+'</strong><span class="small muted">Completo ✓</span></div>'
         +'<div class="badge-bar" style="margin-top:6px"><i style="width:100%"></i></div></div>';
     }else{
-      var pct=Math.min(100,Math.round(atual/next.limite*100));
-      h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(label)+'</strong><span class="small muted">'+atual+" / "+next.limite+" · próxima: "+esc(next.nome)+"</span></div>"
-        +'<div class="badge-bar" style="margin-top:6px"><i style="width:'+pct+'%"></i></div></div>';
+      h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(t.label)+'</strong><span class="small muted">'+t.atual+" / "+t.next.limite+" · próxima: "+esc(t.next.nome)+"</span></div>"
+        +'<div class="badge-bar" style="margin-top:6px"><i style="width:'+t.pct+'%"></i></div></div>';
     }
   });
+  if(tracks.length>3){
+    h+='<button class="btn ghost sm" id="badgesToggle" style="margin-top:10px">'
+      +(badgesShowAll?"Ver menos":"Ver todas as trilhas ("+tracks.length+")")+"</button>";
+  }
   return h+"</section>";
 }
-
 /* ---------- rpg de mesa ---------- */
 // Espelho do servidor (backend/schema-rpg.sql + Worker). Em demonstração
 // os dados vivem só nesta aba (localStorage mesaVivaRPG); com o backend
@@ -4364,6 +4767,8 @@ var RPG_SEED={
       {name:"Poção de cura",qty:2,desc:"Recupera 2d4+2 PV."}]}
   }},
   t5:{enabled:true,system:"tormenta",customBase:null,xpConfig:null,sheets:{
+    me:{classe:"Mestre",raca:"Humano",xp:1500,pontos:0,ouro:100,baseAttrs:{FOR:12,DES:13,CON:12,INT:15,SAB:14,CAR:16},attrs:{FOR:12,DES:13,CON:12,INT:15,SAB:14,CAR:16},hp:28,hpMax:32,items:[
+      {name:"Café frio",qty:1,desc:"Combustível oficial das sessões de sábado."}]},
     rowan:{classe:"Bardo",raca:"Humano",xp:2850,pontos:2,ouro:250,baseAttrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,items:[
       {name:"Alaúde aposentado",qty:1,desc:"Não toca mais. Quase."},
       {name:"Carta lacrada",qty:1,desc:"Viaja com ele há anos. Ele nunca teve coragem de entregar."},
@@ -4442,7 +4847,7 @@ function grantXpDemo(tableId,charId,tipo,quiet){
   var pontos=depois.nivel>antes.nivel?(depois.nivel-antes.nivel)*porNivel:0;
   if(pontos>0)sh.pontos=(sh.pontos||0)+pontos;
   saveRpg();
-  var ch=charById(charId);
+  var ch=charOrMe(charId);
   if(!quiet){
     if(depois.nivel>antes.nivel){
       toast(ch.name+" subiu para o nível "+depois.nivel+" na mesa "+c.table.name+"! 🎉"
@@ -4465,7 +4870,7 @@ function rpgSheetsOf(charId){
 /* Cartão público de RPG no perfil do personagem: todo mundo vê
    (nível, barra de XP, classe, raça, atributos). Só leitura. */
 function rpgCardHTML(charId){
-  var c=charById(charId);
+  var c=charOrMe(charId);
   var list=rpgSheetsOf(charId);
   var h='<section class="card intro-card"><h3>RPG de mesa</h3>'
     +'<p class="small muted" style="margin-bottom:12px">Nível e XP do personagem nas mesas onde ele tem ficha. Todo mundo vê; só o dono edita.</p>';
@@ -4593,9 +4998,7 @@ function renderRpgPanel(){
      recusa do mesmo jeito (Worker: handleSetMesaRpg). */
   var mesaComm=c.table.comm?commById(c.table.comm):null;
   if(!mesaComm||mesaComm.tipo!=="mesa_rpg"){
-    panel.innerHTML=h+'<div class="card empty"><p><strong>Sem sistema de RPG aqui.</strong> O sistema de mesa (ficha, inventário e XP) só existe em comunidades do tipo <strong>Mesa de RPG</strong>.'
-      +(c.table.comm?" Esta mesa pertence a “"+esc(mesaComm?mesaComm.name:"?")+"”, que não é desse tipo.":" Esta mesa ainda não pertence a nenhuma comunidade do tipo Mesa de RPG.")
-      +'</p><p class="small muted">Crie a mesa dentro de uma comunidade Mesa de RPG — ou crie a comunidade em Comunidades.</p></div>';
+    panel.innerHTML=h+'<div class="card empty"><p><strong>Sem sistema de RPG aqui.</strong> O sistema de mesa só existe em comunidades do tipo <strong>Mesa de RPG</strong>.</p></div>';
     bindRpgPanel(); return;
   }
   var st=c.state;
@@ -4614,31 +5017,28 @@ function renderRpgPanel(){
   h+='<p class="small" style="margin-bottom:4px"><strong>Sistema:</strong> '+esc(c.sysLabel)+"</p>"
     +'<p class="small muted" style="margin-top:0">'+esc(c.sys.descricao)+"</p>";
   if(c.isMaster){
-    h+='<div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:6px">'
+    h+='<h3 style="margin-top:18px">Valores da mesa <span class="hint" title="Só o mestre muda. Vale para todo mundo da mesa.">?</span></h3>'
+      +'<div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:6px">'
       +'<button class="btn sm'+(st.system==="tormenta"?"":" line")+'" data-rpg-sys="tormenta">Tormenta 20</button>'
       +'<button class="btn sm'+(st.system==="dnd5e"?"":" line")+'" data-rpg-sys="dnd5e">D&D 5ª edição</button>'
       +'<button class="btn sm'+(st.system==="custom"?"":" line")+'" data-rpg-sys="custom">Personalizado</button></div>'
-      +'<p class="tiny muted">Personalizado usa a tabela de XP de Tormenta 20 como base e vale o que você ajustar abaixo. No backend, o mestre pode trocar a tabela de XP por nível inteira.</p>'
-      +'<label class="lbl">XP por evento nesta mesa</label>'
+      +'<p class="tiny muted">Personalizado usa a tabela de XP de Tormenta 20 como base. <span class="hint" title="No backend, o mestre pode trocar a tabela de XP por nível inteira.">?</span></p>'
+      +'<label class="lbl">XP por evento</label>'
       +'<div class="row" style="gap:10px;flex-wrap:wrap">'
       +["turno","teste","sessao","critico"].map(function(k){
           var label={turno:"Turno no chat",teste:"Teste com dado",sessao:"Sessão concluída",critico:"20 natural"}[k];
           return '<label class="small" style="display:flex;flex-direction:column;gap:4px">'+label
             +'<input class="field" type="number" min="0" max="10000" id="rpgXp-'+k+'" value="'+(c.cfg[k]||0)+'" style="width:90px"></label>';
         }).join("")+"</div>"
-      +'<label class="lbl" style="margin-top:14px">Pontos de atributo por nível</label>'
-      +'<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">'
-      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Pontos ganhos ao subir de nível'
+      +'<div class="row" style="gap:14px;flex-wrap:wrap;margin-top:12px">'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Pontos por nível <span class="hint" title="Padrão: 2 pontos por nível. 0 desliga os pontos.">?</span>'
       +'<input class="field" type="number" min="0" max="10" id="rpgXp-pontos" value="'+(c.cfg.pontos_por_nivel===undefined||c.cfg.pontos_por_nivel===null?2:c.cfg.pontos_por_nivel)+'" style="width:90px"></label>'
-      +'<p class="tiny muted" style="margin:0;max-width:340px">Padrão: 2 pontos por nível. 0 desliga os pontos. Vale para todo mundo da mesa.</p></div>'
-      +'<label class="lbl" style="margin-top:14px">Ouro da mesa</label>'
-      +'<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">'
-      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Ouro ganho por sessão concluída'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Ouro por sessão'
       +'<input class="field" type="number" min="0" max="10000" id="rpgXp-ouro-sessao" value="'+(c.cfg.ouro_sessao===undefined||c.cfg.ouro_sessao===null?100:c.cfg.ouro_sessao)+'" style="width:90px"></label>'
-      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Custo base do reset de atributos (ouro)'
-      +'<input class="field" type="number" min="0" max="10000" id="rpgXp-reset-custo" value="'+(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null?100:c.cfg.reset_custo)+'" style="width:90px"></label>'
-      +'<p class="tiny muted" style="margin:0;max-width:340px">O reset custa a base × o nível do personagem (Nv 1 = 100, Nv 5 = 500). Sessão concluída paga o ouro acima para todo mundo da mesa.</p></div>'
-      +'<div class="row" style="margin-top:10px"><button class="btn sm" data-rpg-xp-save>Salvar valores de XP</button></div>';
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Reset de atributos (ouro) <span class="hint" title="Custa a base × o nível do personagem (Nv 1 = 100, Nv 5 = 500).">?</span>'
+      +'<input class="field" type="number" min="0" max="10000" id="rpgXp-reset-custo" value="'+(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null?100:c.cfg.reset_custo)+'" style="width:90px"></label></div>'
+      +'<p class="tiny muted" style="margin-top:10px">O reset custa a base × o nível do personagem; a sessão concluída paga o ouro acima para todo mundo.</p>'
+      +'<div class="row" style="margin-top:10px"><button class="btn sm" data-rpg-xp-save>Salvar valores</button></div>';
   }
   var sheets=st.sheets||{};
   var ids=Object.keys(sheets);
@@ -4647,7 +5047,7 @@ function renderRpgPanel(){
     h+='<div class="card empty"><p>Nenhuma ficha nesta mesa ainda.</p></div>';
   }else{
     h+=ids.map(function(charId){
-      var sh=sheets[charId], ch=charById(charId); if(!ch)return "";
+      var sh=sheets[charId], ch=charOrMe(charId); if(!ch)return "";
       var lv=rpgLevel(sh.xp,c.xpTable);
       return '<div class="rpg-sheet"><div class="row" style="gap:10px;align-items:center">'
         +avatar(ch.name,ch.color)
@@ -4659,7 +5059,7 @@ function renderRpgPanel(){
         +"</p></div>";
     }).join("");
   }
-  var myChars=CHARACTERS.filter(function(x){return x.owner==="me"});
+  var myChars=[meAsChar()].concat(CHARACTERS.filter(function(x){return x.owner==="me"}));
   var selChar=charById(rpgCharSel)||myChars[0];
   if(selChar)rpgCharSel=selChar.id;
   h+='<h3 style="margin-top:22px">Minha ficha nesta mesa</h3>'
@@ -4712,7 +5112,7 @@ function renderRpgPanel(){
       +'<input class="field" type="number" min="1" max="999" id="rpgItemQty" value="1" style="width:70px">'
       +'<input class="field" id="rpgItemDesc" placeholder="Descrição (opcional)" style="flex:2;min-width:160px">'
       +'<button class="btn sm" data-rpg-item-add>Adicionar item</button></div>'
-      +'<h3 style="margin-top:20px">Ganhar XP (demonstração)</h3>'
+      +'<h3 style="margin-top:20px">Ganhar XP</h3>'
       +'<p class="small muted">Na versão com backend, o XP chega sozinho: turno no chat da mesa, teste com dado e sessão concluída. Aqui, os botões simulam esses eventos com os valores da mesa.</p>'
       +'<div class="row" style="gap:8px;flex-wrap:wrap">'
       +'<button class="btn sm" data-rpg-turno>Registrar turno (+'+(c.cfg.turno||0)+' XP)</button>'
@@ -4754,7 +5154,7 @@ function bindRpgPanel(){
   });});
   $$("[data-rpg-create]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
-    var ch=charById(rpgCharSel); if(!ch)return;
+    var ch=charOrMe(rpgCharSel); if(!ch)return;
     var classe=$("#rpgNewClasse").value.trim(), raca=$("#rpgNewRaca").value.trim();
     if(rpgNewBase&&!rpgBaseValido(c.sys,rpgNewBase)){toast("Distribuição base inválida para "+c.sys.nome+". Confira os valores.");return;}
     var attrs=rpgNewBase?Object.assign({},rpgNewBase):rpgBaseDefault(c.sys);
@@ -4769,7 +5169,7 @@ function bindRpgPanel(){
     var cur=sh.attrs[k]===undefined?10:sh.attrs[k];
     if(cur>=30){toast(k+" já está no máximo.");return;}
     sh.attrs[k]=cur+1; sh.pontos-=1; saveRpg();
-    toast("+1 em "+k+" para "+charById(rpgCharSel).name+(sh.pontos>0?" — restam "+sh.pontos+" ponto"+(sh.pontos>1?"s":"")+".":" — todos os pontos distribuídos."));
+    toast("+1 em "+k+" para "+charOrMe(rpgCharSel).name+(sh.pontos>0?" — restam "+sh.pontos+" ponto"+(sh.pontos>1?"s":"")+".":" — todos os pontos distribuídos."));
     renderRpgPanel(); refreshProfileIfOpen();
   });});
   /* Reset de atributos (regra do usuário, 29 dez 2026): redistribuir
@@ -4778,7 +5178,7 @@ function bindRpgPanel(){
      reset_custo da mesa × nível atual. Só o dono reseta a própria ficha. */
   $$("[data-rpg-reset]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
-    var ch=charById(rpgCharSel); if(!ch||ch.owner!=="me")return;
+    var ch=charOrMe(rpgCharSel); if(!ch||ch.owner!=="me")return;
     var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
     var nivel=rpgLevel(sh.xp,c.xpTable).nivel;
     var base=(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null)?100:c.cfg.reset_custo;
@@ -4856,14 +5256,13 @@ function bindRpgPanel(){
 var TOUR_KEY = "mesaVivaTourVisto";
 var TOUR_STEPS = [
   { view: "feed", target: ["#view-feed .feed-head"], title: "Seu feed, em ordem", text: "Tudo em ordem cronológica, sem anúncio e sem algoritmo empurrando gente estranha. É aqui que aparecem as cenas e os turnos da sua mesa." },
-  { view: "feed", target: ["#view-feed .composer"], title: "Comece um turno", text: "Escreva sem limite de caracteres, escolha com qual personagem você age e em qual comunidade vai publicar. Dá para anexar uma foto ao turno com o botão Foto: ela aparece abaixo do texto. Depois é só tocar em Publicar." },
-  { view: "feed", target: ["#view-feed .composer"], title: "Vídeo na postagem", text: "Para postar vídeo, suba ele no YouTube como \"não listado\" (só quem tem o link vê), no Vimeo ou no PeerTube, e cole o link na postagem — o vídeo aparece embutido, mas nunca é enviado para o servidor do Mesa Viva. Já o story é só foto, sem música — vídeo no story não tem." },
+  { view: "feed", target: ["#view-feed .composer"], title: "Comece um turno", text: "Escreva sem limite de caracteres, escolha com qual personagem você age e em qual comunidade vai publicar. Dá para anexar uma foto ao turno com o botão Anexar foto: ela aparece abaixo do texto. Depois é só tocar em Publicar." },
   { view: "personagens", target: ["#view-personagens .char-card", "#view-personagens"], title: "Seus personagens", text: "Cada personagem tem página própria, com ficha, depoimentos e um chat só dele. Para trocar com quem você age, toque no seu nome no topo." },
   { view: "comunidades", target: ["#view-comunidades .comm-card", "#view-comunidades"], title: "Comunidades", text: "Entre nas comunidades dos sistemas e mundos que você curte, acompanhe as cenas delas e crie a sua quando quiser." },
-  { view: "mesas", target: ["#view-mesas .card", "#view-mesas"], title: "Mesas e sessões", text: "Aqui ficam as mesas abertas, as próximas sessões e as vagas — e dá para criar a sua mesa no topo da página. Criar mesa só funciona dentro de comunidades do tipo Mesa de RPG." },
+  { view: "mesas", target: ["#view-mesas .card", "#view-mesas"], title: "Mesas e sessões", text: "Aqui ficam as mesas abertas, as próximas sessões e as vagas — e dá para criar a sua mesa no topo da página." },
   { view: "mensagens", target: [".chat-wrap", "#view-mensagens"], title: "Mensagens", text: "Cada personagem tem o seu próprio chat. As conversas ficam separadas por personagem, com o histórico salvo." },
   { view: "notificacoes", target: ["#view-notificacoes .notif", "#view-notificacoes"], title: "Notificações", text: "Respostas aos seus turnos, convites para mesas e novidades chegam aqui." },
-  { view: "feed", target: [".rail-r .card"], title: "Rolador de dados", text: "Role d4, d6, d8, d10, d12, d20 ou d100, com quantidade e modificador — e publique o resultado no feed se quiser. No computador ele fica na coluna da direita do feed." },
+  { view: "feed", target: [".rail-r .card"], title: "Rolador de dados", text: "Role d4, d6, d8, d10, d12, d20 ou d100, com quantidade e modificador — e publique o resultado no feed se quiser. No computador ele fica na coluna da direita do feed; no celular, toque no botão de dado flutuante." },
   { view: "privacidade", target: ["#view-privacidade .card"], title: "Perfil e configurações", text: "Aqui ficam privacidade, segurança e o tamanho da fonte. Seu perfil fica no menu, em Minha página de perfil — e dá para rever este tour por aqui quando quiser." }
 ];
 var tourIdx = 0, tourEl = null;
@@ -4934,7 +5333,16 @@ renderFeedFilters(); renderFeed(); renderStories();
 renderMyChars(); renderSide();
 renderCommunities(); renderCharacters(); renderTables();
 renderChats(); renderNotifs(); updateBadges();
-renderDiceBtns(); initFontSize(); initSiteTheme(); renderSettings(); loadPreset(0);
+renderDiceBtns(); initFontSize(); initSiteTheme(); renderSettings(); initCustomTheme(); renderMenuCounts();
+(function initDemoBanner(){
+  var b=$("#demoBanner"); if(!b)return;
+  if(API_BASE){b.remove();return;}
+  try{if(localStorage.getItem("mesaVivaDemoBanner")==="0"){b.remove();return;}}catch(e){}
+  $("#demoBannerClose").addEventListener("click",function(){
+    try{localStorage.setItem("mesaVivaDemoBanner","0")}catch(e){}
+    b.remove();
+  });
+})();
 initAuth();
 setLoggedOut();
 </script>
