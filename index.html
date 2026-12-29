@@ -171,6 +171,21 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .photo-preview{margin-top:12px;display:none}
 .photo-preview.on{display:block}
 .photo-preview img{max-height:180px;width:auto;max-width:100%;border-radius:14px;display:block}
+.turno-gif{display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:10px 0 0}
+.msg .turno-photo{margin:8px 0 0;border-radius:14px}
+.msg .turno-gif{margin:8px 0 0;max-width:100%}
+/* campo de texto editável: aceita GIF do teclado do celular (Gboard)
+   e imagem colada — o GIF cai como anexo, igual ao upload */
+.editable{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:12px 15px;outline:0;min-height:48px;max-height:140px;overflow:auto;font-size:.94rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.editable:focus{border-color:var(--vio)}
+.editable:empty::before{content:attr(data-placeholder);color:var(--ink2);pointer-events:none}
+.composer .editable{padding:13px 16px;min-height:52px;font-size:1rem}
+.big-editor.editable{min-height:300px;padding:18px;font-family:"Literata",serif;font-size:1.08rem;line-height:1.75;resize:vertical}
+.chat-win-input .editable{min-height:40px;max-height:110px;border-radius:16px;padding:9px 12px}
+.chat-win-input .editable:empty::before{content:attr(data-placeholder)}
+.chat-input .editable{min-height:48px;max-height:140px}
+.chat-attach-preview{margin:0 14px 10px}
+.chat-attach-preview img{max-height:120px;width:auto;max-width:100%;border-radius:12px;display:block}
 .turno{font-family:"Literata",serif;font-size:1.06rem;line-height:1.72;margin-top:14px}
 .turno p{margin-bottom:1em}
 .turno p:last-child{margin-bottom:0}
@@ -209,6 +224,16 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(7deg) scale(1.06)}}
 .shaking{animation:shake .45s ease}
 .dice-hist{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--ink2)}
+/* dado desenhado + animação de rolagem (~3s) */
+.die-stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 4px}
+.die-stage svg{width:84px;height:84px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.die-stage .die-face-num{font-size:1.9rem;font-weight:800;line-height:1}
+.die-rolling svg{animation:dieSpin .12s linear infinite}
+@keyframes dieSpin{0%{transform:rotate(-14deg) scale(.94)}50%{transform:rotate(12deg) scale(1.06)}100%{transform:rotate(-10deg) scale(.97)}}
+.dice-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dice-pick label{flex:1;min-width:120px}
+.dice-pick select{width:100%;margin-top:4px}
+.dice-theme-note{font-size:.78rem;color:var(--ink2);margin-top:8px}
 
 /* listas laterais */
 .mini-item{display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -301,21 +326,17 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .chat-win{pointer-events:auto;position:relative;width:288px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
 .chat-win.sz-mediana{width:328px}
 .chat-win.sz-maior{width:360px}
-.chat-win-head{display:flex;align-items:center;gap:9px;padding:9px 10px;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;cursor:pointer}
-.chat-win-head .av{width:34px;height:34px;font-size:.78rem;border-width:2px}
+.chat-win-head{display:flex;align-items:center;gap:7px;padding:6px 8px;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;cursor:pointer}
+.chat-win-head .av{width:28px;height:28px;font-size:.68rem;border-width:2px}
 .chat-win-head .grow{flex:1;min-width:0}
-.chat-win-head .nm{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-win-head .tm{font-size:.72rem;opacity:.85}
-.chat-win-btn{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1rem;font-weight:700;flex:none;display:grid;place-items:center}
+.chat-win-head .nm{font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-win-head .tm{font-size:.68rem;opacity:.85}
+.chat-win-btn{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:.85rem;font-weight:700;flex:none;display:grid;place-items:center}
 .chat-win-btn:hover{background:rgba(255,255,255,.3)}
 .chat-win-badge{background:var(--heart);color:#fff;font-size:.68rem;font-weight:700;min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
 .chat-win-body{height:240px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;background:var(--card2)}
 .chat-win.sz-mediana .chat-win-body{height:340px}
 .chat-win.sz-maior .chat-win-body{height:440px}
-.chat-size-menu{position:absolute;top:50px;right:8px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.28);padding:6px;min-width:158px}
-.chat-size-menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;font-size:.92rem;color:var(--ink);cursor:pointer}
-.chat-size-menu button:hover{background:var(--vio-soft)}
-.chat-size-menu button.on{font-weight:700}
 .chat-win-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
 .chat-win-input textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:16px;padding:9px 12px;resize:none;outline:0;min-height:40px;max-height:110px;font-size:.94rem}
 .chat-win.min .chat-win-body,.chat-win.min .chat-win-input{display:none}
@@ -807,13 +828,13 @@ button.page-name:hover{color:var(--vio)}
       <div class="card" style="margin-bottom:18px">
         <div class="composer">
           <span id="composerAv"></span>
-          <textarea id="quickText" rows="2" placeholder="Comece um turno, uma cena, um recado…"></textarea>
+          <div id="quickText" class="editable" contenteditable="true" data-placeholder="Comece um turno, uma cena, um recado…" role="textbox" aria-label="Escrever turno"></div>
         </div>
         <div class="composer-actions">
           <select class="field" id="quickAs" aria-label="Publicar como" style="min-height:40px;padding:7px 12px"></select>
           <select class="field" id="quickComm" aria-label="Comunidade" style="min-height:40px;padding:7px 12px"></select>
           <span style="flex:1"></span>
-          <label class="btn line sm" for="quickPhotoFile" title="Anexar uma foto ao turno">📷 Anexar foto</label>
+          <label class="btn line sm" for="quickPhotoFile" title="Anexar foto ou GIF ao turno">📷 Foto ou GIF</label>
           <input type="file" id="quickPhotoFile" accept="image/*" hidden>
           <button class="btn line sm" id="openEditor">Editor completo</button>
           <button class="btn sm" id="quickPublish">Publicar</button>
@@ -917,9 +938,12 @@ button.page-name:hover{color:var(--vio)}
         <div class="chat-main">
           <div class="chat-head" id="chatHead"></div>
           <div class="chat-msgs" id="chatMsgs"></div>
+          <div class="chat-attach-preview" id="chatPhotoPreview"></div>
           <div class="chat-input">
             <button class="iconbtn" id="chatDice" aria-label="Rolar d20 no chat" title="Rolar d20" style="background:var(--vio-soft);color:var(--vio)"><span data-icon="dice"></span></button>
-            <textarea id="chatText" rows="1" placeholder="Escreva… pode ser turno longo também"></textarea>
+            <label class="iconbtn" for="chatPhotoFile" aria-label="Anexar foto ou GIF" title="Anexar foto ou GIF" style="background:var(--vio-soft);color:var(--vio);cursor:pointer">📷</label>
+            <input type="file" id="chatPhotoFile" accept="image/*" hidden>
+            <div id="chatText" class="editable" contenteditable="true" data-placeholder="Escreva… pode ser turno longo também" role="textbox" aria-label="Escrever mensagem"></div>
             <button class="btn" id="chatSend">Enviar</button>
           </div>
         </div>
@@ -942,6 +966,17 @@ button.page-name:hover{color:var(--vio)}
         <p class="small muted" style="margin-bottom:12px">Um clique aplica o tema no site inteiro. <strong>Seu tema aparece para todo mundo que visitar seu perfil</strong> — ele é do perfil, não só da sua tela.</p>
         <div class="site-theme-grid" id="siteThemeGrid"></div>
         <p class="tiny muted" id="siteThemeNote" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>Foto de fundo própria</h3>
+        <p class="small muted" style="margin-bottom:12px">Use um tema pronto com uma foto de fundo sua: o tema inteiro se adequa às cores da foto, sempre com contraste para o texto não ficar ilegível. Quem visitar seu perfil vê a foto e as cores adaptadas.</p>
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+          <label class="btn line sm" for="bgPhotoFile">📷 Escolher foto de fundo</label>
+          <input type="file" id="bgPhotoFile" accept="image/*" hidden>
+          <button class="btn ghost sm" id="bgPhotoRemove" style="display:none">Remover foto</button>
+        </div>
+        <div id="bgPhotoPreview" style="margin-top:12px"></div>
+        <p class="tiny muted" id="bgPhotoNote" style="margin:10px 0 0"></p>
       </div>
       <details class="card theme-advanced" id="themeAdvanced" style="margin-bottom:16px">
         <summary>Editor avançado (HTML/CSS) <span class="small muted" style="font-weight:400">— customize tudo, estilo Tumblr</span></summary>
@@ -1085,7 +1120,11 @@ button.page-name:hover{color:var(--vio)}
   <aside class="rail rail-r">
     <section class="card">
       <h3><span data-icon="dice"></span> Rolador de dados</h3>
-      <div class="dice-grid" id="diceBtns"></div>
+      <div class="die-stage" id="diceStage"></div>
+      <div class="dice-pick">
+        <label class="small muted">Dado <select class="field" id="diceSidesSel"></select></label>
+        <label class="small muted">Conjunto <select class="field" id="diceThemeSel"></select></label>
+      </div>
       <div class="row" style="margin-top:14px;gap:8px">
         <label class="small muted">Qtd <input class="field" id="diceQty" type="number" value="1" min="1" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
         <label class="small muted">Mod <input class="field" id="diceMod" type="number" value="0" min="-20" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
@@ -1094,7 +1133,7 @@ button.page-name:hover{color:var(--vio)}
       </div>
       <div class="dice-result" id="diceResult" style="display:none"></div>
       <div class="dice-hist" id="diceHist"></div>
-      <button class="btn ghost sm" id="dicePublish" style="margin-top:12px;display:none;width:100%">Publicar resultado no feed</button>
+      <p class="dice-theme-note">Toda rolagem é pública: vai para o feed e fica no histórico — ninguém rola escondido.</p>
     </section>
 
     <section class="card">
@@ -1147,7 +1186,11 @@ button.page-name:hover{color:var(--vio)}
 <div class="dice-sheet" id="diceSheet" role="dialog" aria-modal="true" aria-label="Rolador de dados">
   <div class="dice-sheet-card">
     <h3 style="margin-top:0">Rolador de dados</h3>
-    <div class="dice-grid" id="diceSheetBtns"></div>
+    <div class="die-stage" id="diceSheetStage"></div>
+    <div class="dice-pick">
+      <label class="small muted">Dado <select class="field" id="diceSheetSidesSel"></select></label>
+      <label class="small muted">Conjunto <select class="field" id="diceSheetThemeSel"></select></label>
+    </div>
     <div class="row" style="margin-top:14px;gap:8px;align-items:flex-end;flex-wrap:wrap">
       <label class="small muted">Qtd <input class="field" id="diceSheetQty" type="number" value="1" min="1" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
       <label class="small muted">Mod <input class="field" id="diceSheetMod" type="number" value="0" min="-20" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
@@ -1155,7 +1198,8 @@ button.page-name:hover{color:var(--vio)}
       <button class="btn gold" id="diceSheetRoll">Rolar</button>
     </div>
     <div class="dice-result" id="diceSheetResult" style="display:none"></div>
-    <button class="btn ghost sm" id="diceSheetPublish" style="margin-top:12px;display:none;width:100%">Publicar resultado no feed</button>
+    <div class="dice-hist" id="diceSheetHist"></div>
+    <p class="dice-theme-note">Toda rolagem é pública e vai para o feed automaticamente.</p>
     <button class="btn line sm" id="diceSheetClose" style="margin-top:12px;width:100%">Fechar</button>
   </div>
 </div>
@@ -1172,8 +1216,8 @@ button.page-name:hover{color:var(--vio)}
       <button class="x" data-close aria-label="Fechar">✕</button></div>
     <p class="small muted">Escreva o turno inteiro embaixo e publique. Quem lê continua a cena nos comentários, como o próximo turno.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
-      <span class="small muted">Anexe uma foto sua (opcional) — ela aparece abaixo do texto do turno.</span>
-      <label class="btn line sm" for="editorPhotoFile">📷 Anexar foto</label>
+      <span class="small muted">Anexe uma foto ou GIF seu (opcional) — aparece abaixo do texto do turno.</span>
+      <label class="btn line sm" for="editorPhotoFile">📷 Foto ou GIF</label>
       <input type="file" id="editorPhotoFile" accept="image/*" hidden>
     </div>
     <div class="photo-preview" id="editorPhotoPreview"></div>
@@ -1187,9 +1231,9 @@ button.page-name:hover{color:var(--vio)}
     <label class="lbl">Título da cena (opcional)</label>
     <input class="field" id="editorTitle" placeholder="Ex.: A carta que não devia ter chegado" style="width:100%">
     <label class="lbl">Seu turno</label>
-    <textarea class="big-editor" id="editorText" placeholder="Escreva sem pressa. Descreva o lugar, o gesto, a fala…
+    <div class="big-editor editable" id="editorText" contenteditable="true" data-placeholder="Escreva sem pressa. Descreva o lugar, o gesto, a fala…
 
-Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque sozinhas."></textarea>
+Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque sozinhas." role="textbox" aria-label="Escrever turno"></div>
     <label class="lbl">Tags</label>
     <input class="field" id="editorTags" placeholder="#cena-aberta #fantasia #turno-longo" style="width:100%">
     <div class="row" style="margin-top:20px;flex-wrap:wrap">
@@ -1338,6 +1382,7 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 
 <!-- janelinhas de chat (PC) -->
 <div class="chat-dock" id="chatDock" aria-label="Conversas abertas"></div>
+<input type="file" id="dockPhotoFile" accept="image/*" hidden>
 <!-- pop-up de mensagem recebida (janelinha fechada ou outra conversa) -->
 <div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden></div>
 
@@ -1539,9 +1584,9 @@ function renderActiveIdentity(){
       +(idn.char.open?"aberto":"fechado")+'</strong><div class="tiny muted">para cena</div></div><div><strong>'
       +esc(idn.char.genre.split(" ")[0])+'</strong><div class="tiny muted">gênero</div></div>';
   $("#composerAv").innerHTML=avatar(idn.name,idn.color);
-  $("#quickText").placeholder=idn.kind==="pessoa"
+  $("#quickText").setAttribute("data-placeholder",idn.kind==="pessoa"
     ?"Comece um turno, uma cena, um recado…"
-    :"Escreva como "+idn.name+"… turno longo.";
+    :"Escreva como "+idn.name+"… turno longo.");
   var fi=$("#feedIdentity"); if(fi)fi.textContent="agindo como "+idn.name+(idn.kind==="pessoa"?" (você)":"");
   var bn=$('.bottomnav [data-nav="perfil"]');
   if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm");
@@ -1751,11 +1796,12 @@ $("#composerAv").innerHTML=avatar(ME.name,ME.color);
 var toastTimer=null;
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}
 function paras(text){
-  return text.split(/\n\s*\n/).map(function(p){
+  var out=text.split(/\n\s*\n/).map(function(p){
     var h=esc(p.trim()).replace(/\n/g,"<br>");
     h=h.replace(/“([^”]+)”/g,'<span class="fala">“$1”</span>');
     return "<p>"+h+"</p>";
   }).join("");
+  return embedGifLinks(out);
 }
 function authorBlock(authorKey,charId,time,commId){
   var p=personOf(authorKey), ch=charId?charById(charId):null;
@@ -1961,6 +2007,68 @@ function photoHTML(photo){
   if(photo.indexOf("data:image/")!==0)return "";
   return '<figure class="turno-photo"><img src="'+photo+'" alt="Foto do turno" loading="lazy"></figure>';
 }
+/* ---------- GIFs (Giphy fica para depois) ---------- */
+// O Giphy fica para depois por decisão do usuário (29 dez 2026): sem
+// busca de GIFs por API. Mas dá para usar GIF de três jeitos: subir o
+// arquivo (mesmo fluxo da foto), colar o link direto (vira o GIF
+// embutido automaticamente) e mandar pelo teclado do celular (Gboard).
+// Segurança: link colado só vira imagem se for https, terminar em .gif
+// e ser de host da lista permitida — qualquer outro link continua sendo
+// só texto e passa pelo verificador de links. Nunca injetar HTML cru.
+var GIF_HOSTS=["media.giphy.com","media0.giphy.com","media1.giphy.com","media2.giphy.com","media3.giphy.com","media4.giphy.com","media.tenor.com","media1.tenor.com","media2.tenor.com","media3.tenor.com","media4.tenor.com","media5.tenor.com","c.tenor.com","i.imgur.com"];
+function isGifData(photo){return !!photo&&photo.indexOf("data:image/gif")===0}
+function gifEmbedFor(url){
+  var m=url.match(/^https:\/\/([^\/:?#]+)(\/[^\s<>"']*)?$/);
+  if(!m)return null;
+  if(GIF_HOSTS.indexOf(m[1].toLowerCase())<0)return null;
+  var path=(m[2]||"").split("?")[0];
+  if(path.slice(-4).toLowerCase()!==".gif")return null;
+  return url;
+}
+function embedGifLinks(html){
+  return html.replace(/https:\/\/[^\s<>"']*?\.gif(\?[^\s<>"']*)?/g,function(u){
+    return gifEmbedFor(u)?'<img class="turno-gif" src="'+u+'" alt="GIF" loading="lazy">':u;
+  });
+}
+/* ---------- campos editáveis (GIF do teclado do celular) ---------- */
+// Os campos de texto são divs contenteditable (não textarea) para
+// aceitar a imagem que o teclado do celular cola (Gboard: tocar no
+// botão de GIF do teclado e escolher). A imagem colada vira anexo,
+// igual ao upload — nunca entra HTML cru no texto.
+function edText(el){return el?el.innerText.trim():""}
+function edSet(el,text){if(el)el.innerText=text||""}
+function edClear(el){if(el){el.innerHTML="";if(el.innerText)el.innerText=""}}
+function collectEditableImages(el,cb){
+  if(!el||!el.querySelectorAll)return;
+  var imgs=el.querySelectorAll("img");
+  if(!imgs.length)return;
+  var last=imgs[imgs.length-1];
+  var src=last.getAttribute?last.getAttribute("src")||"":(last.src||"");
+  if(src.indexOf("data:image/")===0)cb(src);
+  imgs.forEach(function(im){if(im.remove)im.remove()});
+}
+function handleEditablePaste(e,cb){
+  var cd=e.clipboardData||(e.originalEvent&&e.originalEvent.clipboardData);
+  var items=cd?cd.items:null;
+  if(!items)return;
+  for(var i=0;i<items.length;i++){
+    var it=items[i];
+    if(it.type&&it.type.indexOf("image/")===0){
+      e.preventDefault();
+      var f=it.getAsFile(); if(!f)continue;
+      var r=new FileReader();
+      r.onload=function(){if(typeof r.result==="string")cb(r.result)};
+      r.readAsDataURL(f);
+      return;
+    }
+  }
+}
+function bindEditable(el,opts){
+  if(!el||!el.addEventListener)return;
+  var onImage=opts&&opts.onImage?opts.onImage:function(){};
+  el.addEventListener("paste",function(e){handleEditablePaste(e,onImage)});
+  el.addEventListener("input",function(){collectEditableImages(el,onImage)});
+}
 function postHTML(post){
   var scene=post.scene?'<div class="scene">'+sceneSVG(post.scene,post.sceneCap||"Foto da cena")
     +(post.sceneCap?'<span class="cap">'+esc(post.sceneCap)+"</span>":"")+"</div>":"";
@@ -2122,13 +2230,15 @@ function renderFeed(){
     :'<div class="card empty"><div class="big">✦</div><p>Nada por aqui ainda neste filtro.</p></div>';
   list.forEach(function(p){bindPost(box.querySelector('[data-post="'+p.id+'"]'),p)});
 }
-function publishPost(data){
+function publishPost(data,opts){
   var post={id:"p"+Date.now(),author:"me",charId:data.charId||null,comm:data.comm||null,time:"agora",
     scene:data.scene||null,sceneCap:data.sceneCap||"",photo:data.photo||null,title:data.title||"",text:data.text,
     tags:data.tags||[],likes:0,liked:false,saved:false,shares:0,comments:[],resumo:"",ordem:[],vez:null};
   POSTS.unshift(post); feedFilter="tudo"; renderFeedFilters(); renderFeed();
-  showView("feed"); window.scrollTo({top:0,behavior:"smooth"});
-  toast("Publicado. Sem corte, sem limite — do tamanho que você escreveu.");
+  if(!(opts&&opts.silent)){
+    showView("feed"); window.scrollTo({top:0,behavior:"smooth"});
+    toast("Publicado. Sem corte, sem limite — do tamanho que você escreveu.");
+  }
   return post;
 }
 
@@ -2138,7 +2248,7 @@ function showView(name){
   $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+name)});
   $$("[data-nav]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-nav")===name)});
   $("#layout").classList.toggle("wide",!!WIDE_VIEWS[name]);
-  if(name!=="perfil")applySiteTheme(mySiteThemeId());
+  if(name!=="perfil")applyThemeFor("me",mySiteThemeId());
   window.scrollTo({top:0});
 }
 document.addEventListener("click",function(e){
@@ -2985,7 +3095,7 @@ function renderChats(){
     return '<button class="chat-item'+(ch.id===activeChat?" on":"")+'" data-chat="'+ch.id+'">'
       +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
       +'<span class="grow" style="flex:1;min-width:0"><strong style="display:block" class="ellipsis">'+esc(p.name)+"</strong>"
-      +'<span class="small muted ellipsis" style="display:block">'+esc(last.text)+"</span></span>"
+      +'<span class="small muted ellipsis" style="display:block">'+esc((last.photo?(isGifData(last.photo)?"[GIF] ":"[Foto] "):"")+(last.text||""))+"</span></span>"
       +(ch.unread?'<span class="chip" style="background:var(--heart);color:#fff">'+ch.unread+"</span>":"")
       +"</button>";
   }).join("");
@@ -2995,7 +3105,7 @@ function renderChats(){
     ch.unread=0; updateBadges(); renderChats();
     /* O padrão é a janelinha: no PC a conversa abre flutuante e o
        painel de tela cheia fica escondido; a tela cheia continua
-       como opção, pelo botão de expandir da janelinha. Se já houver
+       como opção, pelo toque no cabeçalho da janelinha. Se já houver
        3 janelinhas abertas, abre a tela cheia. No celular não há
        janelinha: abre a conversa em tela cheia, como já era. */
     if(isDesktopChat()){
@@ -3013,7 +3123,7 @@ function renderChats(){
     +'<button class="chip" id="chatScene">propor cena</button>'
     +'<button class="chip chat-popwin" id="chatPopWin" title="Voltar para janelinha flutuante">janelinha</button>';
   $("#chatMsgs").innerHTML=ch.msgs.map(function(m){
-    return '<div class="msg'+(m.me?" me":"")+'">'+(m.turno?'<div class="turno">'+paras(m.text)+"</div>":esc(m.text))+"</div>";
+    return '<div class="msg'+(m.me?" me":"")+'">'+chatMsgHTML(m)+"</div>";
   }).join("");
   $("#chatMsgs").scrollTop=$("#chatMsgs").scrollHeight;
   $("#chatBack").addEventListener("click",function(){$("#chatWrap").classList.remove("talking")});
@@ -3023,12 +3133,25 @@ function renderChats(){
   });
   $("#chatPopWin").addEventListener("click",popChatToWindow);
 }
-function sendChat(text,turno){
-  sendChatTo(activeChat,text,turno);
+function sendChat(text,turno,photo){
+  sendChatTo(activeChat,text,turno,photo);
 }
+var chatPhoto=null; /* anexo (foto/GIF) pendente na tela cheia de chats */
+function renderChatPhotoPreview(){
+  var box=$("#chatPhotoPreview"); if(!box)return;
+  if(!chatPhoto){box.innerHTML="";return}
+  box.innerHTML='<img src="'+chatPhoto+'" alt="Anexo da mensagem"><div class="row" style="gap:8px;margin-top:6px"><span class="small muted">Anexo local — nada é enviado.</span><button type="button" class="chip" id="chatPhotoRemove">✕ Remover</button></div>';
+  var rm=$("#chatPhotoRemove");
+  if(rm)rm.addEventListener("click",function(){chatPhoto=null;$("#chatPhotoFile").value="";renderChatPhotoPreview();});
+}
+$("#chatPhotoFile").addEventListener("change",function(){
+  readPhotoFile(this,function(data){chatPhoto=data;renderChatPhotoPreview();});
+});
+bindEditable($("#chatText"),{onImage:function(data){chatPhoto=data;renderChatPhotoPreview();}});
 $("#chatSend").addEventListener("click",function(){
-  var ta=$("#chatText"), txt=ta.value.trim(); if(!txt)return;
-  ta.value=""; sendChat(txt,txt.length>220);
+  var txt=edText($("#chatText")), ph=chatPhoto;
+  if(!txt&&!ph)return;
+  edClear($("#chatText")); chatPhoto=null; renderChatPhotoPreview(); sendChat(txt,txt.length>220,ph);
 });
 $("#chatText").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#chatSend").click()}
@@ -3036,6 +3159,9 @@ $("#chatText").addEventListener("keydown",function(e){
 $("#chatDice").addEventListener("click",function(){
   var roll=1+Math.floor(Math.random()*20);
   sendChat("🎲 Rolou d20: "+roll+(roll===20?" — crítico!":roll===1?" — falha crítica…":""));
+  /* O d20 do chat também entra no histórico público de rolagens, mas
+     sem publicar de novo no feed (já está público no chat). */
+  recordDiceRoll({label:"1d20",rolls:[roll],total:roll,crit:roll===20,fail:roll===1,sides:20,qty:1,mod:0},{publish:false});
 });
 
 /* ---------- janelinhas de chat (PC) ---------- */
@@ -3047,6 +3173,8 @@ $("#chatDice").addEventListener("click",function(){
 var CHAT_WIN_MAX=3;
 var openWins=[]; /* ids de chat abertos em janelinha, na ordem */
 var winMin={}; /* id -> true quando minimizada */
+var winPhoto={}; /* id -> dataURL do anexo (foto/GIF) pendente na janelinha */
+var dockPhotoTarget=null; /* janelinha que vai receber o arquivo escolhido */
 /* Tamanho das janelinhas flutuantes (só PC; a tela cheia não muda).
    A pessoa escolhe no botão do cabeçalho da janelinha e a escolha
    fica salva no aparelho (localStorage). Tamanho inicial: compacta,
@@ -3063,7 +3191,6 @@ function loadChatSize(){
 }
 function saveChatSize(s){try{localStorage.setItem(CHAT_SIZE_KEY,s);}catch(e){}}
 var chatSize=loadChatSize();
-var sizeMenuWin=null; /* id da janelinha com o menu de tamanho aberto */
 function isDesktopChat(){return window.matchMedia("(min-width:821px)").matches}
 function chatById(id){return CHATS.filter(function(x){return x.id===id})[0]}
 function openChatWindow(id){
@@ -3104,31 +3231,27 @@ function renderChatDock(){
   dock.innerHTML=openWins.map(function(id){
     var ch=chatById(id); if(!ch)return "";
     var p=PEOPLE[ch.person];
-    var sz=CHAT_SIZES[chatSize];
-    var menu=sizeMenuWin===id
-      ?'<div class="chat-size-menu" role="menu" aria-label="Tamanho da janelinha">'
-        +Object.keys(CHAT_SIZES).map(function(k){
-            return '<button role="menuitem" data-win-size-opt="'+k+'" data-win="'+id+'" class="'+(k===chatSize?"on":"")+'"><span>'+CHAT_SIZES[k].label+"</span>"+(k===chatSize?"<span>✓</span>":"")+"</button>";
-          }).join("")+"</div>"
-      :"";
+    /* Cabeçalho da janelinha (decisão do usuário, 29 dez 2026): ficam SÓ
+       minimizar (−) e fechar (×). Nada de P/M/G, nada de sino, nada de
+       expandir e nada de menu ⋯ — o tamanho padrão é o menor (Compacta)
+       e quem quiser maior toca no cabeçalho, que abre a tela cheia.
+       O som continua na lista de conversas da tela cheia (#chatSoundToggle). */
     return '<section class="chat-win sz-'+chatSize+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(p.name)+'">'
-      +'<header class="chat-win-head" data-win-head="'+id+'">'
+      +'<header class="chat-win-head" data-win-head="'+id+'" title="Tocar para abrir em tela cheia">'
       +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
       +'<span class="grow"><span class="nm">'+esc(p.name)+'</span><br><span class="tm">online agora</span></span>'
       +(ch.unread?'<span class="chat-win-badge">'+ch.unread+"</span>":"")
-      +'<button class="chat-win-btn" data-win-sound="'+id+'" aria-label="Som de mensagem" title="Som de mensagem: '+(chatSoundOn?"ligado":"desligado")+' — tocar para mudar">'+(chatSoundOn?"🔔":"🔕")+"</button>"
-      +'<button class="chat-win-btn" data-win-size="'+id+'" aria-label="Tamanho da janelinha" title="Tamanho da janelinha: '+sz.label+' — tocar para mudar">'+sz.letra+"</button>"
       +'<button class="chat-win-btn" data-win-min="'+id+'" aria-label="Minimizar conversa">–</button>'
-      +'<button class="chat-win-btn" data-win-expand="'+id+'" aria-label="Abrir em tela cheia">⤢</button>'
       +'<button class="chat-win-btn" data-win-close="'+id+'" aria-label="Fechar conversa">×</button>'
       +"</header>"
-      +menu
       +'<div class="chat-win-body" data-win-body="'+id+'">'
       +ch.msgs.map(function(m){
-          return '<div class="msg'+(m.me?" me":"")+'">'+(m.turno?'<div class="turno">'+paras(m.text)+"</div>":esc(m.text))+"</div>";
+          return '<div class="msg'+(m.me?" me":"")+'">'+chatMsgHTML(m)+"</div>";
         }).join("")
       +"</div>"
-      +'<div class="chat-win-input"><textarea rows="1" data-win-text="'+id+'" placeholder="Escrever…" aria-label="Escrever para '+esc(p.name)+'"></textarea>'
+      +(winPhoto[id]?'<div class="chat-attach-preview"><img src="'+winPhoto[id]+'" alt="Anexo da mensagem"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="chip" data-win-photo-remove="'+id+'">✕ Remover</button></div></div>':"")
+      +'<div class="chat-win-input"><button type="button" class="iconbtn" data-win-photo="'+id+'" aria-label="Anexar foto ou GIF" title="Anexar foto ou GIF" style="background:var(--vio-soft);color:var(--vio);flex:none">📷</button>'
+      +'<div class="editable" contenteditable="true" data-win-text="'+id+'" data-placeholder="Escrever…" role="textbox" aria-label="Escrever para '+esc(p.name)+'"></div>'
       +'<button class="btn sm" data-win-send="'+id+'">Enviar</button></div>'
       +"</section>";
   }).join("");
@@ -3239,9 +3362,13 @@ function notifyIncomingChat(id,text){
     showChatPopup(id,text);
   }
 }
-function sendChatTo(id,text,turno){
+function chatMsgHTML(m){
+  var body=m.turno?'<div class="turno">'+paras(m.text)+"</div>":embedGifLinks(esc(m.text));
+  return (m.photo?photoHTML(m.photo):"")+body;
+}
+function sendChatTo(id,text,turno,photo){
   var ch=chatById(id); if(!ch)return;
-  ch.msgs.push({me:true,text:text,turno:!!turno});
+  ch.msgs.push({me:true,text:text,turno:!!turno,photo:photo||null});
   renderChats(); renderChatDock();
   var replies=["Isso rende cena. Continua daí que eu entro no próximo turno.",
     "Li duas vezes. O detalhe do gesto no final foi perfeito.",
@@ -3259,36 +3386,43 @@ function sendChatTo(id,text,turno){
   },1100);
 }
 $("#chatDock").addEventListener("click",function(e){
-  var t=e.target.closest("[data-win-min],[data-win-expand],[data-win-close],[data-win-send],[data-win-head],[data-win-size],[data-win-size-opt],[data-win-sound]");
+  var t=e.target.closest("[data-win-min],[data-win-close],[data-win-send],[data-win-head],[data-win-photo],[data-win-photo-remove]");
   if(!t)return;
-  var id=t.getAttribute("data-win-min")||t.getAttribute("data-win-expand")||t.getAttribute("data-win-close")||t.getAttribute("data-win-send")||t.getAttribute("data-win-head")||t.getAttribute("data-win-size")||t.getAttribute("data-win-sound")||t.getAttribute("data-win");
-  if(t.hasAttribute("data-win-sound")){toggleChatSound();}
-  else if(t.hasAttribute("data-win-size-opt")){
-    chatSize=t.getAttribute("data-win-size-opt"); saveChatSize(chatSize); sizeMenuWin=null;
-    renderChatDock(); toast("Janelinhas no tamanho "+CHAT_SIZES[chatSize].label+".");
-  }
-  else if(t.hasAttribute("data-win-size")){sizeMenuWin=sizeMenuWin===id?null:id;renderChatDock();}
+  var id=t.getAttribute("data-win-min")||t.getAttribute("data-win-close")||t.getAttribute("data-win-send")||t.getAttribute("data-win-head")||t.getAttribute("data-win-photo")||t.getAttribute("data-win-photo-remove")||t.getAttribute("data-win");
+  if(t.hasAttribute("data-win-photo")){dockPhotoTarget=id;$("#dockPhotoFile").click();}
+  else if(t.hasAttribute("data-win-photo-remove")){delete winPhoto[id];renderChatDock();}
   else if(t.hasAttribute("data-win-min")){winMin[id]=!winMin[id];renderChatDock();}
-  else if(t.hasAttribute("data-win-expand")){expandChatWindow(id);}
   else if(t.hasAttribute("data-win-close")){closeChatWindow(id);}
   else if(t.hasAttribute("data-win-send")){
-    var ta=$("#chatDock").querySelector('[data-win-text="'+id+'"]');
-    var txt=ta.value.trim(); if(!txt)return;
-    ta.value=""; sendChatTo(id,txt,txt.length>220);
+    var ed=$("#chatDock").querySelector('[data-win-text="'+id+'"]');
+    var txt=edText(ed), ph=winPhoto[id]||null;
+    if(!txt&&!ph)return;
+    edClear(ed); delete winPhoto[id]; sendChatTo(id,txt,txt.length>220,ph);
   }
-  else if(t.hasAttribute("data-win-head")){winMin[id]=!winMin[id];renderChatDock();}
+  /* Tocar no cabeçalho da janelinha abre a conversa em tela cheia —
+     é o que substitui o botão de expandir (decisão do usuário). */
+  else if(t.hasAttribute("data-win-head")){expandChatWindow(id);}
+});
+$("#chatDock").addEventListener("paste",function(e){
+  var ed=e.target.closest?e.target.closest("[data-win-text]"):null; if(!ed)return;
+  handleEditablePaste(e,function(data){winPhoto[ed.getAttribute("data-win-text")]=data;renderChatDock();});
+});
+$("#chatDock").addEventListener("input",function(e){
+  var ed=e.target.closest?e.target.closest("[data-win-text]"):null; if(!ed)return;
+  collectEditableImages(ed,function(data){winPhoto[ed.getAttribute("data-win-text")]=data;renderChatDock();});
+});
+$("#dockPhotoFile").addEventListener("change",function(){
+  var id=dockPhotoTarget; if(!id){this.value="";return}
+  readPhotoFile(this,function(data){winPhoto[id]=data;renderChatDock();});
 });
 $("#chatDock").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.shiftKey&&e.target.matches("[data-win-text]")){
     e.preventDefault();
     var id=e.target.getAttribute("data-win-text");
-    var txt=e.target.value.trim(); if(!txt)return;
-    e.target.value=""; sendChatTo(id,txt,txt.length>220);
+    var txt=edText(e.target), ph=winPhoto[id]||null;
+    if(!txt&&!ph)return;
+    edClear(e.target); delete winPhoto[id]; sendChatTo(id,txt,txt.length>220,ph);
   }
-});
-/* Fecha o menu de tamanho da janelinha ao tocar fora do dock. */
-document.addEventListener("click",function(e){
-  if(sizeMenuWin&&!e.target.closest("#chatDock")){sizeMenuWin=null;renderChatDock();}
 });
 
 /* ---------- notificações ---------- */
@@ -3360,39 +3494,177 @@ $("#searchInputM").addEventListener("input",function(){
 });
 
 /* ---------- dados ---------- */
-var diceSides=20, lastRoll=null;
-function renderDiceBtns(){
-  $("#diceBtns").innerHTML=[4,6,8,10,12,20,100].map(function(s){
-    return '<button class="die-btn'+(diceSides===s?" on":"")+'" data-die="'+s+'">d'+s+"</button>";
+// Cada dado tem desenho (SVG) e cor próprios; a animação de rolagem
+// dura ~3 segundos e só no fim para no resultado. Os conjuntos
+// temáticos são recompensa: o padrão é livre para todo mundo e os
+// temáticos desbloqueiam por progressão (rolagens públicas, 20
+// natural, variedade). Em demo o desbloqueio é local (localStorage);
+// o desbloqueio de verdade é validado no servidor quando o backend
+// ligar, para ninguém desbloquear trapaceando. A rolagem de verdade
+// também é no servidor — o número vem do servidor, que é o que fecha
+// a trapaça. Em demo o número é sorteado aqui, mas toda rolagem é
+// pública: vai para o feed e fica no histórico, para ninguém rolar
+// escondido e dizer que tirou outro número.
+var DICE_SIDES=[4,6,8,10,12,20,100];
+var DICE_COLORS={4:"#e11d48",6:"#2563eb",8:"#16a34a",10:"#7c3aed",12:"#ea580c",20:"#b45309",100:"#0891b2"};
+var DICE_THEMES=[
+ {id:"padrao",name:"Padrão",desc:"As cores de cada dado.",fill:null,fill2:null,ink:"#ffffff",unlock:null},
+ {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com brasa.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
+ {id:"gelo",name:"Gelo",desc:"Azul e ciano, com geada.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
+ {id:"dourado",name:"Dourado",desc:"Ouro e brilho.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
+ {id:"sombra",name:"Sombra",desc:"Roxo escuro e lua.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
+ {id:"natureza",name:"Natureza",desc:"Verde e folha.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
+];
+function dieThemeById(id){return DICE_THEMES.filter(function(t){return t.id===id})[0]||DICE_THEMES[0]}
+function dieShape(sides){
+  switch(sides){
+    case 4:return '<polygon points="50,8 92,88 8,88"/>';
+    case 6:return '<rect x="10" y="10" width="80" height="80" rx="16"/>';
+    case 8:return '<polygon points="50,6 94,50 50,94 6,50"/>';
+    case 10:return '<polygon points="50,6 88,36 80,90 20,90 12,36"/>';
+    case 12:return '<polygon points="50,6 93,38 77,90 23,90 7,38"/>';
+    case 20:return '<polygon points="50,4 90,27 90,73 50,96 10,73 10,27"/>';
+    default:return '<polygon points="50,6 86,26 86,66 50,94 14,66 14,26"/>';
+  }
+}
+function dieSVG(sides,value,themeId){
+  var t=dieThemeById(themeId);
+  var fill=t.fill||DICE_COLORS[sides]||"#5b21b6";
+  var fill2=t.fill2||fill;
+  var ink=t.ink||"#ffffff";
+  var inner=sides===20
+    ?'<path d="M50 4 L50 50 M10 27 L50 50 M90 27 L50 50 M10 73 L50 50 M90 73 L50 50" fill="none" stroke="'+ink+'" stroke-width="1.6" opacity=".45"/>'
+    :sides===100
+    ?'<polygon points="50,26 68,50 50,74 32,50" fill="none" stroke="'+ink+'" stroke-width="1.6" opacity=".45"/>'
+    :"";
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dg'+sides+themeId+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+fill2+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient></defs>'
+    +'<g fill="url(#dg'+sides+themeId+')" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'+inner
+    +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'">'+value+'</text></svg>';
+}
+var DICE_HISTORY_KEY="mesaVivaDiceHistory";
+function loadDiceHistory(){try{var raw=localStorage.getItem(DICE_HISTORY_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}return []}
+function saveDiceHistory(){try{localStorage.setItem(DICE_HISTORY_KEY,JSON.stringify(DICE_HISTORY))}catch(e){}}
+var DICE_HISTORY=loadDiceHistory();
+function diceUnlockedThemes(){
+  var out={padrao:true};
+  var n=DICE_HISTORY.length, sidesUsed={}, nat20=false;
+  DICE_HISTORY.forEach(function(r){sidesUsed[r.sides]=true;if(r.sides===20&&r.rolls.indexOf(20)>=0)nat20=true;});
+  var allSides=DICE_SIDES.every(function(s){return sidesUsed[s]});
+  DICE_THEMES.forEach(function(t){
+    if(!t.unlock){out[t.id]=true;return}
+    if(t.unlock.type==="rolls")out[t.id]=n>=t.unlock.n;
+    else if(t.unlock.type==="nat20")out[t.id]=nat20;
+    else if(t.unlock.type==="variety")out[t.id]=allSides;
+  });
+  return out;
+}
+var DICE_THEME_KEY="mesaVivaDiceTheme";
+function loadDiceTheme(){try{var v=localStorage.getItem(DICE_THEME_KEY);if(v&&dieThemeById(v))return v}catch(e){}return "padrao"}
+function saveDiceTheme(id){try{localStorage.setItem(DICE_THEME_KEY,id)}catch(e){}}
+var diceTheme=loadDiceTheme();
+var diceSides=20, diceRolling=false;
+function timeAgo(ts){
+  var s=Math.max(0,Math.floor((Date.now()-ts)/1000));
+  if(s<60)return "agora";
+  var m=Math.floor(s/60); if(m<60)return "há "+m+" min";
+  var h=Math.floor(m/60); if(h<24)return "há "+h+" h";
+  return "há "+Math.floor(h/24)+" d";
+}
+function rollDiceCore(sides,qty,mod){
+  var rolls=[],total=mod;
+  for(var i=0;i<qty;i++){var r=1+Math.floor(Math.random()*sides);rolls.push(r);total+=r}
+  var crit=sides===20&&qty===1&&rolls[0]===20, fail=sides===20&&qty===1&&rolls[0]===1;
+  return {label:qty+"d"+sides+(mod?(mod>0?"+"+mod:mod):""),rolls:rolls,total:total,crit:crit,fail:fail,sides:sides,qty:qty,mod:mod};
+}
+function renderDiceHist(){
+  var html=DICE_HISTORY.slice(0,8).map(function(r){
+    return '<div class="row"><span>'+icon("dice",16)+'</span><span class="grow" style="flex:1">'+esc(r.who)+" · "+r.qty+"d"+r.sides+(r.mod?(r.mod>0?"+"+r.mod:r.mod):"")+" = <strong>"+r.total+"</strong></span><span class=\"tiny\">"+timeAgo(r.time)+"</span></div>";
   }).join("");
-  $$("[data-die]").forEach(function(b){b.addEventListener("click",function(){
-    diceSides=+b.getAttribute("data-die"); renderDiceBtns();
-  })});
+  var h1=$("#diceHist"); if(h1)h1.innerHTML=html;
+  var h2=$("#diceSheetHist"); if(h2)h2.innerHTML=html;
+}
+function recordDiceRoll(roll,opts){
+  var who=activeIdentity().name;
+  var before=diceUnlockedThemes();
+  DICE_HISTORY.unshift({who:who,sides:roll.sides,qty:roll.qty,mod:roll.mod,rolls:roll.rolls,total:roll.total,time:Date.now()});
+  while(DICE_HISTORY.length>50)DICE_HISTORY.pop();
+  saveDiceHistory();
+  renderDiceHist(); renderDiceSelects();
+  var after=diceUnlockedThemes();
+  DICE_THEMES.forEach(function(t){
+    if(t.id!=="padrao"&&!before[t.id]&&after[t.id])toast("Tema de dados desbloqueado: "+t.name+"! Já dá para equipar no rolador.");
+  });
+  // Publicação automática no feed — é o que impede rolar escondido.
+  if(!opts||opts.publish!==false){
+    publishPost({charId:activeProfile==="me"?null:activeProfile,
+      text:"🎲 "+who+" rolou "+roll.label+" → ["+roll.rolls.join(", ")+"] = "+roll.total+(roll.crit?" — crítico!":roll.fail?" — falha crítica…":"")+".",
+      tags:["#rolagem"]},{silent:true});
+  }
+}
+function renderDiceStage(){
+  var t=dieThemeById(diceTheme);
+  var html=dieSVG(diceSides,diceSides,diceTheme)+'<div class="small muted">d'+diceSides+" · "+t.name+"</div>";
+  var a=$("#diceStage"); if(a)a.innerHTML=html;
+  var b=$("#diceSheetStage"); if(b)b.innerHTML=html;
+}
+function renderDiceSelects(){
+  var unlocked=diceUnlockedThemes();
+  var sidesHTML=DICE_SIDES.map(function(s){return '<option value="'+s+'">d'+s+"</option>"}).join("");
+  var themeHTML=DICE_THEMES.map(function(t){
+    var un=!!unlocked[t.id];
+    return '<option value="'+t.id+'"'+(un?"":" disabled")+'>'+esc(t.name)+(un?"":" 🔒 — desbloqueia com "+(t.unlock?t.unlock.label:""))+"</option>";
+  }).join("");
+  [["#diceSidesSel","#diceThemeSel"],["#diceSheetSidesSel","#diceSheetThemeSel"]].forEach(function(pair){
+    var s=$(pair[0]), th=$(pair[1]);
+    if(s){s.innerHTML=sidesHTML;s.value=String(diceSides);}
+    if(th){th.innerHTML=themeHTML;th.value=diceTheme;}
+  });
+}
+function animateDiceRoll(stageEl,sides,theme,roll,done){
+  if(!stageEl)return done();
+  var start=Date.now();
+  stageEl.classList.add("die-rolling");
+  var iv=setInterval(function(){
+    var face=1+Math.floor(Math.random()*sides);
+    stageEl.innerHTML=dieSVG(sides,face,theme)+'<div class="small muted">Rolando '+roll.label+'…</div>';
+    if(Date.now()-start>=3000){
+      clearInterval(iv);
+      stageEl.classList.remove("die-rolling");
+      stageEl.innerHTML=dieSVG(sides,roll.rolls[0],theme)+'<div class="die-face-num">'+roll.total+'</div>';
+      done();
+    }
+  },120);
+}
+function doDiceRoll(qtyEl,modEl,resultEl,stageEl,btnEl){
+  var qty=Math.max(1,Math.min(20,+qtyEl.value||1));
+  var modv=Math.max(-20,Math.min(20,+modEl.value||0));
+  var roll=rollDiceCore(diceSides,qty,modv);
+  if(btnEl)btnEl.disabled=true;
+  var box=resultEl;
+  box.style.display="block"; box.className="dice-result";
+  box.innerHTML='<div class="small muted">Rolando '+roll.label+'…</div>';
+  animateDiceRoll(stageEl,diceSides,diceTheme,roll,function(){
+    box.className="dice-result"+(roll.crit?" crit":roll.fail?" fail":"");
+    box.innerHTML='<div class="big">'+roll.total+'</div><div class="small muted">'+roll.label+" → ["+roll.rolls.join(", ")+"]"
+      +(roll.crit?" · <strong>crítico!</strong>":roll.fail?" · <strong>falha crítica</strong>":"")+"</div>";
+    if(btnEl)btnEl.disabled=false;
+    recordDiceRoll(roll);
+  });
 }
 $("#rollBtn").addEventListener("click",function(){
-  var qty=Math.max(1,Math.min(20,+$("#diceQty").value||1));
-  var modv=Math.max(-20,Math.min(20,+$("#diceMod").value||0));
-  var rolls=[],total=modv;
-  for(var i=0;i<qty;i++){var r=1+Math.floor(Math.random()*diceSides);rolls.push(r);total+=r}
-  var crit=diceSides===20&&qty===1&&rolls[0]===20, fail=diceSides===20&&qty===1&&rolls[0]===1;
-  lastRoll={label:qty+"d"+diceSides+(modv?(modv>0?"+"+modv:modv):""),rolls:rolls,total:total};
-  var box=$("#diceResult");
-  box.style.display="block";
-  box.className="dice-result shaking"+(crit?" crit":fail?" fail":"");
-  box.innerHTML='<div class="big">'+total+"</div><div class=\"small muted\">"+lastRoll.label+" → ["+rolls.join(", ")+"]"
-    +(crit?" · <strong>crítico!</strong>":fail?" · <strong>falha crítica</strong>":"")+"</div>";
-  setTimeout(function(){box.classList.remove("shaking")},500);
-  var hist=$("#diceHist");
-  hist.insertAdjacentHTML("afterbegin",'<div class="row"><span>'+icon("dice",16)+"</span><span class=\"grow\" style=\"flex:1\">"
-    +lastRoll.label+" = <strong>"+total+"</strong></span><span class=\"tiny\">agora</span></div>");
-  while(hist.children.length>5)hist.removeChild(hist.lastChild);
-  $("#dicePublish").style.display="block";
+  doDiceRoll($("#diceQty"),$("#diceMod"),$("#diceResult"),$("#diceStage"),this);
 });
-$("#dicePublish").addEventListener("click",function(){
-  if(!lastRoll)return;
-  publishPost({charId:activeProfile==="me"?null:activeProfile,text:"Rolagem pública: "+lastRoll.label+" → ["+lastRoll.rolls.join(", ")+"] = "+lastRoll.total+".\n\nQue o resultado vire cena, não desculpa.",
-    tags:["#rolagem"]});
-});
+function bindDiceSelect(selSides,selTheme){
+  var s=$(selSides), th=$(selTheme);
+  if(s)s.addEventListener("change",function(){
+    diceSides=+s.value; renderDiceSelects(); renderDiceStage();
+  });
+  if(th)th.addEventListener("change",function(){
+    diceTheme=th.value; saveDiceTheme(diceTheme); renderDiceSelects(); renderDiceStage();
+  });
+}
+bindDiceSelect("#diceSidesSel","#diceThemeSel");
+bindDiceSelect("#diceSheetSidesSel","#diceSheetThemeSel");
 
 /* ---------- "Mais" e dado flutuante (celular, item 1 da revisão) ---------- */
 var moreSheet=$("#moreSheet"), moreBtn=$("#moreNavBtn");
@@ -3410,42 +3682,17 @@ document.addEventListener("click",function(e){
 });
 /* Rolador de dados no celular: mesmos dados do painel do PC, numa
    folha que abre do botão flutuante. */
-var diceSheetSides=20, diceSheetLast=null;
-function renderDiceSheetBtns(){
-  var box=$("#diceSheetBtns"); if(!box)return;
-  box.innerHTML=[4,6,8,10,12,20,100].map(function(s){
-    return '<button class="die-btn'+(diceSheetSides===s?" on":"")+'" data-die-sheet="'+s+'">d'+s+"</button>";
-  }).join("");
-  $$("[data-die-sheet]").forEach(function(b){b.addEventListener("click",function(){
-    diceSheetSides=+b.getAttribute("data-die-sheet"); renderDiceSheetBtns();
-  })});
-}
-renderDiceSheetBtns();
+/* Rolador de dados no celular: mesmos dados do painel do PC, numa
+   folha que abre do botão flutuante. Usa o mesmo núcleo (doDiceRoll),
+   o mesmo histórico público e a mesma publicação automática no feed. */
 var diceSheet=$("#diceSheet");
-function openDiceSheet(){if(diceSheet){diceSheet.classList.add("open");renderDiceSheetBtns()}}
+function openDiceSheet(){if(diceSheet){diceSheet.classList.add("open");renderDiceSelects();renderDiceStage();}}
 function closeDiceSheet(){if(diceSheet)diceSheet.classList.remove("open")}
 $("#diceFab").addEventListener("click",function(){closeMoreSheet();openDiceSheet()});
 $("#diceSheetClose").addEventListener("click",closeDiceSheet);
 if(diceSheet)diceSheet.addEventListener("click",function(e){if(e.target===diceSheet)closeDiceSheet()});
 $("#diceSheetRoll").addEventListener("click",function(){
-  var qty=Math.max(1,Math.min(20,+$("#diceSheetQty").value||1));
-  var modv=Math.max(-20,Math.min(20,+$("#diceSheetMod").value||0));
-  var rolls=[],total=modv;
-  for(var i=0;i<qty;i++){var r=1+Math.floor(Math.random()*diceSheetSides);rolls.push(r);total+=r}
-  var crit=diceSheetSides===20&&qty===1&&rolls[0]===20, fail=diceSheetSides===20&&qty===1&&rolls[0]===1;
-  diceSheetLast={label:qty+"d"+diceSheetSides+(modv?(modv>0?"+":"")+modv:""),rolls:rolls,total:total};
-  var box=$("#diceSheetResult");
-  box.style.display="block";
-  box.className="dice-result"+(crit?" crit":fail?" fail":"");
-  box.innerHTML='<div class="big">'+total+'</div><div class="small muted">'+diceSheetLast.label+" → ["+rolls.join(", ")+"]"
-    +(crit?" · <strong>crítico!</strong>":fail?" · <strong>falha crítica</strong>":"")+"</div>";
-  $("#diceSheetPublish").style.display="block";
-});
-$("#diceSheetPublish").addEventListener("click",function(){
-  if(!diceSheetLast)return;
-  publishPost({charId:activeProfile==="me"?null:activeProfile,text:"Rolagem pública: "+diceSheetLast.label+" → ["+diceSheetLast.rolls.join(", ")+"] = "+diceSheetLast.total+".\n\nQue o resultado vire cena, não desculpa.",
-    tags:["#rolagem"]});
-  closeDiceSheet();
+  doDiceRoll($("#diceSheetQty"),$("#diceSheetMod"),$("#diceSheetResult"),$("#diceSheetStage"),this);
 });
 
 /* ---------- publicar: rápido + editor de turno ---------- */
@@ -3461,10 +3708,10 @@ function fillComposerSelects(){
   if(ec)$("#editorComm").value=ec;
 }
 $("#quickPublish").addEventListener("click",function(){
-  var txt=$("#quickText").value.trim();
-  if(!txt){toast("Escreva alguma coisa antes de publicar — pode ser longa, sem medo.");$("#quickText").focus();return}
+  var txt=edText($("#quickText"));
+  if(!txt&&!quickPhoto){toast("Escreva alguma coisa antes de publicar — pode ser longa, sem medo.");$("#quickText").focus();return}
   publishPost({text:txt,charId:$("#quickAs").value||null,comm:$("#quickComm").value||null,photo:quickPhoto});
-  $("#quickText").value=""; quickPhoto=null; $("#quickPhotoFile").value=""; renderQuickPhotoPreview();
+  edClear($("#quickText")); quickPhoto=null; $("#quickPhotoFile").value=""; renderQuickPhotoPreview();
 });
 /* ---------- turno com foto ---------- */
 // BACKEND: quando API_BASE ligar, trocar o dataURL por upload via
@@ -3472,22 +3719,37 @@ $("#quickPublish").addEventListener("click",function(){
 // post.photo — nunca o arquivo em base64. Em demo, a foto vive só na
 // memória da aba (FileReader), até 5 MB, só image/*.
 var quickPhoto=null, editorPhoto=null;
+/* Anexar foto ou GIF (o GIF usa o mesmo fluxo da foto; em demo fica
+   local — o upload real via R2 presign entra quando o backend ligar). */
 function readPhotoFile(input,cb){
   var f=input.files&&input.files[0]; if(!f)return;
   var isImage=f.type&&f.type.indexOf("image/")===0;
-  if(!isImage){toast("Escolha uma foto.");input.value="";return}
-  if(f.size>5*1024*1024){toast("Essa foto é grande demais (máximo 5 MB).");input.value="";return}
+  if(!isImage){toast("Escolha uma foto ou GIF.");input.value="";return}
+  if(f.size>5*1024*1024){toast((f.type==="image/gif"?"Esse GIF é grande demais":"Essa foto é grande demais")+" (máximo 5 MB).");input.value="";return}
   var r=new FileReader();
   r.onload=function(){
     if(typeof r.result!=="string")return;
     if(isImage&&r.result.indexOf("data:image/")===0)cb(r.result);
+    input.value="";
   };
+  r.onerror=function(){toast("Não deu para ler o arquivo. Tenta de novo.");input.value=""};
+  r.readAsDataURL(f);
+}
+/* Ler imagem para a foto de fundo: sem o teto de 5 MB do anexo de
+   turno, porque a foto é reduzida para 1200px antes de salvar. */
+function readImageFile(input,cb){
+  var f=input.files&&input.files[0]; if(!f)return;
+  if(!(f.type&&f.type.indexOf("image/")===0)){toast("Escolha uma imagem.");input.value="";return}
+  if(f.size>20*1024*1024){toast("Essa foto é grande demais (máximo 20 MB).");input.value="";return}
+  var r=new FileReader();
+  r.onload=function(){if(typeof r.result==="string"&&r.result.indexOf("data:image/")===0)cb(r.result);input.value=""};
+  r.onerror=function(){toast("Não deu para ler o arquivo. Tenta de novo.");input.value=""};
   r.readAsDataURL(f);
 }
 function photoPreviewInner(photo){
-  return '<img src="'+photo+'" alt="Prévia da foto do turno">'
+  return '<img src="'+photo+'" alt="Prévia do anexo (foto ou GIF)">'
     +'<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span class="small muted">Prévia local — nada é enviado.</span>'
-    +'<button type="button" class="chip" data-photo-remove>✕ Remover foto</button></div>';
+    +'<button type="button" class="chip" data-photo-remove>✕ Remover anexo</button></div>';
 }
 function renderQuickPhotoPreview(){
   var box=$("#quickPhotoPreview");
@@ -3511,30 +3773,34 @@ $("#quickPhotoFile").addEventListener("change",function(){
 $("#editorPhotoFile").addEventListener("change",function(){
   readPhotoFile(this,function(data){editorPhoto=data;renderEditorPhotoPreview();});
 });
+/* GIF do teclado do celular (Gboard e afins): o teclado cola a imagem
+   no campo editável; ela cai como anexo do turno, igual ao upload. */
+bindEditable($("#quickText"),{onImage:function(data){quickPhoto=data;renderQuickPhotoPreview();}});
+bindEditable($("#editorText"),{onImage:function(data){editorPhoto=data;renderEditorPhotoPreview();}});
 function openEditor(commId,charId,prefill){
   fillComposerSelects();
   if(commId)$("#editorComm").value=commId;
   $("#editorAs").value=charId||(activeProfile==="me"?"":activeProfile);
   if(prefill){
     if(prefill.title!==undefined)$("#editorTitle").value=prefill.title;
-    if(prefill.text!==undefined)$("#editorText").value=prefill.text;
+    if(prefill.text!==undefined)edSet($("#editorText"),prefill.text);
   }
   $("#editorOverlay").classList.add("open");
   setTimeout(function(){$("#editorText").focus()},60);
 }
 $("#openEditor").addEventListener("click",function(){openEditor()});
 $("#editorText").addEventListener("input",function(){
-  $("#editorCount").textContent=this.value.length.toLocaleString("pt-BR")+" caracteres · pode passar de dez mil, sem problema";
+  $("#editorCount").textContent=edText(this).length.toLocaleString("pt-BR")+" caracteres · pode passar de dez mil, sem problema";
 });
 $("#editorPublish").addEventListener("click",function(){
-  var txt=$("#editorText").value.trim();
-  if(!txt){toast("O turno está vazio. Escreva a cena primeiro.");$("#editorText").focus();return}
+  var txt=edText($("#editorText"));
+  if(!txt&&!editorPhoto){toast("O turno está vazio. Escreva a cena primeiro.");$("#editorText").focus();return}
   var tags=$("#editorTags").value.trim().split(/\s+/).filter(Boolean)
     .map(function(t){return t[0]==="#"?t:"#"+t});
   publishPost({text:txt,title:$("#editorTitle").value.trim(),charId:$("#editorAs").value||null,
     comm:$("#editorComm").value||null,photo:editorPhoto,tags:tags});
   $("#editorOverlay").classList.remove("open");
-  $("#editorText").value="";$("#editorTitle").value="";$("#editorTags").value="";
+  edClear($("#editorText"));$("#editorTitle").value="";$("#editorTags").value="";
   editorPhoto=null; $("#editorPhotoFile").value=""; renderEditorPhotoPreview();
   $("#editorCount").textContent="0 caracteres · pode passar de dez mil, sem problema";
 });
@@ -3828,8 +4094,8 @@ function chooseSiteTheme(id){
   var real=id==="padrao"?"padrao":(siteThemeById(id)?id:"padrao");
   saveMySiteTheme(real);
   PROFILE_THEMES.me=real; saveProfileThemes();
-  applySiteTheme(real);
-  renderSiteThemes();
+  applyThemeFor("me",real);
+  renderSiteThemes(); renderBgPhotoUI();
   var t=siteThemeById(real);
   toast(t?("Tema "+t.name+" aplicado ao seu perfil. Todo mundo que visitar seu perfil vai ver o site com esse tema."):"Tema padrão restaurado. Seu perfil volta a seguir claro/escuro do aparelho.");
 }
@@ -3843,14 +4109,206 @@ function applyViewingTheme(info){
   // Perfil com tema personalizado: a customização dele é a identidade
   // visual — o tema pronto não é aplicado; o site fica no tema de quem
   // está navegando e o bloco personalizado aparece no topo do perfil.
-  if(key&&customThemeOf(key)){applySiteTheme(mySiteThemeId());return;}
+  if(key&&customThemeOf(key)){applyThemeFor("me",mySiteThemeId());return;}
   var id=key?profileThemeOf(key):null;
-  applySiteTheme(id||mySiteThemeId());
+  applyThemeFor(key,id||mySiteThemeId());
 }
 function initSiteTheme(){
-  applySiteTheme(mySiteThemeId());
+  applyThemeFor("me",mySiteThemeId());
   renderSiteThemes();
+  renderBgPhotoUI();
 }
+
+/* ---------- foto de fundo própria com tema adaptativo ---------- */
+// A pessoa escolhe um tema pronto e sobe uma foto de fundo: o tema
+// inteiro se adequa às cores da foto, sempre com contraste mínimo de
+// 4.5:1 para o texto não ficar ilegível. A foto é reduzida para no
+// máximo 1200px antes de salvar (localStorage, em demo) e o tema
+// continua sendo do perfil e público: quem visita o perfil vê a foto
+// e as cores adaptadas. BACKEND: quando API_BASE ligar, trocar o
+// dataURL por upload via presign POST /api/upload/presign (R2) e
+// guardar só a URL + as cores derivadas no perfil — nunca o arquivo
+// em base64. Em demo a foto vive só no localStorage deste aparelho.
+var PROFILE_BG_KEY="mesaVivaProfileBgPhotos";
+function loadProfileBgPhotos(){
+  try{var raw=localStorage.getItem(PROFILE_BG_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
+  return {};
+}
+function saveProfileBgPhotos(){try{localStorage.setItem(PROFILE_BG_KEY,JSON.stringify(PROFILE_BG_PHOTOS))}catch(e){toast("A foto é grande demais para salvar neste aparelho. Tente uma foto menor.")}}
+var PROFILE_BG_PHOTOS=loadProfileBgPhotos();
+function bgPhotoOf(key){return key?PROFILE_BG_PHOTOS[key]||null:null}
+function myBgPhoto(){return bgPhotoOf("me")}
+function hexToRgb(hex){
+  hex=hex.replace("#","");
+  if(hex.length===3)hex=hex.split("").map(function(c){return c+c}).join("");
+  var n=parseInt(hex,16);
+  return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};
+}
+function rgbToHex(r,g,b){
+  function h(v){v=Math.max(0,Math.min(255,Math.round(v)));return ("0"+v.toString(16)).slice(-2)}
+  return "#"+h(r)+h(g)+h(b);
+}
+function hexToRgba(hex,alpha){var c=hexToRgb(hex);return "rgba("+c.r+","+c.g+","+c.b+","+alpha+")"}
+function relLum(rgb){
+  function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+  return 0.2126*f(rgb.r)+0.7152*f(rgb.g)+0.0722*f(rgb.b);
+}
+function contrastRatio(a,b){
+  var l1=relLum(hexToRgb(a)), l2=relLum(hexToRgb(b));
+  return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+}
+function mixHex(a,b,t){
+  var A=hexToRgb(a), B=hexToRgb(b);
+  return rgbToHex(A.r+(B.r-A.r)*t,A.g+(B.g-A.g)*t,A.b+(B.b-A.b)*t);
+}
+/* Ajusta a cor até passar do contraste mínimo (4.5:1 por padrão).
+   Testa os dois lados — escurecer e clarear — e fica com o primeiro
+   que passar; num tom médio, a luminância do fundo sozinha erra o
+   lado (clarear um cinza médio não passa, escurecer passa). Preto ou
+   branco puro sempre passam de um dos lados, então o laço termina. */
+function ensureContrast(fg,bg,min){
+  min=min||4.5;
+  if(contrastRatio(fg,bg)>=min)return fg;
+  var tos=["#000000","#ffffff"], best=fg, bestR=contrastRatio(fg,bg);
+  for(var k=0;k<tos.length;k++){
+    for(var t=0.05;t<=1.0001;t+=0.05){
+      var c=mixHex(fg,tos[k],t);
+      var r=contrastRatio(c,bg);
+      if(r>bestR){bestR=r;best=c}
+      if(r>=min)return c;
+    }
+  }
+  return best;
+}
+/* Cor dominante de uma imagem: desenha num canvas pequeno (48x48),
+   amostra os pixels, agrupa por balde de cor (8 níveis por canal) e
+   devolve o centro do balde mais presente, misturado com a média
+   geral para não ficar um tom esquisito. */
+function dominantColorFromPixels(data){
+  var buckets={}, best=null, bestN=0, r=0,g=0,b=0,n=0;
+  for(var i=0;i<data.length;i+=16){
+    if(data[i+3]<128)continue;
+    var key=(data[i]>>5)+","+(data[i+1]>>5)+","+(data[i+2]>>5);
+    buckets[key]=(buckets[key]||0)+1;
+    r+=data[i]; g+=data[i+1]; b+=data[i+2]; n++;
+  }
+  if(n===0)return "#6d28d9";
+  for(var k in buckets){if(buckets[k]>bestN){bestN=buckets[k];best=k}}
+  var p=best.split(",");
+  var center=rgbToHex((+p[0])*32+16,(+p[1])*32+16,(+p[2])*32+16);
+  return mixHex(center,rgbToHex(r/n,g/n,b/n),0.4);
+}
+/* Deriva o tema da cor dominante, garantindo contraste: foto clara
+   vira tema claro (texto escuro), foto escura vira tema escuro
+   (texto claro). O acento vem da cor dominante, ajustado até passar
+   de 4.5:1 contra o cartão. */
+function deriveThemeFromDominant(dom){
+  var light=relLum(hexToRgb(dom))>0.35;
+  var bg,card,card2,ink,accent,accent2;
+  if(light){
+    bg=mixHex(dom,"#ffffff",0.86);
+    card=mixHex(dom,"#ffffff",0.92);
+    card2=mixHex(dom,"#ffffff",0.84);
+    ink="#14092b";
+    accent=ensureContrast(mixHex(dom,"#000000",0.15),card);
+    accent2=ensureContrast(mixHex(dom,"#000000",0.35),card);
+  }else{
+    bg=mixHex(dom,"#000000",0.78);
+    card=mixHex(dom,"#000000",0.82);
+    card2=mixHex(dom,"#000000",0.72);
+    ink="#f5f0ff";
+    accent=ensureContrast(mixHex(dom,"#ffffff",0.25),card);
+    accent2=ensureContrast(mixHex(dom,"#ffffff",0.45),card);
+  }
+  ink=ensureContrast(ink,card);
+  /* O texto do botão fica sobre o gradiente do acento: o acento
+     precisa deixar passar branco ou preto com 4.5:1 — um tom médio
+     não deixa passar nenhum dos dois, então ele é empurrado até
+     um deles passar (escurece no tema claro, clareia no escuro). */
+  function fitBtnAccent(a){
+    var to=light?"#000000":"#ffffff";
+    for(var t=0;t<=1;t+=0.05){
+      var c=mixHex(a,to,t);
+      if(Math.max(contrastRatio("#ffffff",c),contrastRatio("#000000",c))>=4.5)return c;
+    }
+    return to;
+  }
+  accent=fitBtnAccent(accent);
+  accent2=fitBtnAccent(accent2);
+  var ink2=ensureContrast(mixHex(ink,card,0.45),card,3);
+  var btnInk=ensureContrast(contrastRatio("#ffffff",accent)>=4.5?"#ffffff":"#14092b",accent);
+  return {bg:bg,bg2:card2,card:card,card2:card2,ink:ink,ink2:ink2,line:mixHex(card,ink,0.16),vio:accent,vio2:accent2,vioSoft:mixHex(accent,card,0.82),btn1:accent,btn2:accent2,btnInk:btnInk};
+}
+var BG_DERIVED_MAP={bg:"--bg",bg2:"--bg2",card:"--card",card2:"--card2",ink:"--ink",ink2:"--ink2",line:"--line",vio:"--vio",vio2:"--vio2",vioSoft:"--vio-soft",btn1:"--btn1",btn2:"--btn2",btnInk:"--btn-ink"};
+function applyBgPhoto(key){
+  var root=document.documentElement, body=document.body;
+  var bg=bgPhotoOf(key);
+  if(!bg||!bg.data){
+    body.style.backgroundImage=""; body.style.backgroundSize=""; body.style.backgroundPosition=""; body.style.backgroundAttachment="";
+    return;
+  }
+  var d=bg.derived||deriveThemeFromDominant(bg.dominant||"#6d28d9");
+  /* Véu da cor de fundo derivada sobre a foto: a foto continua
+     visível, mas o texto que cai direto sobre o fundo (títulos,
+     subtítulos) fica legível. Os cartões são opacos por si só. */
+  var veil=hexToRgba(d.bg,0.6);
+  body.style.backgroundImage="linear-gradient("+veil+","+veil+"),url(\""+bg.data+"\")";
+  body.style.backgroundSize="cover,cover";
+  body.style.backgroundPosition="center,center";
+  body.style.backgroundAttachment="fixed,fixed";
+  Object.keys(BG_DERIVED_MAP).forEach(function(k){if(d[k])root.style.setProperty(BG_DERIVED_MAP[k],d[k])});
+}
+/* Aplica o tema pronto e, por cima, a foto de fundo do perfil (se
+   houver). O applySiteTheme sempre vem primeiro, porque ele reseta
+   as variáveis do tema — a foto só deriva por cima. */
+function applyThemeFor(key,themeId){
+  applySiteTheme(themeId);
+  applyBgPhoto(key);
+}
+function renderBgPhotoUI(){
+  var box=$("#bgPhotoPreview"), note=$("#bgPhotoNote"), rm=$("#bgPhotoRemove");
+  var bg=myBgPhoto();
+  if(box){
+    if(!bg){box.innerHTML="";}
+    else{
+      box.innerHTML='<div style="border-radius:14px;overflow:hidden;border:1px solid var(--line)"><img src="'+bg.data+'" alt="Foto de fundo" style="display:block;width:100%;max-height:180px;object-fit:cover"></div>'
+        +'<p class="small muted" style="margin:8px 0 0">Cor dominante: <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+esc(bg.dominant||"#6d28d9")+';vertical-align:-2px"></span> '+esc(bg.dominant||"")
+        +(bg.contrast?(" · contraste texto/cartão "+bg.contrast+":1 (mínimo 4.5:1)."):"")+"</p>";
+    }
+  }
+  if(rm)rm.style.display=bg?"":"none";
+  if(note)note.textContent=bg?"Foto ativa: o tema do seu perfil usa as cores dela. Quem visitar seu perfil vê a foto e as cores adaptadas.":"Sem foto de fundo: o tema fica puro, como escolhido acima.";
+}
+function setBgPhoto(data){
+  var img=new Image();
+  img.onload=function(){
+    var w=img.naturalWidth||1, h=img.naturalHeight||1;
+    var scale=Math.min(1,1200/Math.max(w,h));
+    var cw=document.createElement("canvas");
+    cw.width=Math.max(1,Math.round(w*scale)); cw.height=Math.max(1,Math.round(h*scale));
+    var ctx=cw.getContext("2d"); ctx.drawImage(img,0,0,cw.width,cw.height);
+    var small=document.createElement("canvas"); small.width=48; small.height=48;
+    var sctx=small.getContext("2d"); sctx.drawImage(img,0,0,48,48);
+    var dom=dominantColorFromPixels(sctx.getImageData(0,0,48,48).data);
+    var derived=deriveThemeFromDominant(dom);
+    PROFILE_BG_PHOTOS.me={data:cw.toDataURL("image/jpeg",0.82),dominant:dom,derived:derived,contrast:+contrastRatio(derived.ink,derived.card).toFixed(1)};
+    saveProfileBgPhotos();
+    applyThemeFor("me",mySiteThemeId());
+    renderBgPhotoUI(); renderSiteThemes();
+    toast("Foto de fundo aplicada — o tema se adequou às cores dela.");
+  };
+  img.onerror=function(){toast("Não deu para ler essa foto. Tenta outra.")};
+  img.src=data;
+}
+$("#bgPhotoFile").addEventListener("change",function(){
+  readImageFile(this,function(data){setBgPhoto(data)});
+});
+$("#bgPhotoRemove").addEventListener("click",function(){
+  delete PROFILE_BG_PHOTOS.me; saveProfileBgPhotos();
+  applyThemeFor("me",mySiteThemeId());
+  renderBgPhotoUI();
+  toast("Foto de fundo removida. Voltou ao tema puro.");
+});
 
 /* ---------- privacidade e segurança ---------- */
 /* Interruptores de privacidade (item 6 da revisão, 29 dez 2026): antes
@@ -5403,7 +5861,7 @@ renderFeedFilters(); renderFeed(); renderStories();
 renderMyChars(); renderSide();
 renderCommunities(); renderCharacters(); renderTables();
 renderChats(); renderNotifs(); updateBadges();
-renderDiceBtns(); initFontSize(); initSiteTheme(); renderSettings(); initCustomTheme(); renderMenuCounts();
+renderDiceSelects(); renderDiceStage(); renderDiceHist(); initFontSize(); initSiteTheme(); renderSettings(); initCustomTheme(); renderMenuCounts();
 (function initDemoBanner(){
   var b=$("#demoBanner"); if(!b)return;
   if(API_BASE){b.remove();return;}
