@@ -29,7 +29,9 @@
   }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;font-size:15px}
+html[data-font="confortavel"]{font-size:16px}
+html[data-font="grande"]{font-size:17.5px}
 body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:
   radial-gradient(900px 500px at 85% -10%,var(--bg2),transparent 60%),
   radial-gradient(700px 420px at -10% 0%,var(--gold-soft),transparent 55%),
@@ -274,6 +276,23 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 /* nav inferior (celular) */
 .bottomnav{display:none}
 .view{display:none}.view.on{display:block}
+
+/* ---------- login / cadastro ---------- */
+.auth-wrap{max-width:460px;margin:36px auto 0}
+.auth-card{padding:28px}
+.auth-card h1{font-size:1.5rem;text-align:center}
+.auth-sub{text-align:center;margin-top:8px}
+.auth-msg{display:none;border-radius:14px;padding:10px 14px;font-size:.9rem;margin-top:14px}
+.auth-msg.show{display:block}
+.auth-msg.err{background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b}
+.auth-msg.info{background:var(--vio-soft);border:1.5px solid var(--line);color:var(--ink)}
+.auth-note{margin-top:16px;text-align:center}
+.linklike{background:none;border:0;color:var(--vio);font-weight:600;padding:4px 0}
+#loginBtn{display:none}
+body.logged-out .topnav,body.logged-out .search,body.logged-out .mobile-search,body.logged-out #switchTrigger,body.logged-out #logoutBtn{display:none}
+body.logged-out #loginBtn{display:inline-flex}
+body.logged-out .layout{grid-template-columns:minmax(0,1fr)}
+body.logged-out .layout .rail{display:none}
 .section-title{font-size:1.55rem;letter-spacing:-.02em;margin:2px 4px 6px}
 .section-sub{color:var(--ink2);margin:0 4px 18px}
 
@@ -405,6 +424,8 @@ button.page-name:hover{color:var(--vio)}
       <button class="iconbtn keep" data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações" title="Notificações"><span data-icon="bell"></span><span class="badge" id="notifBadge">3</span></button>
     </nav>
     <button class="me-chip" id="switchTrigger" aria-haspopup="dialog" aria-label="Trocar de perfil"><span id="meAv"></span><span class="me-name" id="meName">Alex</span><span class="chev" data-icon="chev"></span></button>
+    <button class="btn line sm" id="logoutBtn">Sair</button>
+    <button class="btn sm" id="loginBtn">Entrar</button>
   </div>
   <label class="mobile-search"><span data-icon="search"></span>
     <input id="searchInputM" type="search" placeholder="Buscar personagem, comunidade, cena…" aria-label="Buscar">
@@ -597,6 +618,15 @@ button.page-name:hover{color:var(--vio)}
       <h1 class="section-title">Privacidade e segurança</h1>
       <p class="section-sub">Regra número um da Mesa Viva: coletar só o necessário, nada de vender dado, nada de rastreador.</p>
       <div class="card" style="margin-bottom:16px">
+        <h3>Tamanho da fonte</h3>
+        <p class="small muted" style="margin-bottom:12px">Padrão um pouco menor, para caber mais na tela. Troque quando quiser, que a escolha fica salva neste aparelho.</p>
+        <div class="filters" id="fontSizeBtns" style="margin-bottom:0">
+          <button class="chip on" data-font-size="compacta">Compacta</button>
+          <button class="chip" data-font-size="confortavel">Confortável</button>
+          <button class="chip" data-font-size="grande">Grande</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
         <h3><span data-icon="shield"></span> Quem vê o quê</h3>
         <div id="privacyRows"></div>
       </div>
@@ -614,6 +644,57 @@ button.page-name:hover{color:var(--vio)}
           <button class="btn line" id="blockBtn">Bloquear</button>
         </div>
         <div id="blockList" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="view" id="view-login">
+      <div class="auth-wrap">
+        <div class="card auth-card">
+          <div style="text-align:center;font-weight:800;font-size:1.4rem">Mesa <em style="font-style:normal;color:var(--gold)">Viva</em></div>
+          <h1>Entrar</h1>
+          <p class="muted small auth-sub">Sua mesa, seus personagens, seus turnos.</p>
+          <form id="loginForm" novalidate>
+            <label class="lbl" for="loginEmail">E-mail</label>
+            <input class="field" id="loginEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" style="width:100%" required>
+            <label class="lbl" for="loginPassword">Senha</label>
+            <input class="field" id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" style="width:100%" required>
+            <div class="auth-msg" id="loginMsg" role="alert"></div>
+            <button class="btn" type="submit" style="width:100%;margin-top:18px">Entrar</button>
+          </form>
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button class="linklike" type="button" id="forgotBtn">Esqueci a senha</button>
+            <button class="linklike" type="button" data-go="cadastro">Criar conta</button>
+          </div>
+          <p class="tiny muted auth-note" id="forgotNote" style="display:none">A recuperação de senha ainda está sendo construída. Por enquanto, fale com o suporte do Mesa Viva.</p>
+          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="linklike" type="button" id="demoBackLogin">Continuar explorando a demonstração</button></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CADASTRO -->
+    <section class="view" id="view-cadastro">
+      <div class="auth-wrap">
+        <div class="card auth-card">
+          <div style="text-align:center;font-weight:800;font-size:1.4rem">Mesa <em style="font-style:normal;color:var(--gold)">Viva</em></div>
+          <h1>Criar conta</h1>
+          <p class="muted small auth-sub">Só o necessário para começar a jogar.</p>
+          <form id="regForm" novalidate>
+            <label class="lbl" for="regName">Como você quer ser chamado?</label>
+            <input class="field" id="regName" type="text" autocomplete="name" placeholder="Ex.: Alex Martins" style="width:100%" required maxlength="80">
+            <label class="lbl" for="regEmail">E-mail</label>
+            <input class="field" id="regEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" style="width:100%" required>
+            <label class="lbl" for="regPassword">Senha</label>
+            <input class="field" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" style="width:100%" required minlength="8">
+            <label class="lbl" for="regDob">Data de nascimento</label>
+            <input class="field" id="regDob" type="date" autocomplete="bday" style="width:100%" required>
+            <div class="auth-msg" id="regMsg" role="alert"></div>
+            <button class="btn" type="submit" style="width:100%;margin-top:18px">Criar conta</button>
+          </form>
+          <p class="tiny muted" style="margin-top:16px;text-align:center">Ao criar sua conta, você concorda com as regras do Mesa Viva: é preciso ter 14 anos ou mais, e quem tentar cometer crime na internet é banido. Verificação de identidade com documento é opcional — nunca obrigatória.</p>
+          <p class="auth-note"><button class="linklike" type="button" data-go="login">Já tenho conta</button></p>
+          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="linklike" type="button" id="demoBackReg">Continuar explorando a demonstração</button></p>
+        </div>
       </div>
     </section>
   </main>
@@ -758,6 +839,13 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 <script>
 /* ================= Mesa Viva — protótipo local =================
    Dados fictícios, tudo na memória da aba. Nada sai daqui. */
+
+/* ---------- API do backend (quando subir) ---------- */
+// URL do Worker quando o backend estiver no ar. Vazio = modo de
+// demonstração: o protótipo continua com dados fictícios e nenhum
+// envio é feito de verdade.
+var API_BASE = "";
+
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1217,8 +1305,10 @@ function showView(name){
 document.addEventListener("click",function(e){
   var go=e.target.closest("[data-go]");
   if(go&&!go._bound){
-    if(go.getAttribute("data-go")==="perfil")openActiveProfile();
-    else showView(go.getAttribute("data-go"));
+    var target=go.getAttribute("data-go");
+    if(document.body.classList.contains("logged-out")&&target!=="login"&&target!=="cadastro"){showView("login");return}
+    if(target==="perfil")openActiveProfile();
+    else showView(target);
   }
 });
 
@@ -2246,6 +2336,26 @@ function settingRow(s,i){
   return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+'</strong><p class="small muted">'+esc(s.desc)+"</p></div>"
     +'<button class="switch" role="switch" aria-checked="'+s.on+'" aria-label="'+esc(s.title)+'" data-setting="'+i+'"></button></div>';
 }
+/* ---------- tamanho da fonte ---------- */
+function applyFontSize(key){
+  var k=(key==="confortavel"||key==="grande")?key:"compacta";
+  document.documentElement.setAttribute("data-font",k);
+  try{localStorage.setItem("mesaVivaFont",k);}catch(e){}
+  $$("#fontSizeBtns [data-font-size]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-font-size")===k);
+  });
+}
+function initFontSize(){
+  var saved="compacta";
+  try{saved=localStorage.getItem("mesaVivaFont")||"compacta";}catch(e){}
+  applyFontSize(saved);
+  $$("#fontSizeBtns [data-font-size]").forEach(function(b){
+    b.addEventListener("click",function(){
+      applyFontSize(b.getAttribute("data-font-size"));
+      toast("Tamanho da fonte: "+b.textContent.trim()+".");
+    });
+  });
+}
 function renderSettings(){
   $("#privacyRows").innerHTML=SETTINGS.map(function(s,i){return s.group==="privacy"?settingRow(s,i):""}).join("");
   $("#securityRows").innerHTML=SETTINGS.map(function(s,i){return s.group==="security"?settingRow(s,i):""}).join("");
@@ -2301,6 +2411,140 @@ $("#switchPage").addEventListener("click",function(){
   $("#switchOverlay").classList.remove("open"); openActiveProfile();
 });
 
+/* ---------- login / cadastro ---------- */
+var AUTH = { user: null, mode: "demo" }; // mode: "demo" | "api"
+
+function showAuthMsg(el, text, kind) {
+  el.textContent = text;
+  el.className = "auth-msg show " + (kind || "err");
+}
+function clearAuthMsg(el) { el.textContent = ""; el.className = "auth-msg"; }
+
+async function apiPost(path, body) {
+  var res = await fetch(API_BASE + path, {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  return data || {};
+}
+
+function ageFromDob(value) {
+  var d = new Date(value + "T00:00:00");
+  if (isNaN(d.getTime())) return null;
+  var now = new Date(), age = now.getFullYear() - d.getFullYear();
+  var m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+  return age;
+}
+
+function setLoggedIn(user, mode) {
+  AUTH.user = user; AUTH.mode = mode;
+  document.body.classList.remove("logged-out");
+  try { localStorage.setItem("mesaVivaUser", JSON.stringify({ user: user, mode: mode })); } catch (e) {}
+  if (mode === "api" && user) {
+    var name = user.display_name || user.name || "Você";
+    $("#meName").textContent = name;
+    $("#meAv").innerHTML = avatar(name, "#6d28d9", "sm");
+  }
+  showView("feed");
+}
+
+function setLoggedOut() {
+  AUTH.user = null;
+  try { localStorage.removeItem("mesaVivaUser"); } catch (e) {}
+  document.body.classList.add("logged-out");
+  showView("login");
+}
+
+async function doLogout() {
+  if (API_BASE) {
+    try { await fetch(API_BASE + "/api/auth/logout", { method: "POST", credentials: "include" }); } catch (e) {}
+  }
+  setLoggedOut();
+}
+
+function backToDemo() {
+  // Só existe no modo de demonstração: volta a explorar como Alex.
+  setLoggedIn({ display_name: ME.name, name: ME.name }, "demo");
+  renderActiveIdentity();
+}
+
+function initAuth() {
+  // O seletor de data não aceita quem tem menos de 14 anos.
+  var limit = new Date();
+  limit.setFullYear(limit.getFullYear() - 14);
+  $("#regDob").max = limit.toISOString().slice(0, 10);
+
+  if (API_BASE) $$(".demo-only").forEach(function (el) { el.style.display = "none"; });
+
+  $("#loginBtn").addEventListener("click", function () { showView("login"); });
+  $("#logoutBtn").addEventListener("click", doLogout);
+  $("#demoBackLogin").addEventListener("click", backToDemo);
+  $("#demoBackReg").addEventListener("click", backToDemo);
+  $("#forgotBtn").addEventListener("click", function () {
+    $("#forgotNote").style.display = "block";
+  });
+
+  $("#loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var msg = $("#loginMsg"); clearAuthMsg(msg);
+    var email = $("#loginEmail").value.trim(), password = $("#loginPassword").value;
+    if (!email || !password) { showAuthMsg(msg, "Preencha e-mail e senha.", "err"); return; }
+    if (!API_BASE) { showAuthMsg(msg, "O servidor ainda não está ligado — este é o modo de demonstração. Nada foi enviado.", "info"); return; }
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      var data = await apiPost("/api/auth/login", { email: email, password: password });
+      setLoggedIn(data.user, "api");
+      toast("Bem-vindo de volta ao Mesa Viva.");
+    } catch (err2) {
+      showAuthMsg(msg, err2.message, "err");
+    } finally { btn.disabled = false; }
+  });
+
+  $("#regForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var msg = $("#regMsg"); clearAuthMsg(msg);
+    var name = $("#regName").value.trim();
+    var email = $("#regEmail").value.trim();
+    var password = $("#regPassword").value;
+    var dobVal = $("#regDob").value;
+    if (!name || !email || !password || !dobVal) { showAuthMsg(msg, "Preencha todos os campos.", "err"); return; }
+    if (password.length < 8) { showAuthMsg(msg, "A senha precisa ter pelo menos 8 caracteres.", "err"); return; }
+    var age = ageFromDob(dobVal);
+    if (age === null || age < 14) { showAuthMsg(msg, "O Mesa Viva é só para quem tem 14 anos ou mais.", "err"); return; }
+    if (!API_BASE) { showAuthMsg(msg, "O servidor ainda não está ligado — este é o modo de demonstração. Nada foi enviado.", "info"); return; }
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      // date_of_birth vai junto: o Worker atual ignora o campo, e a
+      // trava de idade passa a valer no servidor quando o modelo de
+      // confiança entrar.
+      var data = await apiPost("/api/auth/register", { display_name: name, email: email, password: password, date_of_birth: dobVal });
+      if (data.user) { setLoggedIn(data.user, "api"); toast("Conta criada. Bem-vindo ao Mesa Viva."); }
+      else {
+        showView("login");
+        showAuthMsg($("#loginMsg"), "Se o e-mail ainda não tiver conta, ela foi criada. Faça login.", "info");
+      }
+    } catch (err2) {
+      showAuthMsg(msg, err2.message, "err");
+    } finally { btn.disabled = false; }
+  });
+
+  // Sessão: se o backend estiver ligado, tenta reaproveitar o login.
+  if (API_BASE) {
+    fetch(API_BASE + "/api/auth/me", { credentials: "include" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && data.user) setLoggedIn(data.user, "api");
+        else setLoggedOut();
+      })
+      .catch(function () { setLoggedOut(); });
+  }
+}
+
 /* ---------- início ---------- */
 renderActiveIdentity();
 fillComposerSelects();
@@ -2308,7 +2552,8 @@ renderFeedFilters(); renderFeed();
 renderMyChars(); renderSide();
 renderCommunities(); renderCharacters(); renderTables();
 renderChats(); renderNotifs(); updateBadges();
-renderDiceBtns(); renderSettings(); loadPreset(0);
+renderDiceBtns(); initFontSize(); renderSettings(); loadPreset(0);
+initAuth();
 showView("feed");
 </script>
 </body>
