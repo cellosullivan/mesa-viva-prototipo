@@ -34,10 +34,20 @@
     --motif-pale:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e2057' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
   }
 }
+/* Fundos com texto ou ícone branco usam violeta FIXO escuro (#5b21b6/#3b0f7a):
+   no tema escuro, --vio e --vio2 viram lilás claro e o branco some. Não voltar para var(--vio) aqui. */
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;font-size:15px}
-html[data-font="confortavel"]{font-size:16px}
-html[data-font="grande"]{font-size:17.5px}
+html{scroll-behavior:smooth;font-size:14px}
+html[data-font="compacta"]{font-size:14px}
+html[data-font="confortavel"]{font-size:15.5px}
+html[data-font="grande"]{font-size:17px}
+/* Perfil mais compacto (decisão do usuário, 29 dez 2026): destaques,
+   badges, RPG e notas cabem sem virar uma pilha — fonte base menor
+   (14px, Compacta é o padrão) e seções do perfil mais apertadas. */
+#view-perfil .card{padding:16px 18px}
+#view-perfil .card h3{margin-top:0;margin-bottom:8px;font-size:1.02rem}
+#view-perfil .page-grid{gap:14px}
+#view-perfil .page-col{gap:12px}
 body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:
   var(--motif-pale) no-repeat 88% -140px/560px,
   radial-gradient(900px 500px at 85% -10%,var(--bg2),transparent 60%),
@@ -58,7 +68,7 @@ img,svg{display:block;max-width:100%}
 .topbar-in{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
   backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:var(--shadow)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;white-space:nowrap;background:none;border:0;color:var(--ink);padding:4px 0}
-.logo .die{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,var(--vio),var(--vio2));display:grid;place-items:center;color:#fff;transform:rotate(-6deg);flex:none}
+.logo .die{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,#5b21b6,#3b0f7a);display:grid;place-items:center;color:#fff;transform:rotate(-6deg);flex:none}
 .logo em{font-style:normal;color:var(--gold)}
 .search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;max-width:460px}
 .search input{border:0;background:none;outline:0;width:100%;font-size:.98rem}
@@ -71,7 +81,7 @@ img,svg{display:block;max-width:100%}
 .topnav .iconbtn{width:auto;min-width:44px;border-radius:999px;padding:0 13px;gap:7px;grid-auto-flow:column}
 .nav-label{font-size:.86rem;font-weight:700;white-space:nowrap}
 .iconbtn:hover{background:var(--vio-soft);color:var(--vio)}
-.iconbtn.on{background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff}
+.iconbtn.on{background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff}
 .iconbtn .badge{position:absolute;top:2px;right:2px;background:var(--heart);color:#fff;font-size:.66rem;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--card)}
 .me-chip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600}
 .me-chip:hover{border-color:var(--vio)}
@@ -94,7 +104,7 @@ img,svg{display:block;max-width:100%}
 .av.sq{border-radius:16px}
 
 /* botões e chips */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;transition:transform .12s,filter .12s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;transition:transform .12s,filter .12s}
 .btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
 .btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#3a2a00}
 .btn.ghost{background:var(--vio-soft);color:var(--vio)}
@@ -105,7 +115,7 @@ img,svg{display:block;max-width:100%}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--vio-soft);color:var(--vio);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600;border:0;min-height:36px}
 .chip.gold{background:var(--gold-soft);color:var(--gold)}
 .chip.line{background:transparent;border:1.5px solid var(--line);color:var(--ink2)}
-.chip.on{background:var(--vio);color:#fff}
+.chip.on{background:#5b21b6;color:#fff}
 .tag{color:var(--vio);font-weight:600}
 
 /* perfil mini / atalhos */
@@ -175,7 +185,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 /* dados */
 .dice-grid{display:flex;flex-wrap:wrap;gap:8px}
 .die-btn{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:9px 13px;font-weight:700;min-width:52px}
-.die-btn.on{background:var(--vio);border-color:var(--vio);color:#fff}
+.die-btn.on{background:#5b21b6;border-color:#5b21b6;color:#fff}
 .dice-result{text-align:center;padding:14px;background:var(--vio-soft);border-radius:18px;margin-top:14px}
 .dice-result .big{font-size:2.4rem;font-weight:800;line-height:1}
 .dice-result.crit .big{color:var(--gold)} .dice-result.fail .big{color:var(--bad)}
@@ -212,7 +222,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .profile-hero .av.lg{margin-top:-44px;position:relative;z-index:1}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
 .tabs button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;color:var(--ink2)}
-.tabs button.on{background:var(--vio);color:#fff}
+.tabs button.on{background:#5b21b6;color:#fff}
 .scrap{display:flex;gap:12px;padding:16px 0;border-bottom:1px dashed var(--line)}
 .scrap:last-child{border-bottom:0}
 .testi{background:var(--gold-soft);border-radius:18px;padding:18px;margin-bottom:14px}
@@ -243,11 +253,15 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .xpbar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),#a78bfa);border-radius:999px;transition:width .3s}
 .xpbar.max i{background:linear-gradient(90deg,#b45309,var(--gold))}
-.lvl-chip{display:inline-flex;align-items:center;gap:6px;background:var(--vio);color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.lvl-chip{display:inline-flex;align-items:center;gap:6px;background:#5b21b6;color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .rpg-attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rpg-attr{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
 .rpg-attr .v{font-size:1.15rem;font-weight:800}
 .rpg-sheet{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--card2)}
+.pontos-banner{background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:.92rem}
+.vez-banner{background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+.cena-resumo{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.cena-ordem{margin:12px 0}
 
 /* mensagens */
 .chat-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;overflow:hidden;min-height:560px}
@@ -258,7 +272,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .chat-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
 .chat-msgs{flex:1;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:520px;background:var(--card2)}
 .msg{max-width:76%;padding:12px 16px;border-radius:20px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
-.msg.me{align-self:flex-end;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;border:0;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+.msg.me{align-self:flex-end;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;border:0;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 .msg .turno{font-size:.98rem;margin-top:4px}
 .chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);align-items:flex-end}
 .chat-input textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:12px 15px;resize:none;outline:0;min-height:48px;max-height:140px}
@@ -270,7 +284,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .chat-win{pointer-events:auto;position:relative;width:288px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
 .chat-win.sz-mediana{width:328px}
 .chat-win.sz-maior{width:360px}
-.chat-win-head{display:flex;align-items:center;gap:9px;padding:9px 10px;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;cursor:pointer}
+.chat-win-head{display:flex;align-items:center;gap:9px;padding:9px 10px;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;cursor:pointer}
 .chat-win-head .av{width:34px;height:34px;font-size:.78rem;border-width:2px}
 .chat-win-head .grow{flex:1;min-width:0}
 .chat-win-head .nm{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -311,7 +325,7 @@ body.logged-out .chat-dock{display:none}
 .notif+.notif{margin-top:6px}
 .switch{position:relative;width:54px;height:32px;flex:none;border:0;border-radius:999px;background:var(--line);transition:background .2s;padding:0}
 .switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.switch[aria-checked="true"]{background:var(--vio)}
+.switch[aria-checked="true"]{background:#5b21b6}
 .switch[aria-checked="true"]::after{left:26px}
 .set-row{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px dashed var(--line)}
 .set-row:last-child{border-bottom:0}
@@ -388,7 +402,7 @@ body.logged-out .layout .rail{display:none}
     background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);
     border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow);justify-content:space-around}
   .bottomnav button{position:relative;flex:1;border:0;background:none;border-radius:999px;height:50px;display:grid;place-items:center;color:var(--ink2)}
-  .bottomnav button.on{background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff}
+  .bottomnav button.on{background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff}
   .bottomnav .badge{position:absolute;top:4px;right:calc(50% - 20px);background:var(--heart);color:#fff;font-size:.64rem;font-weight:700;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
   .chat-wrap{grid-template-columns:minmax(0,1fr)}
   .chat-list{border-right:0}
@@ -451,7 +465,7 @@ button.page-name:hover{color:var(--vio)}
 .switch-row:hover{background:var(--vio-soft)}
 .switch-row.on{border-color:var(--vio);background:var(--vio-soft)}
 .switch-row .grow{flex:1;min-width:0}
-.switch-row .check{width:28px;height:28px;flex:none;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-weight:800}
+.switch-row .check{width:28px;height:28px;flex:none;border-radius:50%;background:#5b21b6;color:#fff;display:grid;place-items:center;font-weight:800}
 .switch-row .kind{font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--gold-soft);color:var(--gold);vertical-align:2px;margin-left:6px}
 .switch-row .kind.pessoa{background:var(--vio-soft);color:var(--vio)}
 .active-note{display:flex;gap:10px;align-items:center;background:var(--gold-soft);border-radius:16px;padding:12px 16px;font-size:.92rem;margin-bottom:16px;line-height:1.45}
@@ -503,7 +517,7 @@ button.page-name:hover{color:var(--vio)}
 .sc-add-top{height:104px;flex:none;background:var(--vio-soft);background-image:var(--motif);background-position:center;background-size:90px;background-repeat:no-repeat}
 .sc-add-av{position:relative;margin:-22px auto 0}
 .sc-add-av .av{width:46px;height:46px;border-width:3px}
-.sc-plus{position:absolute;right:-2px;bottom:-2px;width:21px;height:21px;border-radius:50%;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;display:grid;place-items:center;font-size:1rem;font-weight:800;border:2px solid var(--card)}
+.sc-plus{position:absolute;right:-2px;bottom:-2px;width:21px;height:21px;border-radius:50%;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;display:grid;place-items:center;font-size:1rem;font-weight:800;border:2px solid var(--card)}
 .sc-add-name{font-size:.8rem;font-weight:700;text-align:center;padding:7px 6px 10px;color:var(--ink)}
 .story-preview{height:210px;border-radius:18px;border:1.5px dashed var(--line);background:var(--card2);overflow:hidden;display:grid;place-items:center}
 .story-preview img{width:100%;height:100%;object-fit:cover}
@@ -511,6 +525,33 @@ button.page-name:hover{color:var(--vio)}
 
 /* ---------- visualizador de story ---------- */
 .story-viewer{position:fixed;inset:0;z-index:300;background:rgba(8,4,20,.97);display:none;align-items:center;justify-content:center}
+/* destaques, cargos e música tema (29 dez 2026) */
+.story-hl-form{padding:12px 16px;border-top:1px solid rgba(255,255,255,.16)}
+.story-hl-form .field{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+.story-hl-form .field::placeholder{color:rgba(255,255,255,.6)}
+.hl-row{display:flex;gap:14px;overflow-x:auto;padding:4px 2px}
+.hl-item{flex:none;width:72px;background:none;border:0;padding:0;cursor:pointer;text-align:center}
+.hl-cover{position:relative;display:block;width:64px;height:64px;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid #5b21b6;background:var(--card2);box-shadow:var(--shadow)}
+.hl-cover img,.hl-cover video,.hl-cover svg{width:100%;height:100%;object-fit:cover;display:block}
+.hl-cover .sc-grad{position:absolute;inset:0}
+.hl-cover .sc-grad p{font-size:.68rem;line-height:1.3;padding:6px;-webkit-line-clamp:3}
+.hl-name{display:block;margin-top:6px;font-size:.78rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl-row.mini .hl-item{width:56px}
+.hl-row.mini .hl-cover{width:48px;height:48px;border-width:2px}
+.hl-row.mini .hl-name{font-size:.72rem}
+.mini-cargo{text-align:left;margin:10px 6px 0}
+.mini-cargo strong{font-size:.92rem}
+.mini-cargo p{margin:2px 0 0;font-size:.85rem;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mini-cargo.open p{-webkit-line-clamp:unset}
+.cargo-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cargo-item strong{font-size:1rem}
+.cargo-item p{margin:4px 0 0;line-height:1.6;color:var(--ink2)}
+.theme-player{margin:10px 6px 2px;text-align:left}
+.tp-bar{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px}
+.tp-play{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#5b21b6;color:#fff;font-size:.95rem;cursor:pointer;line-height:1}
+.tp-name{flex:1;min-width:0;font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-host{flex:none;font-size:.72rem;color:var(--ink2)}
+.theme-player iframe.sp{width:100%;height:80px;border:0;border-radius:12px;margin-top:8px}
 .story-viewer.open{display:flex}
 .story-frame{position:relative;width:min(430px,100vw);height:min(780px,100vh);height:min(780px,100dvh);background:#160b2e;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .story-bars{position:absolute;top:0;left:0;right:0;display:flex;gap:5px;padding:12px 12px 0;z-index:4}
@@ -596,7 +637,10 @@ button.page-name:hover{color:var(--vio)}
       <h3 style="justify-content:center;margin:0" id="miniName">Alex Martins</h3>
       <p class="muted small" id="miniHandle">@alex.turna · Fortaleza, CE</p>
       <p class="small" style="margin:10px 6px 4px" id="miniBio">Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.</p>
+      <div id="miniMusica"></div>
       <div class="row" style="justify-content:center;gap:18px;margin-top:12px" id="miniStats"></div>
+      <div id="miniDestaques" style="margin-top:14px"></div>
+      <div id="miniCargos" style="margin-top:6px"></div>
       <div class="row" style="justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap">
         <button class="btn ghost sm" id="miniSwitch">Trocar de perfil</button>
         <button class="btn sm" data-go="perfil">Ver página</button>
@@ -620,7 +664,7 @@ button.page-name:hover{color:var(--vio)}
       <p class="tiny muted" style="margin-top:10px">Cada personagem é uma página própria, com capa, descrição e turnos dele. Use o seletor para agir como ele.</p>
     </section>
 
-    <section class="card" style="background:linear-gradient(150deg,var(--vio2),var(--vio));color:#fff;border:0">
+    <section class="card" style="background:linear-gradient(150deg,#3b0f7a,#5b21b6);color:#fff;border:0">
       <h3 style="color:var(--gold2)">Frase da sorte</h3>
       <p class="turno" style="margin:0;font-size:1.02rem" id="sorteTxt">“O dado não decide a história. Ele só escolhe onde ela tropeça.”</p>
       <button class="btn gold sm" id="sorteBtn" style="margin-top:14px">Sortear outra</button>
@@ -722,8 +766,13 @@ button.page-name:hover{color:var(--vio)}
           <select class="field" id="newCommCat">
             <option>RPG textual</option><option>Mesa e sistema</option><option>Escrita</option><option>Arte de personagem</option>
           </select>
+          <select class="field" id="newCommTipo" title="Tipo da comunidade">
+            <option value="comunidade">Comunidade comum</option>
+            <option value="mesa_rpg">Mesa de RPG</option>
+          </select>
           <button class="btn" id="createComm">Criar</button>
         </div>
+        <p class="tiny muted" style="margin:10px 0 0">“Mesa de RPG” libera o sistema de mesa: criar mesa, ficha, inventário e XP. Nos outros tipos, o sistema de mesa não aparece.</p>
       </div>
     </section>
 
@@ -754,6 +803,25 @@ button.page-name:hover{color:var(--vio)}
     <section class="view" id="view-mesas">
       <h1 class="section-title">Mesas e sessões</h1>
       <p class="section-sub">Apoio para quem também joga com dado e horário marcado. O centro continua sendo a cena escrita.</p>
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin-top:0">Criar mesa</h3>
+        <p class="small muted" style="margin-top:-6px">A mesa nasce dentro de uma comunidade do tipo <strong>Mesa de RPG</strong> — é lá que o sistema de RPG (ficha, inventário e XP) funciona.</p>
+        <div class="row" style="flex-wrap:wrap">
+          <input class="field grow" id="newMesaName" placeholder="Nome da mesa" style="flex:1;min-width:200px">
+          <select class="field" id="newMesaSystem">
+            <option>Tormenta 20</option><option>D&amp;D 5ª edição</option><option>Outro sistema</option>
+          </select>
+          <select class="field" id="newMesaComm" title="Comunidade Mesa de RPG"></select>
+        </div>
+        <div class="row" style="flex-wrap:wrap;margin-top:8px">
+          <input class="field" id="newMesaWhen" placeholder="Dia e horário (ex.: Sábados, 19h–22h)" style="flex:2;min-width:200px">
+          <label class="small" style="display:flex;flex-direction:column;gap:4px">Vagas
+            <input class="field" type="number" min="1" max="12" id="newMesaTotal" value="4" style="width:80px"></label>
+          <input class="field grow" id="newMesaDesc" placeholder="Descrição curta (opcional)" style="flex:2;min-width:200px">
+          <button class="btn" id="createMesa">Criar mesa</button>
+        </div>
+        <p class="tiny muted" id="mesaCommNote" style="margin:10px 0 0"></p>
+      </div>
       <div id="invitesBox"></div>
       <h2 style="margin:22px 4px 12px;font-size:1.2rem">Mesas com vaga</h2>
       <div class="grid" id="tableGrid"></div>
@@ -1090,7 +1158,17 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
     <div class="story-head">
       <span id="storyWho"></span>
       <div class="grow"><div class="nm" id="storyName"></div><div class="tm" id="storyTime"></div></div>
+      <button class="story-x" id="storyHlBtn" aria-label="Salvar nos destaques" title="Salvar nos destaques" style="font-size:1.05rem">＋</button>
       <button class="story-x" id="storyClose" aria-label="Fechar story">×</button>
+    </div>
+    <div class="story-hl-form" id="storyHlForm" hidden>
+      <input class="field" id="storyHlName" maxlength="30" placeholder="Nome do destaque (ex.: Taverna)">
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn sm" id="storyHlSave">Salvar destaque</button>
+        <button class="btn line sm" id="storyHlCancel">Cancelar</button>
+      </div>
+      <p class="tiny muted" id="storyHlMsg" style="margin:8px 0 0"></p>
+      <div id="storyHlLimit" style="margin-top:8px"></div>
     </div>
     <div class="story-body" id="storyBody"></div>
     <p class="story-cap" id="storyCap"></p>
@@ -1103,12 +1181,12 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 <div class="overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-label="Criar story">
   <div class="modal">
     <div class="modal-head"><h2>Criar story</h2><button class="x" data-close aria-label="Fechar">×</button></div>
-    <p class="small muted" style="margin-bottom:14px">Some em 24 horas. Em demonstração, o story fica só nesta aba.</p>
-    <div class="story-preview" id="storyPreview"><p class="muted small">Escolha uma foto ou escreva um texto.</p></div>
+    <p class="small muted" style="margin-bottom:14px">Foto — some em 24 horas. Story é só imagem, sem música. Em demonstração, o story fica só nesta aba.</p>
+    <div class="story-preview" id="storyPreview"><p class="muted small">Escolha uma foto, ou escreva um texto.</p></div>
     <div class="row" style="flex-wrap:wrap;gap:8px;margin:14px 0">
       <label class="btn line sm" for="storyFile">Escolher foto</label>
       <input type="file" id="storyFile" accept="image/*" hidden>
-      <span class="small muted">A foto é só uma prévia local; nada é enviado.</span>
+      <span class="small muted">A prévia é só local; nada é enviado. Foto até 5 MB.</span>
     </div>
     <label class="lbl" for="storyText">Texto do story</label>
     <textarea class="field" id="storyText" rows="3" maxlength="140" placeholder="Um recado curto para a mesa…" style="width:100%;resize:vertical"></textarea>
@@ -1290,6 +1368,7 @@ function renderActiveIdentity(){
   var fi=$("#feedIdentity"); if(fi)fi.textContent="agindo como "+idn.name+(idn.kind==="pessoa"?" (você)":"");
   var bn=$('.bottomnav [data-nav="perfil"]');
   if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm");
+  renderMiniMusica(); renderMiniDestaques(); renderMiniCargos();
 }
 function switchProfile(id,quiet){
   if(myProfiles().indexOf(id)<0)return;
@@ -1326,7 +1405,7 @@ var COMMUNITIES=[
  {id:"c1",name:"Turnos Longos & Café Frio",cat:"RPG textual",members:"12,4 mil",scene:"biblioteca",joined:true,desc:"Para quem escreve cena extensa sem medo: turno em foto, parágrafo generoso e resposta no mesmo capricho. Sem limite de caracteres, nunca."},
  {id:"c2",name:"Cenas Abertas — Fantasia",cat:"RPG textual",members:"8,1 mil",scene:"floresta",joined:true,desc:"Poste a foto, comece a cena e deixe a porta aberta. Quem chegar, continua. Fantasia sombria, alta fantasia e tudo entre uma e outra."},
  {id:"c3",name:"RPG Textual Brasil",cat:"RPG textual",members:"21,7 mil",scene:"cidade",joined:false,desc:"A comunidade-mãe do textual em português: procura de parceiro de cena, divulgação de personagens e arquivo de cenas clássicas."},
- {id:"c4",name:"Mesas com Vaga",cat:"Mesa e sistema",members:"5,9 mil",scene:"taverna",joined:true,desc:"Mestre procurando jogador e jogador procurando mesa, com sistema, dia e horário no título. Sem enrolação."},
+ {id:"c4",name:"Mesas com Vaga",cat:"Mesa e sistema",tipo:"mesa_rpg",members:"5,9 mil",scene:"taverna",joined:true,desc:"Mestre procurando jogador e jogador procurando mesa, com sistema, dia e horário no título. Sem enrolação."},
  {id:"c5",name:"Fichas, Mapas e Bastidores",cat:"Mesa e sistema",members:"3,2 mil",scene:"castelo",joined:false,desc:"Ficha bonita, mapa desenhado à mão, trilha da sessão e o que mais acontece fora da cena."},
  {id:"c6",name:"Arte de Personagem",cat:"Arte de personagem",members:"9,6 mil",scene:"castelo",joined:false,desc:"Retrato, referência visual e encomenda de arte para o seu personagem ganhar rosto."},
  {id:"c7",name:"Oficina de Escrita de Cena",cat:"Escrita",members:"4,4 mil",scene:"biblioteca",joined:false,desc:"Diálogo que soa gente, descrição sem travar a cena e como escrever turno longo sem cansar quem lê."}
@@ -1338,6 +1417,8 @@ var POSTS=[
   title:"A chave que não devia existir",
   text:"A chuva tinha parado havia uma hora, mas o Cais Quebrado ainda cheirava a madeira molhada e peixe frito. Seraphine escolheu a mesa do fundo, a única de onde se via a porta e a janela ao mesmo tempo, e pediu a sopa que ninguém pede — a da casa, a que o cozinheiro faz para si e finge que não existe no cardápio.\n\nEla comeu devagar, de luvas tiradas e espada encostada na parede, como quem não espera problema. Era mentira, e dos dois tipos: ela esperava problema, e o problema, se tivesse juízo, também estava esperando por ela. No bolso interno do casaco, contra as costelas, a chave-mestra das docas pesava mais do que qualquer chave deveria pesar. Onze anos de porto cabiam naquele pedaço de ferro. Onze anos, um incêndio e um julgamento de vinte minutos.\n\n“Você está no meu lugar.”\n\nA voz veio de cima, educada demais para a hora. Seraphine não levantou os olhos da sopa. Levantou a colher, soprou, provou, e só então respondeu, no mesmo tom de quem comenta o tempo:\n\n“Então sente em outro. A cidade inteira sentou em outro lugar quando foi a minha vez.”\n\nEla finalmente olhou. E o que quer que esperasse encontrar de pé ao lado da mesa — um guarda, um cobrador, um fantasma — não era aquilo. A colher parou no meio do caminho. Pela primeira vez em três anos de exílio, Seraphine Vale ficou sem a próxima frase pronta.\n\n[Cena aberta — pode entrar como quem chegou, como quem observava do balcão ou como quem acabou de reconhecer a capitã exilada. Turno longo, sem pressa.]",
   tags:["#cena-aberta","#fantasia-sombria","#turno-longo"],likes:84,liked:false,saved:false,shares:6,
+  resumo:"Seraphine Vale, capitã exilada, voltou ao Cais Quebrado com a chave-mestra das docas no bolso — e alguém sentou no lugar dela. Rowan observava do balcão; Yuna desceu do mezanino atrás do mapa que a chave abre.",
+  ordem:[{key:"c:seraphine"},{key:"c:rowan"},{key:"c:yuna"}],vez:"c:rowan",
   comments:[
    {author:"me",charId:"rowan",time:"há 21 min",text:"Rowan estava no balcão havia tempo suficiente para a cerveja esquentar, o que, no Cais Quebrado, era quase um recorde pessoal. Ele tinha reconhecido a capitã no instante em que ela entrou — não pelo rosto, que o exílio tinha afiado, mas pelo jeito de escolher mesa: costas para a parede, olho na porta, mão livre. Gente assim não aposenta. Gente assim só muda de campo de batalha.\n\nEle não pretendia se meter. Pretendia, como sempre, terminar a cerveja morna e sair pela porta dos fundos antes que o passado de alguém resolvesse cobrar entrada. Mas então a voz educada demais falou, a colher parou no ar, e Rowan cometeu o erro que cometia desde os dezesseis anos: ficou curioso em voz alta.\n\n“Capitã.” Ele levantou o copo, só um pouco, como quem brinda a um naufrágio antigo. “Se a senhora veio devolver alguma coisa, cheguei na hora errada. Se veio cobrar, cheguei na hora certa. Posso sentar, ou prefere que eu continue fingindo que não vi a chave?”"},
    {author:"marina",charId:"yuna",time:"há 9 min",text:"Do mezanino, onde o dono guardava as caixas que oficialmente não existiam, Yuna abaixou o binóculo de latão e sorriu para ninguém. Três anos procurando a chave-mestra das docas, e a chave entrava sozinha numa taverna, pedia sopa e ainda arrumava conversa.\n\nEla desceu as escadas devagar, contando os degraus como quem conta nuvens antes da tempestade, e parou a uma distância educada da mesa do fundo. “Não vim pela chave”, mentiu, com o chapéu nas mãos. “Vim pelo mapa que ela abre. Mas aceito a sopa primeiro, se a capitã não se importar com companhia que chega pelo telhado.”"}
@@ -1346,6 +1427,8 @@ var POSTS=[
   title:"Caixa nº 4.096 — sonhadora desconhecida",
   text:"O Arquivo Municipal fecha às dezoito horas. A ala de Lyra abre às vinte e duas, quando o prédio já esqueceu que tem um andar a mais.\n\nNaquela noite, a caixa 4.096 estava no lugar errado. Lyra sabia porque ela mesma tinha um sistema: sonhos de luto na prateleira de baixo, sonhos de voo perto da janela, sonhos que se repetem com a etiqueta virada para a parede. A 4.096 era de voo — ela lembrava da etiqueta, da palavra única que tinha escrito nela meses atrás: “telhado”. Mas a caixa estava na prateleira dos sonhos que se repetem, com a etiqueta virada para a parede, e ainda morna, como se alguém a tivesse segurado havia pouco.\n\nLyra não abriu. Arquivista que se preza primeiro registra a anomalia. Ela pegou o caderno de ocorrências, escreveu a data, a hora, o número da caixa — e parou com a caneta no ar, porque do outro lado da prateleira, entre um sonho de casamento e um de queda livre, alguém tinha acabado de respirar.\n\n“Arquivo fecha às dezoito”, ela disse para o escuro, com a calma de quem já tinha ensaiado essa frase para fantasmas piores. “Quem fica depois do horário precisa assinar o livro. E deixar um sonho como garantia.”",
   tags:["#urbano-fantastico","#misterio-lento","#cena-aberta"],likes:57,liked:true,saved:true,shares:3,
+  resumo:"Lyra encontrou a caixa 4.096 no lugar errado — um sonho de voo na prateleira dos sonhos que se repetem, ainda morno. Alguém respirou do outro lado da prateleira. Elias veio devolver um sonho de farol apagado.",
+  ordem:[{key:"c:lyra"},{key:"c:elias"}],vez:"c:lyra",
   comments:[
    {author:"theo",charId:"elias",time:"há 1 h",text:"Elias assinou o livro. Nome, hora, e no campo “motivo da visita” escreveu, com a letra caprichada de quem preencheu formulário por quarenta anos: “devolução”. Depois tirou do bolso um envelope pardo, gasto nas bordas, e colocou sobre o balcão como quem coloca uma arma descarregada.\n\n“Sonhei com um farol apagado durante dezenove anos”, ele disse. “Ontem à noite, pela primeira vez, o farol acendeu. Vim devolver o sonho antes que ele mude de ideia — e perguntar, se a senhorita me permite, quem é que cataloga os sonhos de quem trabalha aqui.”"}
   ]},
@@ -1367,11 +1450,11 @@ var POSTS=[
 ];
 
 var TABLES=[
- {id:"t1",name:"O Porto Afogado",system:"Sistema leve, foco em interpretação",when:"Sábados, 19h–22h",master:"Rafael Nogueira",filled:3,total:5,tags:["fantasia sombria","turno entre sessões"],applied:false},
+ {id:"t1",name:"O Porto Afogado",system:"Sistema leve, foco em interpretação",when:"Sábados, 19h–22h",master:"Rafael Nogueira",comm:"c4",filled:3,total:5,tags:["fantasia sombria","turno entre sessões"],applied:false},
  {id:"t2",name:"Arquivo dos Sonhos",system:"Investigação urbana",when:"Quartas, 20h–22h30",master:"Lívia Prado",filled:4,total:5,tags:["mistério","iniciante bem-vindo"],applied:false},
  {id:"t3",name:"Céus de Vesskar",system:"Aventura e exploração",when:"Domingos, 15h–18h",master:"Marina Sales",filled:2,total:4,tags:["dirigível","cena escrita"],applied:false},
  {id:"t4",name:"O Farol Apagado",system:"Noir, um caso por arco",when:"Sextas, 21h–23h",master:"Theo Almeida",filled:5,total:6,tags:["investigação","18+"],applied:false},
- {id:"t5",name:"A Taverna do Dado Cansado",system:"Tormenta 20, mesa do Alex",when:"Sábados, 15h–18h",master:"Alex Martins",filled:3,total:4,tags:["tormenta 20","iniciante bem-vindo"],applied:false}
+ {id:"t5",name:"A Taverna do Dado Cansado",system:"Tormenta 20, mesa do Alex",when:"Sábados, 15h–18h",master:"Alex Martins",comm:"c4",filled:3,total:4,tags:["tormenta 20","iniciante bem-vindo"],applied:false}
 ];
 var EVENTS=[
  {id:"e1",day:"03",mon:"jan",title:"Sessão 12 — O Porto Afogado",where:"Online, voz + cena escrita",when:"sábado, 19h",rsvp:null},
@@ -1398,6 +1481,7 @@ var CHATS=[
    {me:true,text:"Imagina. Termina o turno com gesto incompleto e a cena anda sozinha."}]}
 ];
 var NOTIFS=[
+ {id:"n0",person:"livia",text:"passou a vez para você na cena “A chave que não devia existir”.",time:"há 9 min",unread:true,go:"feed"},
  {id:"n1",person:"livia",text:"continuou sua cena “Caixa nº 4.096” como Seraphine Vale.",time:"há 12 min",unread:true,go:"feed"},
  {id:"n2",person:"theo",text:"comentou no seu turno como Capitão Elias Prado.",time:"há 1 h",unread:true,go:"feed"},
  {id:"n3",person:"rafael",text:"convidou você para a mesa Arquivo dos Sonhos.",time:"há 3 h",unread:true,go:"mesas"},
@@ -1421,14 +1505,34 @@ var STORY_GRADS=[
 ];
 var STORIES=[
  {author:"me",items:[
-   {kind:"text",text:"Sessão de sábado confirmada. Quem vai mestrar?",bg:0,time:"há 2 h"}]},
+   {kind:"text",text:"Sessão de sábado confirmada. Quem vai mestrar?",bg:0,time:"há 2 h",ageH:2}]},
  {author:"livia",items:[
-   {kind:"text",text:"A taverna abre às 20h. Tragam fichas e tragam fome de cena.",bg:1,time:"há 4 h"},
-   {kind:"scene",scene:"taverna",caption:"Mesa de hoje: o salão já está arrumado.",time:"há 5 h"}]},
+   {kind:"text",text:"A taverna abre às 20h. Tragam fichas e tragam fome de cena.",bg:1,time:"há 4 h",ageH:4},
+   {kind:"scene",scene:"taverna",caption:"Mesa de hoje: o salão já está arrumado.",time:"há 5 h",ageH:5}]},
  {author:"rowan",items:[
-   {kind:"scene",scene:"floresta",caption:"A estrada para o norte está aberta. Quem vem?",time:"há 1 h"},
-   {kind:"text",text:"Devo dinheiro em metade das tavernas da costa. Na outra metade, me devem.",bg:2,time:"há 3 h"}]}
+   {kind:"scene",scene:"floresta",caption:"A estrada para o norte está aberta. Quem vem?",time:"há 1 h",ageH:1},
+   {kind:"text",text:"Devo dinheiro em metade das tavernas da costa. Na outra metade, me devem.",bg:2,time:"há 3 h",ageH:3}]}
 ];
+/* Story (só foto) some em 24 horas (regra do usuário, 29 dez 2026). Sem vídeo e sem música: o Mesa Viva não tem parceria de licenciamento igual ao Facebook, então story é só imagem.
+   Cada item carrega `ts` (quando foi publicado); sem `ts`, usa `ageH`
+   (horas de idade da semente). Na demonstração, item com mais de 24h
+   some da fileira e do visualizador. No backend, a exclusão real é
+   expiração do objeto no R2 (lifecycle) + limpeza agendada das linhas. */
+var STORY_TTL_MS=24*3600*1000;
+STORIES.forEach(function(g){g.items.forEach(function(it){
+  if(!it.ts)it.ts=Date.now()-(it.ageH||0)*3600*1000;
+});});
+function storyExpired(it){return Date.now()-(it.ts||0)>STORY_TTL_MS}
+function storyExpiresIn(it){
+  var left=STORY_TTL_MS-(Date.now()-(it.ts||0));
+  if(left<=0)return "expirado";
+  var h=Math.floor(left/3600000), m=Math.round((left-h*3600000)/60000);
+  return h>0?("expira em "+h+"h"+(m>0?" "+m+"min":"")):("expira em "+m+"min");
+}
+function pruneStories(){
+  STORIES.forEach(function(g){g.items=g.items.filter(function(it){return !storyExpired(it)})});
+  for(var i=STORIES.length-1;i>=0;i--)if(!STORIES[i].items.length)STORIES.splice(i,1);
+}
 var TESTIMONIALS=[
  {person:"bia",time:"ontem",text:"O Alex é o parceiro de cena que todo mundo procura: turno longo, caprichado, e sempre deixa a bola do seu lado da quadra. Escrever com ele fez minha personagem crescer mais em um mês do que em um ano de turno curto.",approved:true},
  {person:"rafael",time:"há 1 semana",text:"Mestro para ele há meses e digo sem medo: é o jogador que lê o turno dos outros inteiro, lembra dos detalhes e devolve cena melhor do que recebeu. Mesa com Alex não morre.",approved:true}
@@ -1485,6 +1589,171 @@ function myCharOptions(sel){
   });
   return opts;
 }
+/* ---------- RPG textual: resumo, ordem de turnos e vez da cena ---------- */
+// A cena é um post; cada comentário é o próximo turno. Regras iguais
+// às do servidor (backend/schema-textual.sql, Worker: handleGetCena):
+// só o DONO da cena define a ordem e edita o resumo (máx. 500
+// caracteres); só o dono passa a vez, e postar o turno NÃO avança a
+// vez. Sem ordem, a cena é aberta (qualquer um continua quando quiser).
+// Em demonstração tudo vive só na memória da aba; BACKEND: quando
+// API_BASE ligar, trocar por GET /api/posts/:id/cena,
+// PATCH /api/posts/:id/cena/resumo, POST /api/posts/:id/cena/ordem
+// e POST /api/posts/:id/cena/vez.
+function cenaParticipants(post){
+  var seen={}, out=[];
+  function add(author,charId){
+    var key=charId?("c:"+charId):("p:"+author);
+    if(seen[key])return; seen[key]=1;
+    out.push({key:key,charId:charId||null,person:author});
+  }
+  add(post.author,post.charId);
+  (post.comments||[]).forEach(function(cm){add(cm.author,cm.charId);});
+  return out;
+}
+function cenaKeyLabel(key){
+  if(key.indexOf("c:")===0){var ch=charById(key.slice(2)); if(ch)return ch.name;}
+  if(key.indexOf("p:")===0){var p=personOf(key.slice(2)); if(p)return p.name;}
+  return key;
+}
+function cenaKeyIsMine(key){
+  if(key.indexOf("c:")===0){var ch=charById(key.slice(2)); return !!ch&&ch.owner==="me";}
+  if(key.indexOf("p:")===0)return key.slice(2)==="me";
+  return false;
+}
+function cenaHTML(post){
+  var ordem=post.ordem||[], vez=post.vez||null, isOwner=post.author==="me";
+  var h="";
+  if(vez&&cenaKeyIsMine(vez)){
+    h+='<div class="vez-banner">🎲 <strong>É a sua vez de postar nesta cena.</strong> O dono da cena passou a vez para você — continue quando estiver pronto.</div>';
+  }
+  if(post.resumo){
+    h+='<div class="cena-resumo"><div class="row" style="justify-content:space-between;gap:8px;align-items:center"><strong>Resumo da cena</strong>'
+      +(isOwner?'<button class="chip" data-cena-resumo-edit>Editar resumo</button>':"")
+      +'</div><p class="small" style="margin:6px 0 0">'+esc(post.resumo)+"</p></div>";
+  }else if(isOwner){
+    h+='<div class="cena-resumo"><div class="row" style="justify-content:space-between;gap:8px;align-items:center"><strong>Resumo da cena</strong>'
+      +'<button class="chip" data-cena-resumo-edit>Adicionar resumo</button></div>'
+      +'<p class="small muted" style="margin:6px 0 0">Nenhum resumo ainda. Escreva duas linhas para quem entrar no meio da história.</p></div>';
+  }
+  if(ordem.length){
+    h+='<div class="cena-ordem"><span class="tiny muted" style="font-weight:700">ORDEM DE TURNOS</span>'
+      +'<div class="row" style="gap:7px;flex-wrap:wrap;margin-top:6px">'
+      +ordem.map(function(o,i){
+          return '<span class="chip'+(o.key===vez?" gold":"")+'">'+(i+1)+". "+esc(cenaKeyLabel(o.key))+(o.key===vez?" · com a vez":"")+"</span>";
+        }).join("")+"</div></div>";
+  }
+  if(isOwner){
+    h+='<div style="margin:10px 0 4px"><div class="row" style="gap:8px;flex-wrap:wrap">'
+      +'<button class="btn sm line" data-cena-ordem-edit>Definir ordem de turnos</button>'
+      +(ordem.length?'<button class="btn sm" data-cena-vez>Passar a vez</button>':"")
+      +'</div>'
+      +'<div data-cena-ordem-box style="display:none;margin-top:10px"></div>'
+      +'<div data-cena-resumo-box style="display:none;margin-top:10px"></div></div>';
+  }
+  return h;
+}
+function refreshPostEl(post){
+  var el=document.querySelector('[data-post="'+post.id+'"]');
+  if(!el)return;
+  var tmp=document.createElement("div");
+  tmp.innerHTML=postHTML(post);
+  var fresh=tmp.firstChild;
+  el.parentNode.replaceChild(fresh,el);
+  bindPost(fresh,post);
+}
+function cenaPassarVez(post){
+  var ordem=(post.ordem||[]).map(function(o){return o.key;});
+  if(!ordem.length){toast("Defina a ordem de turnos primeiro.");return;}
+  var idx=ordem.indexOf(post.vez||null);
+  var next=ordem[(idx+1)%ordem.length];
+  post.vez=next;
+  if(cenaKeyIsMine(next)){
+    toast("Vez passada para você: é a sua vez nesta cena.");
+  }else{
+    toast("Vez passada para "+cenaKeyLabel(next)+".");
+  }
+  refreshPostEl(post);
+}
+function renderCenaOrdemEditor(box,post){
+  var parts=cenaParticipants(post);
+  var ordem=(post.ordem||[]).map(function(o){return o.key;});
+  var ordered=ordem.concat(parts.map(function(p){return p.key;}).filter(function(k){return ordem.indexOf(k)<0;}));
+  var inOrdem={}; ordem.forEach(function(k){inOrdem[k]=1;});
+  box.innerHTML='<p class="small muted" style="margin:0 0 8px">Marque quem entra na rodada e use as setas para ordenar. Sem ordem, a cena fica aberta — qualquer um continua quando quiser.</p>'
+    +ordered.map(function(k){
+        return '<div class="row" data-cena-ordem-row="'+k+'" style="gap:8px;align-items:center;margin-bottom:6px">'
+          +'<input type="checkbox" data-cena-ordem-check="'+k+'"'+(inOrdem[k]?" checked":"")+' aria-label="Incluir '+esc(cenaKeyLabel(k))+' na ordem">'
+          +'<span class="grow" style="flex:1">'+esc(cenaKeyLabel(k))+"</span>"
+          +'<button class="chip" data-cena-ordem-up="'+k+'" aria-label="Subir '+esc(cenaKeyLabel(k))+'">↑</button>'
+          +'<button class="chip" data-cena-ordem-down="'+k+'" aria-label="Descer '+esc(cenaKeyLabel(k))+'">↓</button></div>';
+      }).join("")
+    +'<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" data-cena-ordem-save>Salvar ordem</button>'
+    +'<button class="btn sm line" data-cena-ordem-clear>Limpar ordem</button></div>'
+    +'<p class="tiny muted" style="margin:8px 0 0">BACKEND: quando API_BASE ligar, trocar por POST /api/posts/:id/cena/ordem.</p>';
+  $$("[data-cena-ordem-up]",box).forEach(function(b){b.addEventListener("click",function(){
+    var row=b.closest("[data-cena-ordem-row]");
+    var prev=row.previousElementSibling;
+    if(prev&&prev.hasAttribute("data-cena-ordem-row"))row.parentNode.insertBefore(row,prev);
+  });});
+  $$("[data-cena-ordem-down]",box).forEach(function(b){b.addEventListener("click",function(){
+    var row=b.closest("[data-cena-ordem-row]");
+    var next=row.nextElementSibling;
+    if(next&&next.hasAttribute("data-cena-ordem-row"))row.parentNode.insertBefore(next,row);
+  });});
+  $$("[data-cena-ordem-save]",box).forEach(function(b){b.addEventListener("click",function(){
+    var keys=$$("[data-cena-ordem-row]",box).map(function(row){
+      var k=row.getAttribute("data-cena-ordem-row");
+      var cb=$('[data-cena-ordem-check="'+k+'"]',box);
+      return cb&&cb.checked?k:null;
+    }).filter(function(k){return k;});
+    post.ordem=keys.map(function(k){return {key:k};});
+    if(!post.vez||keys.indexOf(post.vez)<0)post.vez=keys.length?keys[0]:null;
+    toast(keys.length?"Ordem de turnos salva.":"Ordem limpa — a cena volta a ser aberta.");
+    refreshPostEl(post);
+  });});
+  $$("[data-cena-ordem-clear]",box).forEach(function(b){b.addEventListener("click",function(){
+    post.ordem=[]; post.vez=null;
+    toast("Ordem limpa — a cena volta a ser aberta.");
+    refreshPostEl(post);
+  });});
+}
+function bindCena(el,post){
+  $$("[data-cena-resumo-edit]",el).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){
+      var box=$("[data-cena-resumo-box]",el); if(!box)return;
+      if(box.style.display!=="none"){box.style.display="none";box.innerHTML="";return;}
+      box.style.display="block";
+      box.innerHTML='<label class="lbl">Resumo da cena (máx. 500 caracteres)</label>'
+        +'<textarea class="field" data-cena-resumo-text rows="3" maxlength="500" style="width:100%">'+esc(post.resumo||"")+"</textarea>"
+        +'<div class="row" style="margin-top:8px;gap:8px;align-items:center"><button class="btn sm" data-cena-resumo-save>Salvar resumo</button>'
+        +'<button class="btn sm line" data-cena-resumo-cancel>Cancelar</button>'
+        +'<span class="tiny muted" data-cena-resumo-count>'+(post.resumo||"").length+"/500</span></div>"
+        +'<p class="tiny muted" style="margin:8px 0 0">BACKEND: quando API_BASE ligar, trocar por PATCH /api/posts/:id/cena/resumo.</p>';
+      var ta=$("[data-cena-resumo-text]",box);
+      ta.addEventListener("input",function(){var c=$("[data-cena-resumo-count]",box); if(c)c.textContent=ta.value.length+"/500";});
+      $("[data-cena-resumo-save]",box).addEventListener("click",function(){
+        post.resumo=ta.value.trim().slice(0,500);
+        toast("Resumo da cena salvo."); refreshPostEl(post);
+      });
+      $("[data-cena-resumo-cancel]",box).addEventListener("click",function(){box.style.display="none";box.innerHTML="";});
+      ta.focus();
+    });
+  });
+  $$("[data-cena-ordem-edit]",el).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){
+      var box=$("[data-cena-ordem-box]",el); if(!box)return;
+      if(box.style.display!=="none"){box.style.display="none";box.innerHTML="";return;}
+      box.style.display="block";
+      renderCenaOrdemEditor(box,post);
+    });
+  });
+  $$("[data-cena-vez]",el).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){cenaPassarVez(post);});
+  });
+}
 function postHTML(post){
   var scene=post.scene?'<div class="scene">'+sceneSVG(post.scene,post.sceneCap||"Foto da cena")
     +(post.sceneCap?'<span class="cap">'+esc(post.sceneCap)+"</span>":"")+"</div>":"";
@@ -1493,6 +1762,7 @@ function postHTML(post){
     +(post.repostBy?'<div class="repost-note">'+icon("share",17)+" "+esc(post.repostBy)+" repostou</div>":"")
     +'<div class="post-in">'+authorBlock(post.author,post.charId,post.time,post.comm)
     +(post.title?'<h2 class="post-title">'+esc(post.title)+"</h2>":"")
+    +cenaHTML(post)
     +scene
     +'<div class="turno">'+paras(post.text)+"</div>"+tags
     +'<div class="post-stats"><span data-stat-likes>'+post.likes+" curtidas</span><span>"+post.comments.length+(post.comments.length===1?" continuação de cena":" continuações de cena")+"</span><span>"+post.shares+" compartilhamentos</span></div>"
@@ -1540,6 +1810,7 @@ function bindPost(el,post){
     bindCommentButtons(el);
     ta.value=""; toast("Continuação publicada. A cena segue viva.");
   });
+  bindCena(el,post);
   bindCommentButtons(el);
   bindOpeners(el);
 }
@@ -1604,7 +1875,7 @@ function renderFeed(){
 function publishPost(data){
   var post={id:"p"+Date.now(),author:"me",charId:data.charId||null,comm:data.comm||null,time:"agora",
     scene:data.scene||null,sceneCap:data.sceneCap||"",title:data.title||"",text:data.text,
-    tags:data.tags||[],likes:0,liked:false,saved:false,shares:0,comments:[]};
+    tags:data.tags||[],likes:0,liked:false,saved:false,shares:0,comments:[],resumo:"",ordem:[],vez:null};
   POSTS.unshift(post); feedFilter="tudo"; renderFeedFilters(); renderFeed();
   showView("feed"); window.scrollTo({top:0,behavior:"smooth"});
   toast("Publicado. Sem corte, sem limite — do tamanho que você escreveu.");
@@ -1680,7 +1951,9 @@ function renderCommunities(){
   var list=COMMUNITIES.filter(function(c){return commFilter==="todas"||c.cat===commFilter});
   $("#commGrid").innerHTML=list.map(function(c){
     return '<article class="card comm-card"><div class="comm-banner">'+sceneSVG(c.scene,c.name)+"</div>"
-      +'<div class="comm-body"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip">'+esc(c.cat)+'</span><span class="tiny muted">'+c.members+" membros</span></div>"
+      +'<div class="comm-body"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip">'+esc(c.cat)+'</span>'
+      +(c.tipo==="mesa_rpg"?'<span class="chip gold">Mesa de RPG</span>':"")
+      +'<span class="tiny muted">'+c.members+" membros</span></div>"
       +"<h3 style=\"margin:0\">"+esc(c.name)+"</h3><p class=\"small muted\">"+esc(c.desc)+"</p><div class=\"sp\"></div>"
       +'<div class="row" style="gap:8px"><button class="btn sm" data-open-comm="'+c.id+'">Entrar e ler</button>'
       +'<button class="btn sm '+(c.joined?"ghost":"line")+'" data-join="'+c.id+'">'+(c.joined?"Membro ✓":"Participar")+"</button></div>"
@@ -1702,9 +1975,14 @@ function openCommunity(id){
     '<button class="chip" data-go="comunidades">← Comunidades</button>'
     +'<article class="card" style="padding:0;overflow:hidden;margin:14px 0 18px"><div style="height:190px">'+sceneSVG(c.scene,c.name)+"</div>"
     +'<div style="padding:22px"><div class="row" style="flex-wrap:wrap;gap:10px"><h1 class="section-title" style="margin:0">'+esc(c.name)+"</h1>"
-    +'<span class="chip">'+esc(c.cat)+'</span><span class="chip gold">'+c.members+' membros</span><span style="flex:1"></span>'
+    +'<span class="chip">'+esc(c.cat)+'</span>'
+    +(c.tipo==="mesa_rpg"?'<span class="chip gold">Mesa de RPG</span>':"")
+    +'<span class="chip gold">'+c.members+' membros</span><span style="flex:1"></span>'
     +'<button class="btn '+(c.joined?"ghost":"")+'" id="commJoinBtn">'+(c.joined?"Membro ✓":"Participar")+"</button></div>"
     +'<p class="muted" style="margin-top:10px;max-width:70ch">'+esc(c.desc)+"</p>"
+    +(c.tipo==="mesa_rpg"
+      ?'<p class="small" style="margin-top:10px">🎲 Comunidade do tipo <strong>Mesa de RPG</strong>: aqui o sistema de mesa é liberado — criar mesa, ficha, inventário e XP.</p>'
+      :'<p class="small muted" style="margin-top:10px">O sistema de mesa (criar mesa, ficha, inventário e XP) é exclusivo das comunidades do tipo <strong>Mesa de RPG</strong>.</p>')
     +'<p class="small muted" style="margin-top:10px">Regras da casa: turno do outro é sagrado · cena fechada se marca no título · nada de apagar continuação alheia.</p>'
     +"</div></article>"
     +'<div class="card" style="margin-bottom:18px"><div class="composer">'+avatar(ME.name,ME.color)
@@ -1731,10 +2009,26 @@ function openCommunity(id){
 $("#createComm").addEventListener("click",function(){
   var name=$("#newCommName").value.trim();
   if(!name){toast("Dê um nome à comunidade.");return}
-  var c={id:"c"+Date.now(),name:name,cat:$("#newCommCat").value,members:"1",scene:"floresta",joined:true,
+  var c={id:"c"+Date.now(),name:name,cat:$("#newCommCat").value,tipo:$("#newCommTipo").value,members:"1",scene:"floresta",joined:true,
     desc:"Comunidade recém-criada por você. Edite a descrição, escolha um tema em HTML/CSS e convide a primeira mesa."};
   COMMUNITIES.unshift(c); $("#newCommName").value=""; commFilter="todas";
   renderCommunities(); toast("Comunidade “"+name+"” criada. Você é a moderação.");
+});
+$("#createMesa").addEventListener("click",function(){
+  var name=$("#newMesaName").value.trim();
+  if(!name){toast("Dê um nome à mesa.");return}
+  var commId=$("#newMesaComm").value;
+  var comm=commById(commId);
+  if(!comm||comm.tipo!=="mesa_rpg"){toast("Escolha uma comunidade do tipo Mesa de RPG.");return}
+  var total=parseInt($("#newMesaTotal").value,10);
+  if(isNaN(total)||total<1)total=4; total=Math.min(12,total);
+  var system=$("#newMesaSystem").value;
+  var t={id:"t"+Date.now(),name:name,system:system,when:$("#newMesaWhen").value.trim()||"A combinar",master:ME.name,comm:commId,filled:0,total:total,tags:[system.toLowerCase()],applied:false,
+    desc:$("#newMesaDesc").value.trim()};
+  TABLES.unshift(t);
+  $("#newMesaName").value=""; $("#newMesaWhen").value=""; $("#newMesaDesc").value="";
+  renderTables();
+  toast("Mesa “"+name+"” criada dentro de "+comm.name+". Você é o mestre — ative o RPG no painel abaixo quando quiser.");
 });
 
 /* ---------- personagens ---------- */
@@ -1812,8 +2106,8 @@ function targetInfo(){
 }
 function tabsFor(info){
   if(info.kind==="char")return [["publicacoes","Publicações"],["descricao","Descrição"],["ficha","Ficha"],["relacoes","Relações"],["notas","Notas"]];
-  if(info.kind==="person")return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["conquistas","Conquistas"],["notas","Notas"]];
-  return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["conquistas","Conquistas"],["recados","Recados"],["depoimentos","Depoimentos"],["notas","Notas"]];
+  if(info.kind==="person")return [["publicacoes","Publicações"],["descricao","Sobre"],["destaques","Destaques"],["personagens","Personagens"],["conquistas","Conquistas"],["notas","Notas"]];
+  return [["publicacoes","Publicações"],["descricao","Sobre"],["destaques","Destaques"],["personagens","Personagens"],["conquistas","Conquistas"],["recados","Recados"],["depoimentos","Depoimentos"],["notas","Notas"]];
 }
 function introLine(ic,label,value){
   return '<div class="intro-line"><span class="ic">'+icon(ic,17)+'</span><div><small>'+esc(label)+"</small>"+value+"</div></div>";
@@ -1925,6 +2219,7 @@ function descricaoHTML(info){
       +"</div>"
       +'<div class="page-col">'
       +'<section class="card desc-card"><h3>Habilidades</h3>'+abilitiesHTML(c)+"</section>"
+      +cargosHTML(c)
       +'<section class="card desc-card"><h3>Relações</h3>'+relationsHTML(c)
       +'<button class="btn ghost sm" data-ptab-jump="relacoes" style="margin-top:12px">Abrir aba de relações</button></section>'
       +'<section class="card desc-card"><h3>Ficha rápida</h3>'+fichaHTML(c)
@@ -2044,6 +2339,19 @@ function renderCurrentProfile(){
   }else if(profileTab==="notas"){
     body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
       +'<div class="page-col">'+notasHTML(info)+"</div></div>";
+  }else if(profileTab==="destaques"){
+    var hlOwner=info.kind==="me"?"me":profileTarget.id;
+    var hl=highlightsOf(hlOwner);
+    body='<section class="card" style="margin-top:18px"><h3>Destaques</h3>'
+      +'<p class="small muted" style="margin-bottom:14px">Stories salvos antes de expirarem. No máximo '+HIGHLIGHTS_MAX+' por perfil — a foto fica guardada, mesmo depois das 24h do story.</p>'
+      +(hl.length?'<div class="hl-row">'+hl.map(function(h){
+          return '<button class="hl-item" data-hl-open="'+h.id+'" aria-label="Abrir destaque '+esc(h.nome)+'"><span class="hl-cover">'+storyCover(h.capa)+'</span><span class="hl-name">'+esc(h.nome)+"</span></button>";
+        }).join("")+"</div>"
+        :'<p class="muted small">Nenhum destaque ainda. Abra um story seu e toque em ＋ para salvar.</p>')
+      +(info.ownerMe&&hl.length?'<div style="margin-top:14px">'+hl.map(function(h){
+          return '<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px"><span class="small">'+esc(h.nome)+'</span><button class="btn line sm" data-hl-del2="'+h.id+'">Remover destaque</button></div>';
+        }).join("")+"</div>":"")
+      +"</section>";
   }else if(profileTab==="conquistas"){
     body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
       +'<div class="page-col">'+badgesHTML(info)+"</div></div>";
@@ -2082,6 +2390,20 @@ function renderCurrentProfile(){
   $$("[data-use-char]",$("#view-perfil")).forEach(function(b){
     b.addEventListener("click",function(){switchProfile(b.getAttribute("data-use-char"))});
   });
+  $$("[data-hl-open]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){
+      openHighlight(info.kind==="me"?"me":profileTarget.id,b.getAttribute("data-hl-open"));
+    });
+  });
+  $$("[data-hl-del2]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){
+      var key=info.kind==="me"?"me":profileTarget.id;
+      HIGHLIGHTS[key]=highlightsOf(key).filter(function(x){return x.id!==b.getAttribute("data-hl-del2")});
+      saveHighlights(); renderMiniDestaques(); renderCurrentProfile();
+      toast("Destaque removido.");
+    });
+  });
+  if(profileTab==="descricao"&&info.kind==="char")bindCargos(info.char);
   if(profileTab==="publicacoes"&&$("#pfPosts")){
     info.posts.forEach(function(x){
       var el=$("#pfPosts").querySelector('[data-post="'+x.id+'"]');
@@ -2235,6 +2557,8 @@ function openEditProfile(){
       +"</div>"
       +editField("Frase de apresentação","edTagline",ME.tagline,{ph:"Uma frase que diz quem você é na mesa"})
       +editField("Sobre você","edBio",ME.bio,{area:true,rows:8,hint:"Sem limite de caracteres."})
+      +editField("Música tema — link (Spotify ou YouTube)","edMusicUrl",(MUSIC.me||{}).url||"",{ph:"https://open.spotify.com/track/… ou https://www.youtube.com/watch?v=…",hint:"Opcional. Só Spotify e YouTube — o link passa pela verificação de hosts do site. Nada de subir áudio para o servidor. O player só toca quando alguém aperta o play, sem autoplay."})
+      +editField("Música tema — nome","edMusicName",(MUSIC.me||{}).name||"",{ph:"Ex.: Nuvole Bianche — Ludovico Einaudi"})
       +colorPick(ME.color);
   }
   $("#editFields").innerHTML=f;
@@ -2275,6 +2599,11 @@ $("#editSave").addEventListener("click",function(){
     c.cover=$("#edCover").value;
     c.color=$("#edColor").value;
   }else{
+    var mu=$("#edMusicUrl").value.trim();
+    var mn=$("#edMusicName").value.trim();
+    if(mu&&!parseMusicLink(mu)){toast("O link da música tema precisa ser do Spotify ou do YouTube.");$("#edMusicUrl").focus();return}
+    MUSIC.me=mu?{url:mu,name:mn||"Música tema"}:null;
+    saveMusic();
     ME.name=name;
     ME.handle=$("#edHandle").value.trim()||ME.handle;
     ME.city=$("#edCity").value.trim();
@@ -2290,7 +2619,28 @@ $("#editSave").addEventListener("click",function(){
 });
 
 /* ---------- mesas e sessões ---------- */
+/* Comunidades do tipo "Mesa de RPG": só nelas o sistema de mesa é
+   liberado (decisão do usuário, 29 dez 2026). O formulário "Criar
+   mesa" só lista essas comunidades. BACKEND: quando API_BASE ligar,
+   trocar por POST /api/communities/:id/mesas (o Worker já recusa
+   ativar o RPG em comunidade de outro tipo). */
+function mesaRpgCommunities(){
+  return COMMUNITIES.filter(function(c){return c.tipo==="mesa_rpg"});
+}
+function fillMesaCommSelect(){
+  var sel=$("#newMesaComm"); if(!sel)return;
+  var list=mesaRpgCommunities();
+  sel.innerHTML=list.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+"</option>"}).join("");
+  var note=$("#mesaCommNote");
+  if(note){
+    note.textContent=list.length
+      ?"A mesa será criada dentro da comunidade selecionada. Você será o mestre dela."
+      :"Nenhuma comunidade do tipo Mesa de RPG ainda. Crie uma em Comunidades para liberar a criação de mesas.";
+  }
+  var btn=$("#createMesa"); if(btn)btn.disabled=!list.length;
+}
 function renderTables(){
+  fillMesaCommSelect();
   $("#invitesBox").innerHTML=INVITES.map(function(inv,i){
     return '<div class="card" style="margin-bottom:14px;background:var(--gold-soft);border-color:transparent">'
       +'<div class="row" style="flex-wrap:wrap;gap:12px">'+avatar(inv.from,"#be185d")
@@ -2309,6 +2659,7 @@ function renderTables(){
     var vagas=t.total-t.filled;
     return '<article class="card char-card"><h3 style="margin:0">'+esc(t.name)+"</h3>"
       +'<p class="small muted">'+esc(t.system)+"</p>"
+      +(t.desc?'<p class="small">'+esc(t.desc)+"</p>":"")
       +'<p class="small">'+icon("cal",16)+' '+esc(t.when)+"</p>"
       +'<p class="small muted">mestre: '+esc(t.master)+"</p>"
       +'<div class="row" style="gap:7px;flex-wrap:wrap">'+t.tags.map(function(x){return '<span class="chip">'+esc(x)+"</span>"}).join("")+"</div>"
@@ -2492,8 +2843,13 @@ function renderChatDock(){
   });
 }
 /* ---------- som e aviso de mensagem recebida ---------- */
-// Som discreto de mensagem: duas notas suaves geradas por Web Audio
-// API, sem arquivo externo e sem baixar nada. Volume baixo.
+// REGRA DE SOM DO SISTEMA (decisão do usuário, 29 dez 2026): todo som
+// do sistema tem que ser discreto, grave e baixo — nada de ping alto
+// ou agudo, que irrita. Por isso: notas graves (330–520 Hz), volume
+// baixo (pico ~0,03–0,04), curta duração e ataque/queda suaves para
+// não estalar. Se criar outro som no sistema, seguir a mesma regra.
+// Som de mensagem: duas notas graves e suaves geradas por Web Audio
+// API, sem arquivo externo e sem baixar nada.
 // O navegador só deixa tocar som depois de alguma interação com a
 // página: na primeira, o contexto de áudio é destravado (sem tocar
 // nada). Até lá, o primeiro som pode não sair — é normal, e não há
@@ -2517,14 +2873,16 @@ function playChatSound(){
     if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==="suspended")audioCtx.resume();
     var t=audioCtx.currentTime;
-    [880,1174.66].forEach(function(freq,i){
+    // Duas notas graves e suaves: sol 392 Hz e mi 329,63 Hz, pico 0,035,
+    // ataque suave (0,03s) e queda suave (~0,22s). Nada de agudo.
+    [392,329.63].forEach(function(freq,i){
       var o=audioCtx.createOscillator(), g=audioCtx.createGain();
       o.type="sine"; o.frequency.value=freq;
-      g.gain.setValueAtTime(0.0001,t+i*0.09);
-      g.gain.exponentialRampToValueAtTime(0.06,t+i*0.09+0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+0.28);
+      g.gain.setValueAtTime(0.0001,t+i*0.08);
+      g.gain.linearRampToValueAtTime(0.035,t+i*0.08+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.08+0.25);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(t+i*0.09); o.stop(t+i*0.09+0.3);
+      o.start(t+i*0.08); o.stop(t+i*0.08+0.28);
     });
   }catch(e){/* sem áudio disponível: segue silencioso */}
 }
@@ -3150,6 +3508,7 @@ function storyCover(item){
   return '<div class="sc-grad" style="background:'+STORY_GRADS[item.bg||0]+'"><p>'+esc(item.text)+"</p></div>";
 }
 function renderStories(){
+  pruneStories();
   var row=$("#storiesRow"); if(!row)return;
   var html='<button class="story-card add" id="storyAdd" aria-label="Criar story">'
     +'<span class="sc-add-top"></span>'
@@ -3180,8 +3539,9 @@ function openStoryViewer(gi,ii){
   showStoryItem();
 }
 function showStoryItem(){
-  var g=STORIES[svGroup], item=g.items[svItem], a=storyAuthor(g.author);
-  storySeen[svGroup]=true;
+  var SRC=viewerSource||STORIES;
+  var g=SRC[svGroup], item=g.items[svItem], a=storyAuthor(g.author);
+  if(!viewerSource)storySeen[svGroup]=true;
   var body="";
   if(item.kind==="photo")body='<img src="'+item.img+'" alt="">';
   else if(item.kind==="scene")body=sceneSVG(item.scene,"Cena do story");
@@ -3191,22 +3551,27 @@ function showStoryItem(){
   $("#storyCap").style.display=item.kind==="scene"?"block":"none";
   $("#storyWho").innerHTML=avatar(a.name,a.color);
   $("#storyName").textContent=a.name;
-  $("#storyTime").textContent=item.time||"";
+  $("#storyTime").textContent=viewerSource?(item.time||"salvo no destaque"):(item.time?item.time+" · ":"")+storyExpiresIn(item);
   $("#storyBars").innerHTML=storyBarHTML(g.items.length,svItem);
+  var hlBtn=$("#storyHlBtn");
+  if(hlBtn)hlBtn.style.display=(g.author==="me"&&!viewerSource)?"":"none";
+  var hlForm=$("#storyHlForm"); if(hlForm)hlForm.hidden=true;
   renderStories();
   clearTimeout(svTimer);
+  var dur=5;
   var bar=$('#storyBars [data-bar="'+svItem+'"]');
   requestAnimationFrame(function(){
-    if(bar){bar.style.transition="width 5s linear";bar.style.width="100%";}
+    if(bar){bar.style.transition="width "+dur+"s linear";bar.style.width="100%";}
   });
-  svTimer=setTimeout(function(){storyAdvance(1)},5000);
+  svTimer=setTimeout(function(){storyAdvance(1)},dur*1000);
 }
 function storyAdvance(d){
-  var g=STORIES[svGroup];
+  var SRC=viewerSource||STORIES;
+  var g=SRC[svGroup];
   svItem+=d;
   if(svItem<0){svItem=0;return}
   if(svItem>=g.items.length){
-    if(svGroup+1<STORIES.length){svGroup++;svItem=0;showStoryItem();}
+    if(svGroup+1<SRC.length){svGroup++;svItem=0;showStoryItem();}
     else closeStoryViewer();
     return;
   }
@@ -3214,6 +3579,8 @@ function storyAdvance(d){
 }
 function closeStoryViewer(){
   clearTimeout(svTimer);
+  viewerSource=null;
+  var f=$("#storyHlForm"); if(f)f.hidden=true;
   $("#storyViewer").classList.remove("open");
 }
 function storyGradPick(i){
@@ -3226,7 +3593,7 @@ function storyPreview(){
   if(storyDraft.img){p.innerHTML='<img src="'+storyDraft.img+'" alt="Prévia da foto">';return}
   var t=$("#storyText").value.trim();
   if(t){p.innerHTML='<div class="sc-grad" style="background:'+STORY_GRADS[storyDraft.bg]+'"><p>'+esc(t)+"</p></div>";return}
-  p.innerHTML='<p class="muted small">Escolha uma foto ou escreva um texto.</p>';
+  p.innerHTML='<p class="muted small">Escolha uma foto, ou escreva um texto.</p>';
 }
 function openStoryCreator(){
   storyDraft={kind:null,img:null,bg:0};
@@ -3234,10 +3601,14 @@ function openStoryCreator(){
   storyGradPick(0); storyPreview();
   $("#storyOverlay").classList.add("open");
 }
+/* TODO backend: POST /api/stories com upload presignado (R2) e expiração
+   em 24h (lifecycle do objeto no R2 + limpeza agendada das linhas).
+   Em demo, o story vive só na memória da aba e some ao expirar. */
 function publishStory(){
   var t=$("#storyText").value.trim();
-  if(!storyDraft.img&&!t){toast("Escolha uma foto ou escreva um texto para o story.");return}
-  var item=storyDraft.img?{kind:"photo",img:storyDraft.img,time:"agora"}:{kind:"text",text:t,bg:storyDraft.bg,time:"agora"};
+  if(!storyDraft.img&&!t){toast("Escolha uma foto, ou escreva um texto para o story.");return}
+  var item=storyDraft.img?{kind:"photo",img:storyDraft.img,time:"agora",ts:Date.now()}
+    :{kind:"text",text:t,bg:storyDraft.bg,time:"agora",ts:Date.now()};
   var mine=STORIES[0];
   if(!mine||mine.author!=="me"){mine={author:"me",items:[]};STORIES.unshift(mine);}
   mine.items.unshift(item);
@@ -3248,14 +3619,16 @@ function publishStory(){
 }
 $("#storyFile").addEventListener("change",function(){
   var f=this.files&&this.files[0]; if(!f)return;
-  if(!f.type||f.type.indexOf("image/")!==0){toast("Escolha um arquivo de imagem.");this.value="";return}
+  var isImage=f.type&&f.type.indexOf("image/")===0;
+  if(!isImage){toast("Escolha uma foto.");this.value="";return}
   if(f.size>5*1024*1024){toast("Essa foto é grande demais para a prévia (máximo 5 MB).");this.value="";return}
   var r=new FileReader();
   r.onload=function(){
     /* a prévia é só local: o dataURL vive na memória da aba e não é
-       guardado em lugar nenhum. O upload de verdade (R2 presign)
-       entra quando o backend ligar. */
-    if(typeof r.result==="string"&&r.result.indexOf("data:image/")===0){storyDraft.img=r.result;storyPreview();}
+       guardado em lugar nenhum. O upload de verdade (R2 presign,
+       com expiração em 24h) entra quando o backend ligar. */
+    if(typeof r.result!=="string")return;
+    if(isImage&&r.result.indexOf("data:image/")===0){storyDraft.img=r.result;storyPreview();}
   };
   r.readAsDataURL(f);
 });
@@ -3273,6 +3646,264 @@ document.addEventListener("keydown",function(e){
   if(e.key==="ArrowRight")storyAdvance(1);
   if(e.key==="ArrowLeft")storyAdvance(-1);
 });
+
+/* ---------- destaques (highlights) ---------- */
+// BACKEND: quando API_BASE ligar, trocar loadHighlights/saveHighlights
+// por GET/POST/DELETE /api/profiles/:id/destaques. Em demo, ficam no
+// localStorage deste aparelho; os stories ficam só na memória da aba.
+// Regra do usuário (29 dez 2026): no máximo 3 destaques por perfil.
+// Ao salvar um story num destaque, a capa é a imagem daquele story e
+// a foto é mantida (não é apagada aos 24h). Só foto: vídeo NÃO entra
+// em story nem em destaque — sem música (o Mesa Viva não tem parceria
+// de licenciamento igual ao Facebook), então fica só imagem.
+var HIGHLIGHTS_KEY="mesaVivaDestaques";
+var HIGHLIGHTS_MAX=3;
+var HIGHLIGHTS_SEED={
+ me:[
+  {id:"h1",nome:"Taverna",capa:{kind:"scene",scene:"taverna"},stories:[
+    {kind:"scene",scene:"taverna",caption:"Mesa de hoje: o salão já está arrumado.",time:"há 5 h"}]},
+  {id:"h2",nome:"Sessões",capa:{kind:"text",text:"Sessão de sábado confirmada. Quem vai mestrar?",bg:0},stories:[
+    {kind:"text",text:"Sessão de sábado confirmada. Quem vai mestrar?",bg:0,time:"há 2 h"}]}
+ ]
+};
+function loadHighlights(){
+  try{var raw=localStorage.getItem(HIGHLIGHTS_KEY);if(raw)return JSON.parse(raw)}catch(e){}
+  return JSON.parse(JSON.stringify(HIGHLIGHTS_SEED));
+}
+function saveHighlights(){try{localStorage.setItem(HIGHLIGHTS_KEY,JSON.stringify(HIGHLIGHTS))}catch(e){}}
+var HIGHLIGHTS=loadHighlights();
+function highlightsOf(owner){return HIGHLIGHTS[owner]||[]}
+function renderMiniDestaques(){
+  var box=$("#miniDestaques"); if(!box)return;
+  var idn=activeIdentity();
+  var owner=idn.kind==="pessoa"?"me":idn.id;
+  var list=highlightsOf(owner);
+  if(!list.length){box.innerHTML="";return}
+  box.innerHTML='<div class="hl-row mini">'+list.map(function(h){
+    return '<button class="hl-item" data-hl-open="'+h.id+'" aria-label="Abrir destaque '+esc(h.nome)+'"><span class="hl-cover">'+storyCover(h.capa)+'</span><span class="hl-name">'+esc(h.nome)+"</span></button>";
+  }).join("")+"</div>";
+  $$("[data-hl-open]",box).forEach(function(b){
+    b.addEventListener("click",function(){openHighlight(owner,b.getAttribute("data-hl-open"))});
+  });
+}
+/* Abrir um destaque no mesmo visualizador dos stories. viewerSource
+   guarda o grupo do destaque; null significa "a fileira de stories". */
+var viewerSource=null;
+function openHighlight(owner,id){
+  var h=highlightsOf(owner).filter(function(x){return x.id===id})[0];
+  if(!h||!h.stories.length)return;
+  viewerSource=[{author:owner,items:h.stories}];
+  svGroup=0; svItem=0;
+  $("#storyViewer").classList.add("open");
+  showStoryItem();
+}
+$("#storyHlBtn").addEventListener("click",function(){
+  var f=$("#storyHlForm");
+  f.hidden=false;
+  var list=highlightsOf("me");
+  var limit=$("#storyHlLimit");
+  if(list.length>=HIGHLIGHTS_MAX){
+    $("#storyHlMsg").textContent="Você já tem "+HIGHLIGHTS_MAX+" destaques, o máximo. Remova um antigo para abrir espaço.";
+    limit.innerHTML=list.map(function(h){
+      return '<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px"><span class="small" style="color:#fff">'+esc(h.nome)+'</span><button class="btn line sm" data-hl-del="'+h.id+'">Remover</button></div>';
+    }).join("");
+    $$("[data-hl-del]",limit).forEach(function(b){
+      b.addEventListener("click",function(){
+        HIGHLIGHTS.me=highlightsOf("me").filter(function(x){return x.id!==b.getAttribute("data-hl-del")});
+        saveHighlights(); renderMiniDestaques();
+        if(profileTab==="destaques")renderCurrentProfile();
+        $("#storyHlForm").hidden=true;
+        toast("Destaque removido. Agora dá para criar outro.");
+      });
+    });
+    return;
+  }
+  limit.innerHTML="";
+  var item=(viewerSource||STORIES)[svGroup].items[svItem];
+  $("#storyHlMsg").textContent="O story fica salvo mesmo depois das 24h.";
+  $("#storyHlName").value=item.kind==="text"?item.text.slice(0,30):"";
+  $("#storyHlName").focus();
+});
+$("#storyHlSave").addEventListener("click",function(){
+  var name=$("#storyHlName").value.trim();
+  if(!name){toast("Dê um nome para o destaque.");$("#storyHlName").focus();return}
+  var list=highlightsOf("me");
+  if(list.length>=HIGHLIGHTS_MAX){toast("Você já tem "+HIGHLIGHTS_MAX+" destaques. Remova um antigo para criar outro.");return}
+  var item=(viewerSource||STORIES)[svGroup].items[svItem];
+  var snap=JSON.parse(JSON.stringify(item));
+  list.push({id:"h"+Date.now(),nome:name.slice(0,30),capa:snap,stories:[snap]});
+  saveHighlights(); renderMiniDestaques();
+  if(profileTab==="destaques")renderCurrentProfile();
+  $("#storyHlForm").hidden=true;
+  toast("Story salvo no destaque "+name+". Ele fica mesmo depois das 24h.");
+});
+$("#storyHlCancel").addEventListener("click",function(){$("#storyHlForm").hidden=true});
+
+/* ---------- cargos do personagem ---------- */
+// BACKEND: quando API_BASE ligar, trocar loadCargos/saveCargos por
+// GET/POST/PATCH/DELETE /api/characters/:id/cargos (ou `cargos` JSONB
+// em characters). Em demo, ficam no localStorage deste aparelho.
+// Regras do usuário (29 dez 2026): no máximo 4 cargos por personagem;
+// título até 60 caracteres; descrição até 400 (contador na edição e
+// trava ao salvar). Texto livre, sem lista fechada. O cargo é o resumo
+// do personagem: título na frente, descrição logo depois.
+var CARGOS_KEY="mesaVivaCargos";
+var CARGOS_MAX=4, CARGO_TITULO_MAX=60, CARGO_DESC_MAX=400;
+var CARGOS_SEED={
+ rowan:[{titulo:"Dissonante",descricao:"Homem que usa da dissonancia de tempo para deitar vilão na porrada."}],
+ lyra:[{titulo:"Guardiã do Arquivo",descricao:"Cataloga sonhos que não deveriam existir e cobra um sonho de quem fica depois do horário."}]
+};
+function loadCargos(){
+  try{var raw=localStorage.getItem(CARGOS_KEY);if(raw)return JSON.parse(raw)}catch(e){}
+  return JSON.parse(JSON.stringify(CARGOS_SEED));
+}
+function saveCargos(){try{localStorage.setItem(CARGOS_KEY,JSON.stringify(CARGOS))}catch(e){}}
+var CARGOS=loadCargos();
+function cargosOf(charId){return CARGOS[charId]||[]}
+function renderMiniCargos(){
+  var box=$("#miniCargos"); if(!box)return;
+  var idn=activeIdentity();
+  if(idn.kind==="pessoa"){box.innerHTML="";return}
+  var list=cargosOf(idn.id);
+  if(!list.length){box.innerHTML="";return}
+  box.innerHTML=list.map(function(c){
+    return '<div class="mini-cargo"><strong>'+esc(c.titulo)+'</strong><p>'+esc(c.descricao)+"</p></div>";
+  }).join("");
+  $$(".mini-cargo",box).forEach(function(el){
+    el.style.cursor="pointer"; el.title="Toque para ler tudo";
+    el.addEventListener("click",function(){el.classList.toggle("open")});
+  });
+}
+function cargosHTML(c){
+  var list=cargosOf(c.id), owner=c.owner==="me";
+  var h='<section class="card desc-card"><h3>Cargos</h3>'
+    +'<p class="small muted" style="margin-bottom:12px">O resumo do personagem: título na frente, descrição logo depois. Texto livre, sem lista fechada.</p>';
+  if(!list.length)h+='<p class="muted small">Nenhum cargo ainda.'+(owner?" Adicione o primeiro abaixo.":"")+"</p>";
+  h+=list.map(function(cg,i){
+    return '<div class="cargo-item" data-cargo="'+i+'"><strong>'+esc(cg.titulo)+'</strong><p>'+esc(cg.descricao)+"</p>"
+      +(owner?'<div class="row" style="gap:8px;margin-top:10px"><button class="btn line sm" data-cargo-edit="'+i+'">Editar</button><button class="btn line sm" data-cargo-del="'+i+'">Remover</button></div>':"")
+      +"</div>";
+  }).join("");
+  if(owner){
+    if(list.length<CARGOS_MAX){
+      h+='<div class="cargo-form"><label class="lbl">Título do cargo (até '+CARGO_TITULO_MAX+' caracteres)</label>'
+        +'<input class="field" id="cargoTitulo" maxlength="'+CARGO_TITULO_MAX+'" placeholder="Ex.: Dissonante" style="width:100%">'
+        +'<label class="lbl" style="margin-top:10px">Descrição (até '+CARGO_DESC_MAX+' caracteres)</label>'
+        +'<textarea class="field" id="cargoDesc" rows="3" maxlength="'+CARGO_DESC_MAX+'" placeholder="O que esse título quer dizer…" style="width:100%;resize:vertical"></textarea>'
+        +'<p class="tiny muted" id="cargoCount" style="margin-top:4px">0/'+CARGO_DESC_MAX+' caracteres</p>'
+        +'<button class="btn sm" id="cargoAdd" style="margin-top:8px">Adicionar cargo</button></div>';
+    }else{
+      h+='<p class="small muted">Máximo de '+CARGOS_MAX+' cargos por personagem. Remova um antigo para abrir espaço.</p>';
+    }
+  }
+  return h+"</section>";
+}
+function bindCargos(c){
+  var list=cargosOf(c.id);
+  var desc=$("#cargoDesc");
+  if(desc)desc.addEventListener("input",function(){
+    $("#cargoCount").textContent=desc.value.length+"/"+CARGO_DESC_MAX+" caracteres";
+  });
+  var add=$("#cargoAdd");
+  if(add)add.addEventListener("click",function(){
+    var t=$("#cargoTitulo").value.trim(), d=$("#cargoDesc").value.trim();
+    if(!t){toast("O cargo precisa de um título.");$("#cargoTitulo").focus();return}
+    if(d.length>CARGO_DESC_MAX){toast("A descrição passa de "+CARGO_DESC_MAX+" caracteres.");return}
+    if(list.length>=CARGOS_MAX){toast("Máximo de "+CARGOS_MAX+" cargos por personagem.");return}
+    list.push({titulo:t.slice(0,CARGO_TITULO_MAX),descricao:d.slice(0,CARGO_DESC_MAX)});
+    saveCargos(); renderMiniCargos(); renderCurrentProfile();
+    toast("Cargo adicionado.");
+  });
+  $$("[data-cargo-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      list.splice(+b.getAttribute("data-cargo-del"),1);
+      saveCargos(); renderMiniCargos(); renderCurrentProfile();
+      toast("Cargo removido.");
+    });
+  });
+  $$("[data-cargo-edit]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=+b.getAttribute("data-cargo-edit"), cg=list[i];
+      var box=document.querySelector('[data-cargo="'+i+'"]');
+      box.innerHTML='<label class="lbl">Título (até '+CARGO_TITULO_MAX+')</label>'
+        +'<input class="field" id="cargoEditTitulo" maxlength="'+CARGO_TITULO_MAX+'" value="'+esc(cg.titulo)+'" style="width:100%">'
+        +'<label class="lbl" style="margin-top:8px">Descrição (até '+CARGO_DESC_MAX+')</label>'
+        +'<textarea class="field" id="cargoEditDesc" rows="3" maxlength="'+CARGO_DESC_MAX+'" style="width:100%;resize:vertical">'+esc(cg.descricao)+'</textarea>'
+        +'<p class="tiny muted" id="cargoEditCount" style="margin-top:4px">'+cg.descricao.length+"/"+CARGO_DESC_MAX+' caracteres</p>'
+        +'<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="cargoEditSave">Salvar</button><button class="btn line sm" id="cargoEditCancel">Cancelar</button></div>';
+      $("#cargoEditDesc").addEventListener("input",function(){
+        $("#cargoEditCount").textContent=this.value.length+"/"+CARGO_DESC_MAX+" caracteres";
+      });
+      $("#cargoEditSave").addEventListener("click",function(){
+        var t=$("#cargoEditTitulo").value.trim(), d=$("#cargoEditDesc").value.trim();
+        if(!t){toast("O cargo precisa de um título.");return}
+        if(d.length>CARGO_DESC_MAX){toast("A descrição passa de "+CARGO_DESC_MAX+" caracteres.");return}
+        list[i]={titulo:t.slice(0,CARGO_TITULO_MAX),descricao:d.slice(0,CARGO_DESC_MAX)};
+        saveCargos(); renderMiniCargos(); renderCurrentProfile();
+        toast("Cargo atualizado.");
+      });
+      $("#cargoEditCancel").addEventListener("click",function(){renderCurrentProfile()});
+    });
+  });
+}
+
+/* ---------- música tema do perfil ---------- */
+// BACKEND: quando API_BASE ligar, trocar loadMusic/saveMusic por
+// GET/PUT /api/profiles/:id/musica-tema. Em demo, fica no localStorage.
+// Regra do usuário (29 dez 2026): a pessoa cola o link da música no
+// Spotify ou no YouTube. Só esses dois hosts passam (mesma lógica de
+// hosts permitidos dos outros links do site). Nada de subir áudio
+// para o servidor do Mesa Viva. O player só toca quando o visitante
+// aperta o play — nada de autoplay (regra do navegador, sem contorno).
+// No Spotify o embed oficial já é só áudio (prévia de 30 segundos);
+// no YouTube o vídeo fica escondido e só a barra de áudio aparece.
+var MUSIC_KEY="mesaVivaMusicaTema";
+var MUSIC_SEED={me:{url:"https://www.youtube.com/watch?v=4Tr0otuiQuU",name:"Nuvole Bianche — Ludovico Einaudi"}};
+function loadMusic(){
+  try{var raw=localStorage.getItem(MUSIC_KEY);if(raw)return JSON.parse(raw)}catch(e){}
+  return JSON.parse(JSON.stringify(MUSIC_SEED));
+}
+function saveMusic(){try{localStorage.setItem(MUSIC_KEY,JSON.stringify(MUSIC))}catch(e){}}
+var MUSIC=loadMusic();
+function parseMusicLink(url){
+  if(!url)return null;
+  var u=String(url).trim();
+  var m=u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  if(m)return {host:"youtube",id:m[1]};
+  m=u.match(/open\.spotify\.com\/track\/([A-Za-z0-9]{22})/);
+  if(m)return {host:"spotify",id:m[1]};
+  return null;
+}
+var tpPlaying=false;
+function themePlayerHTML(music){
+  if(!music||!music.url)return "";
+  var p=parseMusicLink(music.url);
+  if(!p)return "";
+  var name=esc(music.name||"Música tema");
+  if(p.host==="spotify"){
+    return '<div class="theme-player"><div class="tp-bar"><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-host">Spotify · prévia de 30s</span></div>'
+      +'<iframe class="sp" src="https://open.spotify.com/embed/track/'+p.id+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Música tema no Spotify"></iframe></div>';
+  }
+  return '<div class="theme-player"><div class="tp-bar"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">▶</button><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-host">YouTube</span></div>'
+    +'<iframe id="tpYt" src="https://www.youtube.com/embed/'+p.id+'?enablejsapi=1&rel=0" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true" title="Música tema no YouTube"></iframe></div>';
+}
+function renderMiniMusica(){
+  var box=$("#miniMusica"); if(!box)return;
+  var idn=activeIdentity();
+  // Música tema é da pessoa, não do personagem: só aparece no cartão
+  // da pessoa. Sem link, não aparece nada — nem espaço vazio, nem aviso.
+  if(idn.kind!=="pessoa"){box.innerHTML="";return}
+  tpPlaying=false;
+  box.innerHTML=themePlayerHTML(MUSIC.me);
+  var btn=$("#tpPlayBtn");
+  if(btn)btn.addEventListener("click",function(){
+    var f=$("#tpYt"); if(!f)return;
+    tpPlaying=!tpPlaying;
+    f.contentWindow.postMessage(JSON.stringify({event:"command",func:tpPlaying?"playVideo":"pauseVideo",args:""}),"*");
+    btn.textContent=tpPlaying?"⏸":"▶";
+    btn.setAttribute("aria-label",tpPlaying?"Pausar música tema":"Tocar música tema");
+  });
+}
 
 /* ---------- notas do perfil ---------- */
 // BACKEND: quando API_BASE ligar, trocar loadNotes/saveNotes por
@@ -3446,28 +4077,44 @@ function badgesHTML(info){
 // O RPG só funciona DENTRO de um grupo de mesa; fora dela, nada de
 // ficha, inventário ou XP. O nível/XP da ficha aparece no perfil do
 // personagem para todo mundo ver (só leitura; só o dono edita).
+// Ao subir de nível, o personagem ganha pontos de atributo para
+// distribuir: padrão +2 por nível (o mestre muda em
+// xpConfig.pontos_por_nivel). Os pontos pendentes só aparecem para
+// o dono da ficha — no perfil público só aparecem os atributos já
+// atualizados.
+// Distribuição BASE dos atributos no nível 1 (mesma regra do servidor,
+// backend/schema-rpg.sql; valores conferidos na web em 29 dez 2026):
+//   Tormenta 20: todos começam em 0 e o jogador tem 10 pontos para
+//     distribuir; custo: -1 devolve 1 ponto, 0 custa 0, 1 custa 1,
+//     2 custa 2, 3 custa 4, 4 custa 7 (mínimo -1, máximo 4). O valor
+//     do atributo JÁ É o modificador.
+//   D&D 5ª edição: matriz padrão 15, 14, 13, 12, 10, 8 (um valor por
+//     atributo). Só DEPOIS, a cada nível subido, entram os pontos
+//     extras de nível (pontos_por_nivel, padrão +2, o mestre muda).
 var RPG_SYSTEMS={
  tormenta:{slug:"tormenta",nome:"Tormenta 20",descricao:"O sistema brasileiro de Arton: heróis, deuses e muita porrada com estilo. Tabela oficial de XP do livro básico.",max_level:20,
    xpTable:[0,1000,3000,6000,10000,15000,21000,28000,36000,45000,55000,66000,78000,91000,105000,120000,136000,153000,171000,190000],
-   defaultXp:{turno:25,teste:10,sessao:150,critico:50},attrs:["FOR","DES","CON","INT","SAB","CAR"]},
+   defaultXp:{turno:25,teste:10,sessao:150,critico:50,pontos_por_nivel:2},attrs:["FOR","DES","CON","INT","SAB","CAR"],
+   base:{tipo:"pontos",nome:"Compra de pontos",pontos:10,base:0,min:-1,max:4,custos:{"-1":-1,"0":0,"1":1,"2":2,"3":4,"4":7}}},
  dnd5e:{slug:"dnd5e",nome:"D&D 5ª edição",descricao:"O clássico: vinte lados, masmorra e dragão. Tabela oficial de XP do Livro do Jogador.",max_level:20,
    xpTable:[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000],
-   defaultXp:{turno:25,teste:10,sessao:100,critico:50},attrs:["FOR","DES","CON","INT","SAB","CAR"]}
+   defaultXp:{turno:25,teste:10,sessao:100,critico:50,pontos_por_nivel:2},attrs:["FOR","DES","CON","INT","SAB","CAR"],
+   base:{tipo:"matriz",nome:"Matriz padrão",valores:[15,14,13,12,10,8],alternativa:{tipo:"compra",nome:"Compra de pontos",pontos:27,min:8,max:15,custos:{"8":0,"9":1,"10":2,"11":3,"12":4,"13":5,"14":7,"15":9}}}}
 };
 var RPG_KEY="mesaVivaRPG";
 var RPG_SEED={
  tables:{
   t1:{enabled:true,system:"dnd5e",customBase:null,xpConfig:null,sheets:{
-    seraphine:{classe:"Guerreira",raca:"Humana",xp:3400,attrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},hp:38,hpMax:42,items:[
+    seraphine:{classe:"Guerreira",raca:"Humana",xp:3400,pontos:0,attrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},hp:38,hpMax:42,items:[
       {name:"Chave-mestra das docas",qty:1,desc:"Abre as docas inteiras. Por lei, deveria ter sido derretida."},
       {name:"Poção de cura",qty:2,desc:"Recupera 2d4+2 PV."}]}
   }},
   t5:{enabled:true,system:"tormenta",customBase:null,xpConfig:null,sheets:{
-    rowan:{classe:"Bardo",raca:"Humano",xp:2850,attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,items:[
+    rowan:{classe:"Bardo",raca:"Humano",xp:2850,pontos:2,attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,items:[
       {name:"Alaúde aposentado",qty:1,desc:"Não toca mais. Quase."},
       {name:"Carta lacrada",qty:1,desc:"Viaja com ele há anos. Ele nunca teve coragem de entregar."},
       {name:"Tibares",qty:47,desc:"Moedas do porto."}]},
-    lyra:{classe:"Arquivista",raca:"Humana",xp:1100,attrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},hp:19,hpMax:24,items:[
+    lyra:{classe:"Arquivista",raca:"Humana",xp:1100,pontos:0,attrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},hp:19,hpMax:24,items:[
       {name:"Caixa nº 4.096",qty:1,desc:"Sonho de voo, etiqueta “telhado”. Apareceu no lugar errado."}]}
   }}
  }
@@ -3520,17 +4167,23 @@ function grantXpDemo(tableId,charId,tipo,quiet){
   var antes=rpgLevel(sh.xp,c.xpTable);
   sh.xp+=ganho;
   var depois=rpgLevel(sh.xp,c.xpTable);
+  // Pontos de atributo: +pontos_por_nivel da mesa para cada nível
+  // subido de uma vez (padrão 2; o mestre muda na config da mesa).
+  var porNivel=(c.cfg.pontos_por_nivel===undefined||c.cfg.pontos_por_nivel===null)?2:c.cfg.pontos_por_nivel;
+  var pontos=depois.nivel>antes.nivel?(depois.nivel-antes.nivel)*porNivel:0;
+  if(pontos>0)sh.pontos=(sh.pontos||0)+pontos;
   saveRpg();
   var ch=charById(charId);
   if(!quiet){
     if(depois.nivel>antes.nivel){
-      toast(ch.name+" subiu para o nível "+depois.nivel+" na mesa "+c.table.name+"! 🎉");
+      toast(ch.name+" subiu para o nível "+depois.nivel+" na mesa "+c.table.name+"! 🎉"
+        +(pontos>0?" +"+pontos+" ponto"+(pontos>1?"s":"")+" de atributo para distribuir.":""));
     }else{
       toast("+"+ganho+" XP para "+ch.name+" ("+tipo+" na mesa "+c.table.name+").");
     }
   }
   renderRpgPanel(); refreshProfileIfOpen();
-  return {ganho:ganho,antes:antes.nivel,depois:depois.nivel,subiu:depois.nivel>antes.nivel};
+  return {ganho:ganho,antes:antes.nivel,depois:depois.nivel,subiu:depois.nivel>antes.nivel,pontos:pontos};
 }
 function rpgSheetsOf(charId){
   var out=[];
@@ -3563,6 +4216,101 @@ function rpgCardHTML(charId){
   }
   return h+"</section>";
 }
+/* ---------- distribuição base (nível 1) e pontos de atributo ---------- */
+var rpgNewBase=null; // distribuição base em edição no formulário "Criar ficha"
+function rpgBaseDefault(sys){
+  var attrs=["FOR","DES","CON","INT","SAB","CAR"], out={};
+  if(sys.base&&sys.base.tipo==="matriz"){
+    (sys.base.valores||[15,14,13,12,10,8]).forEach(function(v,i){out[attrs[i]]=v;});
+  }else{
+    [2,2,2,2,1,1].forEach(function(v,i){out[attrs[i]]=v;}); // Tormenta: custo 2+2+2+2+1+1 = 10 pontos
+  }
+  return out;
+}
+function rpgBaseCusto(sys,attrs){
+  if(!sys.base||sys.base.tipo!=="pontos")return 0;
+  var total=0;
+  Object.keys(attrs).forEach(function(k){total+=Number(sys.base.custos[String(attrs[k])]||0);});
+  return total;
+}
+function rpgBaseValido(sys,attrs){
+  if(!attrs)return false;
+  var keys=["FOR","DES","CON","INT","SAB","CAR"];
+  if(keys.some(function(k){return attrs[k]===undefined||!Number.isInteger(attrs[k]);}))return false;
+  if(sys.base&&sys.base.tipo==="matriz"){
+    var esp=[...(sys.base.valores||[15,14,13,12,10,8])].sort(function(a,b){return a-b;});
+    var rec=keys.map(function(k){return attrs[k];}).sort(function(a,b){return a-b;});
+    return JSON.stringify(esp)===JSON.stringify(rec);
+  }
+  if(sys.base&&sys.base.tipo==="pontos"){
+    if(keys.some(function(k){return attrs[k]<sys.base.min||attrs[k]>sys.base.max;}))return false;
+    return rpgBaseCusto(sys,attrs)<=sys.base.pontos;
+  }
+  return true;
+}
+function rpgBaseHTML(c){
+  var sys=c.sys, b=sys.base||{};
+  var h='<label class="lbl" style="margin-top:14px">Atributos iniciais — nível 1 ('+esc(sys.nome)+')</label>';
+  if(b.tipo==="matriz"){
+    h+='<p class="small muted" style="margin-top:0">Matriz padrão: '+(b.valores||[15,14,13,12,10,8]).join(", ")+'. Cada valor vai para um atributo — escolha onde cada um fica.</p>'
+      +'<div class="rpg-attrs">'
+      +["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
+          return '<label class="rpg-attr"><span class="tiny muted" style="font-weight:700;display:block">'+k+'</span>'
+            +'<select class="field" data-rpg-base-sel="'+k+'" style="width:76px;text-align:center">'
+            +(b.valores||[15,14,13,12,10,8]).map(function(v){return '<option value="'+v+'"'+(rpgNewBase[k]===v?" selected":"")+'>'+v+"</option>";}).join("")
+            +"</select></label>";
+        }).join("")+"</div>";
+  }else{
+    h+='<p class="small muted" style="margin-top:0">Compra de pontos: todos começam em 0 e você tem <strong>'+b.pontos+' pontos</strong> para distribuir. Custo: −1 devolve 1 · 0 custa 0 · 1 custa 1 · 2 custa 2 · 3 custa 4 · 4 custa 7. Máximo 4, mínimo −1.</p>'
+      +'<div class="rpg-attrs">'
+      +["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
+          return '<div class="rpg-attr"><span class="tiny muted" style="font-weight:700;display:block">'+k+'</span>'
+            +'<div class="row" style="gap:4px;align-items:center;justify-content:center">'
+            +'<button class="chip" data-rpg-base-menos="'+k+'" aria-label="Diminuir '+k+'">−</button>'
+            +'<strong data-rpg-base-val="'+k+'" style="min-width:22px;text-align:center">'+rpgNewBase[k]+'</strong>'
+            +'<button class="chip" data-rpg-base-mais="'+k+'" aria-label="Aumentar '+k+'">+</button></div>'
+            +'<div class="tiny muted" style="margin-top:2px">custo '+(b.custos[String(rpgNewBase[k])]||0)+'</div></div>';
+        }).join("")+"</div>"
+      +'<p class="small" style="margin:8px 0 0">Pontos restantes: <strong>'+(b.pontos-rpgBaseCusto(sys,rpgNewBase))+'</strong> de '+b.pontos+'.</p>';
+  }
+  return h;
+}
+function bindRpgBase(){
+  var box=$("#rpgBaseBox"); if(!box)return;
+  $$("[data-rpg-base-sel]",box).forEach(function(s){s.addEventListener("change",function(){
+    var k=s.getAttribute("data-rpg-base-sel");
+    var novo=parseInt(s.value,10), antigo=rpgNewBase[k];
+    ["FOR","DES","CON","INT","SAB","CAR"].forEach(function(outro){
+      if(outro!==k&&rpgNewBase[outro]===novo){
+        rpgNewBase[outro]=antigo;
+        var os=$('[data-rpg-base-sel="'+outro+'"]',box);
+        if(os)os.value=String(antigo);
+      }
+    });
+    rpgNewBase[k]=novo;
+  });});
+  $$("[data-rpg-base-mais]",box).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var k=b.getAttribute("data-rpg-base-mais");
+    var nv=rpgNewBase[k]+1;
+    if(nv>c.sys.base.max){toast(k+" já está no máximo ("+c.sys.base.max+").");return;}
+    var teste=Object.assign({},rpgNewBase); teste[k]=nv;
+    if(rpgBaseCusto(c.sys,teste)>c.sys.base.pontos){toast("Sem pontos restantes para aumentar "+k+".");return;}
+    rpgNewBase=teste; refreshRpgBaseBox(c);
+  });});
+  $$("[data-rpg-base-menos]",box).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var k=b.getAttribute("data-rpg-base-menos");
+    var nv=rpgNewBase[k]-1;
+    if(nv<c.sys.base.min){toast(k+" já está no mínimo ("+c.sys.base.min+").");return;}
+    rpgNewBase[k]=nv; refreshRpgBaseBox(c);
+  });});
+}
+function refreshRpgBaseBox(c){
+  var box=$("#rpgBaseBox"); if(!box)return;
+  box.innerHTML=rpgBaseHTML(c);
+  bindRpgBase();
+}
 function renderRpgPanel(){
   var panel=$("#rpgPanel"); if(!panel)return;
   var c=rpgTableCfg(rpgTableSel);
@@ -3571,6 +4319,16 @@ function renderRpgPanel(){
         return '<button class="chip'+(t.id===rpgTableSel?" gold":"")+'" data-rpg-table="'+t.id+'" style="min-height:34px">'+esc(t.name)+"</button>";
       }).join("")+"</div>";
   if(!c.table){panel.innerHTML=h;bindRpgPanel();return;}
+  /* Trava de tipo: o sistema de RPG só existe em mesas de comunidades
+     do tipo "Mesa de RPG" (decisão do usuário, 29 dez 2026). O servidor
+     recusa do mesmo jeito (Worker: handleSetMesaRpg). */
+  var mesaComm=c.table.comm?commById(c.table.comm):null;
+  if(!mesaComm||mesaComm.tipo!=="mesa_rpg"){
+    panel.innerHTML=h+'<div class="card empty"><p><strong>Sem sistema de RPG aqui.</strong> O sistema de mesa (ficha, inventário e XP) só existe em comunidades do tipo <strong>Mesa de RPG</strong>.'
+      +(c.table.comm?" Esta mesa pertence a “"+esc(mesaComm?mesaComm.name:"?")+"”, que não é desse tipo.":" Esta mesa ainda não pertence a nenhuma comunidade do tipo Mesa de RPG.")
+      +'</p><p class="small muted">Crie a mesa dentro de uma comunidade Mesa de RPG — ou crie a comunidade em Comunidades.</p></div>';
+    bindRpgPanel(); return;
+  }
   var st=c.state;
   h+='<h3 style="margin-top:0">'+esc(c.table.name)+"</h3>"
     +'<p class="small muted">mestre: '+esc(c.table.master)+" · "+esc(c.table.system)+"</p>";
@@ -3599,6 +4357,11 @@ function renderRpgPanel(){
           return '<label class="small" style="display:flex;flex-direction:column;gap:4px">'+label
             +'<input class="field" type="number" min="0" max="10000" id="rpgXp-'+k+'" value="'+(c.cfg[k]||0)+'" style="width:90px"></label>';
         }).join("")+"</div>"
+      +'<label class="lbl" style="margin-top:14px">Pontos de atributo por nível</label>'
+      +'<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Pontos ganhos ao subir de nível'
+      +'<input class="field" type="number" min="0" max="10" id="rpgXp-pontos" value="'+(c.cfg.pontos_por_nivel===undefined||c.cfg.pontos_por_nivel===null?2:c.cfg.pontos_por_nivel)+'" style="width:90px"></label>'
+      +'<p class="tiny muted" style="margin:0;max-width:340px">Padrão: 2 pontos por nível. 0 desliga os pontos. Vale para todo mundo da mesa.</p></div>'
       +'<div class="row" style="margin-top:10px"><button class="btn sm" data-rpg-xp-save>Salvar valores de XP</button></div>';
   }
   var sheets=st.sheets||{};
@@ -3615,7 +4378,9 @@ function renderRpgPanel(){
         +'<div class="grow" style="flex:1;min-width:0"><strong>'+esc(ch.name)+'</strong><div class="small muted">'+esc(sh.classe)+" · "+esc(sh.raca)+"</div></div>"
         +'<span class="lvl-chip">Nv '+lv.nivel+"</span></div>"
         +'<div style="margin-top:10px">'+rpgXpBarHTML(sh.xp,c.xpTable)+"</div>"
-        +'<p class="small muted" style="margin:8px 0 0">PV '+sh.hp+" / "+sh.hpMax+" · "+(sh.items||[]).length+" item(ns) no inventário</p></div>";
+        +'<p class="small muted" style="margin:8px 0 0">PV '+sh.hp+" / "+sh.hpMax+" · "+(sh.items||[]).length+" item(ns) no inventário"
+        +(ch.owner==="me"&&(sh.pontos||0)>0?' · <span class="chip gold">⭐ '+(sh.pontos)+' ponto'+(sh.pontos>1?"s":"")+" para distribuir</span>":"")
+        +"</p></div>";
     }).join("");
   }
   var myChars=CHARACTERS.filter(function(x){return x.owner==="me"});
@@ -3630,19 +4395,24 @@ function renderRpgPanel(){
   if(!selChar){
     h+='<p class="muted small">Você não tem personagem para esta mesa.</p>';
   }else if(!mySheet){
+    rpgNewBase=rpgBaseDefault(c.sys);
     h+='<p class="small muted">O '+esc(selChar.name)+' ainda não tem ficha nesta mesa.</p>'
       +'<div class="row" style="gap:8px;flex-wrap:wrap"><input class="field" id="rpgNewClasse" placeholder="Classe (ex.: Bardo)" style="flex:1;min-width:140px">'
-      +'<input class="field" id="rpgNewRaca" placeholder="Raça (ex.: Humano)" style="flex:1;min-width:140px">'
-      +'<button class="btn sm" data-rpg-create>Criar ficha</button></div>'
-      +'<p class="tiny muted">A ficha nasce no nível 1, com 0 XP e os atributos do personagem.</p>';
+      +'<input class="field" id="rpgNewRaca" placeholder="Raça (ex.: Humano)" style="flex:1;min-width:140px"></div>'
+      +'<div id="rpgBaseBox">'+rpgBaseHTML(c)+'</div>'
+      +'<div class="row" style="margin-top:12px"><button class="btn sm" data-rpg-create>Criar ficha</button></div>'
+      +'<p class="tiny muted">A ficha nasce no nível 1, com 0 XP e os atributos base do sistema '+esc(c.sys.nome)+'.</p>';
   }else{
     h+='<div style="margin-top:12px">'+rpgXpBarHTML(mySheet.xp,c.xpTable)+"</div>"
+      +((mySheet.pontos||0)>0?'<div class="pontos-banner">⭐ <strong>Você tem '+(mySheet.pontos)+' ponto'+(mySheet.pontos>1?"s":"")+' de atributo para distribuir.</strong> Toque em +1 no atributo que quiser melhorar.</div>':"")
       +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><input class="field" id="rpgClasse" value="'+esc(mySheet.classe)+'" placeholder="Classe" style="flex:1;min-width:130px">'
       +'<input class="field" id="rpgRaca" value="'+esc(mySheet.raca)+'" placeholder="Raça" style="flex:1;min-width:130px"></div>'
       +'<label class="lbl" style="margin-top:12px">Atributos</label><div class="rpg-attrs">'
       +["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
           return '<label class="rpg-attr"><span class="tiny muted" style="font-weight:700;display:block">'+k+'</span>'
-            +'<input class="field" type="number" min="-5" max="30" id="rpgAttr-'+k+'" value="'+(mySheet.attrs[k]!==undefined?mySheet.attrs[k]:10)+'" style="width:64px;text-align:center"></label>';
+            +'<input class="field" type="number" min="-5" max="30" id="rpgAttr-'+k+'" value="'+(mySheet.attrs[k]!==undefined?mySheet.attrs[k]:10)+'" style="width:64px;text-align:center">'
+            +((mySheet.pontos||0)>0?'<button class="chip gold" data-rpg-ponto="'+k+'" title="Gastar 1 ponto de atributo em '+k+'" style="margin-top:6px">+1</button>':"")
+            +'</label>';
         }).join("")+"</div>"
       +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:flex-end">'
       +'<label class="small" style="display:flex;flex-direction:column;gap:4px">PV atual<input class="field" type="number" min="0" max="9999" id="rpgHp" value="'+mySheet.hp+'" style="width:80px"></label>'
@@ -3690,15 +4460,31 @@ function bindRpgPanel(){
       var v=parseInt($("#rpgXp-"+k).value,10);
       if(!isNaN(v)&&v>=0&&v<=10000)over[k]=v;
     });
-    c.state.xpConfig=over; saveRpg(); toast("Valores de XP da mesa salvos."); renderRpgPanel();
+    var pp=parseInt($("#rpgXp-pontos").value,10);
+    if(!isNaN(pp)&&pp>=0&&pp<=10)over.pontos_por_nivel=pp;
+    c.state.xpConfig=over; saveRpg(); toast("Valores de XP e pontos de atributo da mesa salvos."); renderRpgPanel();
   });});
   $$("[data-rpg-create]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
     var ch=charById(rpgCharSel); if(!ch)return;
     var classe=$("#rpgNewClasse").value.trim(), raca=$("#rpgNewRaca").value.trim();
-    c.state.sheets[ch.id]={classe:classe||"Aventureiro",raca:raca||"Humano",xp:0,attrs:Object.assign({},ch.attrs),hp:ch.hp,hpMax:ch.hpMax,items:[]};
-    saveRpg(); toast("Ficha de "+ch.name+" criada na mesa "+c.table.name+". Nível 1, 0 XP."); renderRpgPanel(); refreshProfileIfOpen();
+    if(rpgNewBase&&!rpgBaseValido(c.sys,rpgNewBase)){toast("Distribuição base inválida para "+c.sys.nome+". Confira os valores.");return;}
+    var attrs=rpgNewBase?Object.assign({},rpgNewBase):rpgBaseDefault(c.sys);
+    c.state.sheets[ch.id]={classe:classe||"Aventureiro",raca:raca||"Humano",xp:0,pontos:0,attrs:attrs,hp:ch.hp,hpMax:ch.hpMax,items:[]};
+    saveRpg(); toast("Ficha de "+ch.name+" criada na mesa "+c.table.name+". Nível 1, 0 XP, atributos base de "+c.sys.nome+"."); renderRpgPanel(); refreshProfileIfOpen();
   });});
+  $$("[data-rpg-ponto]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
+    var k=b.getAttribute("data-rpg-ponto");
+    if(!(sh.pontos>0)){toast("Sem pontos de atributo para distribuir.");return;}
+    var cur=sh.attrs[k]===undefined?10:sh.attrs[k];
+    if(cur>=30){toast(k+" já está no máximo.");return;}
+    sh.attrs[k]=cur+1; sh.pontos-=1; saveRpg();
+    toast("+1 em "+k+" para "+charById(rpgCharSel).name+(sh.pontos>0?" — restam "+sh.pontos+" ponto"+(sh.pontos>1?"s":"")+".":" — todos os pontos distribuídos."));
+    renderRpgPanel(); refreshProfileIfOpen();
+  });});
+  bindRpgBase();
   $$("[data-rpg-save]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
     var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
@@ -3758,9 +4544,10 @@ var TOUR_KEY = "mesaVivaTourVisto";
 var TOUR_STEPS = [
   { view: "feed", target: ["#view-feed .feed-head"], title: "Seu feed, em ordem", text: "Tudo em ordem cronológica, sem anúncio e sem algoritmo empurrando gente estranha. É aqui que aparecem as cenas e os turnos da sua mesa." },
   { view: "feed", target: ["#view-feed .composer"], title: "Comece um turno", text: "Escreva sem limite de caracteres, escolha com qual personagem você age e em qual comunidade vai publicar. Depois é só tocar em Publicar." },
+  { view: "feed", target: ["#view-feed .composer"], title: "Vídeo na postagem", text: "Para postar vídeo, suba ele no YouTube como \"não listado\" (só quem tem o link vê), no Vimeo ou no PeerTube, e cole o link na postagem — o vídeo aparece embutido, mas nunca é enviado para o servidor do Mesa Viva. Já o story é só foto, sem música — vídeo no story não tem." },
   { view: "personagens", target: ["#view-personagens .char-card", "#view-personagens"], title: "Seus personagens", text: "Cada personagem tem página própria, com ficha, depoimentos e um chat só dele. Para trocar com quem você age, toque no seu nome no topo." },
   { view: "comunidades", target: ["#view-comunidades .comm-card", "#view-comunidades"], title: "Comunidades", text: "Entre nas comunidades dos sistemas e mundos que você curte, acompanhe as cenas delas e crie a sua quando quiser." },
-  { view: "mesas", target: ["#view-mesas .card", "#view-mesas"], title: "Mesas e sessões", text: "Aqui ficam as mesas abertas, as próximas sessões e as vagas. É o lugar para encontrar gente para jogar." },
+  { view: "mesas", target: ["#view-mesas .card", "#view-mesas"], title: "Mesas e sessões", text: "Aqui ficam as mesas abertas, as próximas sessões e as vagas — e dá para criar a sua mesa no topo da página. Criar mesa só funciona dentro de comunidades do tipo Mesa de RPG." },
   { view: "mensagens", target: [".chat-wrap", "#view-mensagens"], title: "Mensagens", text: "Cada personagem tem o seu próprio chat. As conversas ficam separadas por personagem, com o histórico salvo." },
   { view: "notificacoes", target: ["#view-notificacoes .notif", "#view-notificacoes"], title: "Notificações", text: "Respostas aos seus turnos, convites para mesas e novidades chegam aqui." },
   { view: "feed", target: [".rail-r .card"], title: "Rolador de dados", text: "Role d4, d6, d8, d10, d12, d20 ou d100, com quantidade e modificador — e publique o resultado no feed se quiser. No computador ele fica na coluna da direita do feed." },
