@@ -288,6 +288,18 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .chat-win-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
 .chat-win-input textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:16px;padding:9px 12px;resize:none;outline:0;min-height:40px;max-height:110px;font-size:.94rem}
 .chat-win.min .chat-win-body,.chat-win.min .chat-win-input{display:none}
+@keyframes chatWinPop{0%{transform:translateY(16px)}55%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+.chat-win.pop{animation:chatWinPop .55s ease}
+.chat-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 10px}
+.chat-list-head .chip{flex:none}
+/* No PC, com janelinha aberta o painel de tela cheia fica escondido:
+   o padrão é a janelinha; a tela cheia só aparece pelo expandir. */
+@media (min-width:821px){.chat-wrap.win-mode{grid-template-columns:minmax(0,1fr)}.chat-wrap.win-mode .chat-main{display:none}}
+/* pop-up de mensagem recebida (janelinha fechada ou outra conversa) */
+.chat-pop{position:fixed;left:14px;bottom:14px;z-index:95;width:320px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:12px;display:flex;gap:11px;align-items:center;cursor:pointer}
+.chat-pop[hidden]{display:none}
+.chat-pop .grow{flex:1;min-width:0}
+@media (max-width:820px){.chat-pop{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 .chat-popwin{display:none}
 @media (min-width:821px){.chat-popwin{display:inline-flex}}
 @media (max-width:820px){.chat-dock{display:none}}
@@ -1115,6 +1127,8 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 
 <!-- janelinhas de chat (PC) -->
 <div class="chat-dock" id="chatDock" aria-label="Conversas abertas"></div>
+<!-- pop-up de mensagem recebida (janelinha fechada ou outra conversa) -->
+<div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden></div>
 
 <script>
 /* ================= Mesa Viva — protótipo local =================
@@ -2320,7 +2334,10 @@ function renderTables(){
 /* ---------- mensagens ---------- */
 var activeChat="ch1";
 function renderChats(){
-  $("#chatList").innerHTML=CHATS.map(function(ch){
+  $("#chatList").innerHTML='<div class="chat-list-head"><strong>Conversas</strong>'
+    +'<button class="chip" id="chatSoundToggle" aria-pressed="'+chatSoundOn+'" title="Som de mensagem recebida — tocar para ligar ou desligar">'
+    +(chatSoundOn?"🔔 Som ligado":"🔕 Som desligado")+"</button></div>"
+    +CHATS.map(function(ch){
     var p=PEOPLE[ch.person], last=ch.msgs[ch.msgs.length-1];
     return '<button class="chat-item'+(ch.id===activeChat?" on":"")+'" data-chat="'+ch.id+'">'
       +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
@@ -2333,9 +2350,19 @@ function renderChats(){
     activeChat=b.getAttribute("data-chat");
     var ch=CHATS.filter(function(x){return x.id===activeChat})[0];
     ch.unread=0; updateBadges(); renderChats();
-    $("#chatWrap").classList.add("talking");
-    if(isDesktopChat())openChatWindow(activeChat);
+    /* O padrão é a janelinha: no PC a conversa abre flutuante e o
+       painel de tela cheia fica escondido; a tela cheia continua
+       como opção, pelo botão de expandir da janelinha. Se já houver
+       3 janelinhas abertas, abre a tela cheia. No celular não há
+       janelinha: abre a conversa em tela cheia, como já era. */
+    if(isDesktopChat()){
+      if(!openChatWindow(activeChat))$("#chatWrap").classList.add("talking");
+    }else{
+      $("#chatWrap").classList.add("talking");
+    }
   })});
+  var sndTgl=$("#chatSoundToggle");
+  if(sndTgl)sndTgl.addEventListener("click",function(){toggleChatSound()});
   var ch=CHATS.filter(function(x){return x.id===activeChat})[0], p=PEOPLE[ch.person];
   $("#chatHead").innerHTML='<button class="iconbtn" id="chatBack" aria-label="Voltar para conversas" style="background:var(--vio-soft);color:var(--vio)">←</button>'
     +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
@@ -2404,6 +2431,7 @@ function openChatWindow(id){
     openWins.push(id);
   }
   winMin[id]=false;
+  $("#chatWrap").classList.add("win-mode"); /* padrão é a janelinha: esconde o painel de tela cheia no PC */
   ch.unread=0; updateBadges();
   renderChats(); renderChatDock();
   return true;
@@ -2418,6 +2446,7 @@ function expandChatWindow(id){
   activeChat=id;
   renderChats();
   showView("mensagens");
+  $("#chatWrap").classList.remove("win-mode"); /* volta o painel de tela cheia */
   $("#chatWrap").classList.add("talking");
 }
 function popChatToWindow(){
@@ -2441,6 +2470,7 @@ function renderChatDock(){
       +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
       +'<span class="grow"><span class="nm">'+esc(p.name)+'</span><br><span class="tm">online agora</span></span>'
       +(ch.unread?'<span class="chat-win-badge">'+ch.unread+"</span>":"")
+      +'<button class="chat-win-btn" data-win-sound="'+id+'" aria-label="Som de mensagem" title="Som de mensagem: '+(chatSoundOn?"ligado":"desligado")+' — tocar para mudar">'+(chatSoundOn?"🔔":"🔕")+"</button>"
       +'<button class="chat-win-btn" data-win-size="'+id+'" aria-label="Tamanho da janelinha" title="Tamanho da janelinha: '+sz.label+' — tocar para mudar">'+sz.letra+"</button>"
       +'<button class="chat-win-btn" data-win-min="'+id+'" aria-label="Minimizar conversa">–</button>'
       +'<button class="chat-win-btn" data-win-expand="'+id+'" aria-label="Abrir em tela cheia">⤢</button>'
@@ -2461,6 +2491,101 @@ function renderChatDock(){
     if(b)b.scrollTop=b.scrollHeight;
   });
 }
+/* ---------- som e aviso de mensagem recebida ---------- */
+// Som discreto de mensagem: duas notas suaves geradas por Web Audio
+// API, sem arquivo externo e sem baixar nada. Volume baixo.
+// O navegador só deixa tocar som depois de alguma interação com a
+// página: na primeira, o contexto de áudio é destravado (sem tocar
+// nada). Até lá, o primeiro som pode não sair — é normal, e não há
+// como contornar sem desrespeitar a regra do navegador.
+var CHAT_SOUND_KEY="mesaVivaChatSom";
+var audioCtx=null;
+function loadChatSound(){
+  try{var v=localStorage.getItem(CHAT_SOUND_KEY);return v!=="off";}catch(e){return true;}
+}
+function saveChatSound(on){try{localStorage.setItem(CHAT_SOUND_KEY,on?"on":"off");}catch(e){}}
+var chatSoundOn=loadChatSound();
+document.addEventListener("pointerdown",function(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+},{once:true});
+function playChatSound(){
+  if(!chatSoundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime;
+    [880,1174.66].forEach(function(freq,i){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.06,t+i*0.09+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+0.28);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t+i*0.09); o.stop(t+i*0.09+0.3);
+    });
+  }catch(e){/* sem áudio disponível: segue silencioso */}
+}
+function toggleChatSound(){
+  chatSoundOn=!chatSoundOn; saveChatSound(chatSoundOn);
+  renderChats(); renderChatDock();
+  toast(chatSoundOn?"Som de mensagem ligado.":"Som de mensagem desligado.");
+}
+/* A conversa está aberta e visível agora? Janelinha aberta (não
+   minimizada) ou painel de tela cheia da mesma conversa. */
+function isChatVisible(id){
+  if(openWins.indexOf(id)>=0&&!winMin[id])return true;
+  return activeChat===id&&$("#view-mensagens").classList.contains("on")&&$("#chatWrap").classList.contains("talking");
+}
+var chatPopTimer=null;
+function showChatPopup(id,text){
+  var ch=chatById(id); if(!ch)return;
+  var p=PEOPLE[ch.person];
+  var pop=$("#chatPop"); if(!pop)return;
+  pop.innerHTML='<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
+    +'<span class="grow"><strong>'+esc(p.name)+'</strong><span class="small muted ellipsis" style="display:block">'
+    +esc(text.length>90?text.slice(0,90)+"…":text)+"</span></span>"
+    +'<span class="chip">Abrir</span>';
+  pop.setAttribute("data-pop-chat",id);
+  pop.hidden=false;
+  clearTimeout(chatPopTimer);
+  chatPopTimer=setTimeout(function(){pop.hidden=true},5000);
+}
+$("#chatPop").addEventListener("click",function(){
+  var id=this.getAttribute("data-pop-chat"); if(!id)return;
+  this.hidden=true;
+  if(isDesktopChat()){
+    if(!openChatWindow(id)){activeChat=id;renderChats();showView("mensagens");$("#chatWrap").classList.add("talking");}
+  }else{
+    activeChat=id; renderChats(); showView("mensagens"); $("#chatWrap").classList.add("talking");
+  }
+});
+/* Mensagem recebida de outra pessoa: decide o que avisar.
+   Se a conversa já está aberta e visível, silêncio total — nada de
+   pop-up nem som. Senão: marca como não lida, toca o som discreto
+   (se ligado) e, no PC, traz a janelinha minimizada de volta com
+   uma animação discreta de subida, ou mostra o pop-up com nome e
+   trechinho da mensagem se a janelinha estiver fechada. No celular
+   (sem janelinha), mostra o pop-up, que abre a conversa em tela cheia. */
+function notifyIncomingChat(id,text){
+  var ch=chatById(id); if(!ch)return;
+  if(isChatVisible(id))return;
+  ch.unread++; updateBadges();
+  playChatSound();
+  if(isDesktopChat()){
+    if(openWins.indexOf(id)>=0){
+      winMin[id]=false; renderChatDock();
+      var winEl=$("#chatDock").querySelector('[data-win="'+id+'"]');
+      if(winEl){winEl.classList.add("pop");setTimeout(function(){winEl.classList.remove("pop")},650);}
+    }else{
+      showChatPopup(id,text);
+    }
+  }else{
+    showChatPopup(id,text);
+  }
+}
 function sendChatTo(id,text,turno){
   var ch=chatById(id); if(!ch)return;
   ch.msgs.push({me:true,text:text,turno:!!turno});
@@ -2470,18 +2595,22 @@ function sendChatTo(id,text,turno){
     "Fechado. Amanhã eu respondo com turno longo, prometo.",
     "Adorei. Quer abrir essa cena na comunidade ou deixar fechada entre a gente?"];
   setTimeout(function(){
-    ch.msgs.push({me:false,text:replies[Math.floor(Math.random()*replies.length)]});
-    var viewingFull=activeChat===id&&$("#view-mensagens").classList.contains("on");
-    var viewingWin=openWins.indexOf(id)>=0&&!winMin[id];
-    if(!viewingFull&&!viewingWin){ch.unread++;updateBadges();}
+    var reply=replies[Math.floor(Math.random()*replies.length)];
+    ch.msgs.push({me:false,text:reply});
+    /* MODO DEMONSTRAÇÃO: a resposta simulada acima é o ponto onde,
+       com o backend ligado, entra o evento real de mensagem recebida
+       (WebSocket/SSE/polling) — chamar notifyIncomingChat(id, texto)
+       quando chegar mensagem de outra pessoa. */
+    notifyIncomingChat(id,reply);
     renderChats(); renderChatDock();
   },1100);
 }
 $("#chatDock").addEventListener("click",function(e){
-  var t=e.target.closest("[data-win-min],[data-win-expand],[data-win-close],[data-win-send],[data-win-head],[data-win-size],[data-win-size-opt]");
+  var t=e.target.closest("[data-win-min],[data-win-expand],[data-win-close],[data-win-send],[data-win-head],[data-win-size],[data-win-size-opt],[data-win-sound]");
   if(!t)return;
-  var id=t.getAttribute("data-win-min")||t.getAttribute("data-win-expand")||t.getAttribute("data-win-close")||t.getAttribute("data-win-send")||t.getAttribute("data-win-head")||t.getAttribute("data-win-size")||t.getAttribute("data-win");
-  if(t.hasAttribute("data-win-size-opt")){
+  var id=t.getAttribute("data-win-min")||t.getAttribute("data-win-expand")||t.getAttribute("data-win-close")||t.getAttribute("data-win-send")||t.getAttribute("data-win-head")||t.getAttribute("data-win-size")||t.getAttribute("data-win-sound")||t.getAttribute("data-win");
+  if(t.hasAttribute("data-win-sound")){toggleChatSound();}
+  else if(t.hasAttribute("data-win-size-opt")){
     chatSize=t.getAttribute("data-win-size-opt"); saveChatSize(chatSize); sizeMenuWin=null;
     renderChatDock(); toast("Janelinhas no tamanho "+CHAT_SIZES[chatSize].label+".");
   }
