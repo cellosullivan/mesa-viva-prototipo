@@ -615,9 +615,11 @@ button.page-name:hover{color:var(--vio)}
 .theme-player{margin:10px 6px 2px;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .tp-bar{position:relative;flex:1 1 210px;min-width:0;max-width:320px;height:26px;display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 12px;overflow:hidden}
 /* Botão de play FORA da barrinha, ao lado dela (correção 29 dez 2026:
-   dentro da barra ele parecia bugado). Redondo, 26px — mesma altura
-   da barra — ícone SVG de play/pause, nada de caractere de texto. */
-.tp-play{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:#5b21b6;color:#fff;cursor:pointer;padding:0;display:grid;place-items:center}
+   dentro da barra ele parecia bugado). Redondo, 32px — maior que a
+   barra, área de toque confortável no celular — ícone SVG de
+   play/pause, nada de caractere de texto. Largura igual à altura e
+   border-radius 50%: círculo perfeito em qualquer aparelho. */
+.tp-play{flex:none;width:32px;height:32px;min-width:32px;min-height:32px;border-radius:50%;border:0;background:#5b21b6;color:#fff;cursor:pointer;padding:0;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .tp-play:hover{background:#3b0f7a}
 .tp-play svg{display:block}
 .tp-prog{position:absolute;left:0;bottom:0;height:3px;width:0%;background:var(--gold2);transition:width .4s linear}
@@ -2441,6 +2443,7 @@ function introColumn(info){
       +introLine("spark","Cenas",c.open?"Aberto para cena nova":"Fechado para cena nova no momento")
       +introLine("users","Interpretado por","<strong>"+esc(info.person.name)+"</strong> "+esc(info.person.handle))
       +"</section>"
+      +(info.ownerMe?'<div id="profileMusica"></div>':"")
       +rpgCardHTML(c.id);
   }else{
     var p=info.person, ownerKey=info.kind==="me"?"me":profileTarget.id;
@@ -2452,6 +2455,7 @@ function introColumn(info){
       +introLine("mask","Personagens",chars.length?chars.map(function(x){return esc(x.name)}).join(" · "):"Nenhum personagem público")
       +introLine("users","Comunidades",info.kind==="me"?(joinedCommCount()+" comunidades"):"Comunidades em comum com você")
       +"</section>"
+      +(info.kind==="me"?'<div id="profileMusica"></div>':"")
       +(info.kind==="me"?rpgCardHTML("me"):"");
   }
   return h;
@@ -2648,6 +2652,7 @@ function renderCurrentProfile(){
     var ct=customThemeOf(profileThemeKey(info));
     if(ct)ctFrame.srcdoc=themeDocFor(ct.html,ct.css,ct.accent).doc;
   }
+  renderProfileMusica(info);
   $$("[data-ptab]",$("#view-perfil")).forEach(function(b){
     b.addEventListener("click",function(){profileTab=b.getAttribute("data-ptab");renderCurrentProfile()});
   });
@@ -4480,20 +4485,65 @@ function parseMusicLink(url){
 }
 var tpPlaying=false;
 var tpProgTimer=null;
+var tpLastPct=0;
+var tpFrameVid=null;
+/* O áudio do YouTube vive num único iframe escondido no body, criado
+   uma vez — os dois slots (mini cartão e página do perfil) são só UI
+   (botão + barra) e controlam o mesmo iframe. Sem isso, dois iframes
+   tocariam juntos e os ids duplicados quebrariam os botões. */
 function tpSend(obj){var f=$("#tpYt");if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage(JSON.stringify(obj),"*")}catch(e){}}
-function tpSetProgress(pct){var bar=$("#tpProg");if(bar)bar.style.width=Math.max(0,Math.min(100,pct||0))+"%"}
+function tpEnsureFrame(vid){
+  if(!vid)return false;
+  var f=$("#tpYt"), changed=false;
+  if(!f){
+    f=document.createElement("iframe");
+    f.id="tpYt";
+    f.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+    f.setAttribute("tabindex","-1");f.setAttribute("aria-hidden","true");
+    f.title="Música tema no YouTube";
+    document.body.appendChild(f);
+    f.addEventListener("load",function(){tpSend({event:"listening"})});
+    changed=true;
+  }
+  if(tpFrameVid!==vid){tpFrameVid=vid;f.src="https://www.youtube.com/embed/"+vid+"?enablejsapi=1&rel=0";changed=true}
+  return changed;
+}
+function tpSetProgress(pct){
+  tpLastPct=Math.max(0,Math.min(100,pct||0));
+  $$(".tp-prog").forEach(function(bar){bar.style.width=tpLastPct+"%"});
+}
 function tpStopPoll(){if(tpProgTimer){clearInterval(tpProgTimer);tpProgTimer=null}}
 function tpStartPoll(){tpStopPoll();tpProgTimer=setInterval(function(){if(!tpPlaying){tpStopPoll();return}tpSend({event:"command",func:"getCurrentTime",args:""})},500)}
 /* Ícones do play/pause desenhados em SVG (não caracteres "▶"/"⏸",
    que renderizam tortos e diferentes em cada aparelho). */
-var TP_ICON_PLAY='<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
-var TP_ICON_PAUSE='<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+var TP_ICON_PLAY='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+var TP_ICON_PAUSE='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
 function tpSetBtn(playing){
   tpPlaying=!!playing;
-  var btn=$("#tpPlayBtn"); if(!btn)return;
-  btn.innerHTML=tpPlaying?TP_ICON_PAUSE:TP_ICON_PLAY;
-  btn.setAttribute("aria-label",tpPlaying?"Pausar música tema":"Tocar música tema");
+  $$(".tp-play").forEach(function(btn){
+    btn.innerHTML=tpPlaying?TP_ICON_PAUSE:TP_ICON_PLAY;
+    btn.setAttribute("aria-label",tpPlaying?"Pausar música tema":"Tocar música tema");
+  });
   if(tpPlaying)tpStartPoll(); else tpStopPoll();
+}
+/* Um toque só, valendo para todos os botões renderizados: se o iframe
+   ainda não carregou, o estado visual troca mesmo assim e nada quebra. */
+function tpToggle(){
+  if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});tpSetBtn(false)}
+  else{tpSend({event:"command",func:"playVideo",args:""});tpSetBtn(true)}
+}
+function tpBindButtons(){
+  $$(".tp-play").forEach(function(btn){
+    if(btn.getAttribute("data-tp-bound"))return;
+    btn.setAttribute("data-tp-bound","1");
+    btn.addEventListener("click",tpToggle);
+  });
+}
+/* Sincroniza um slot recém-renderizado com o estado atual (ícone e
+   progresso), sem reiniciar nada. */
+function tpSyncSlot(){
+  tpSetBtn(tpPlaying);
+  $$(".tp-prog").forEach(function(bar){bar.style.width=tpLastPct+"%"});
 }
 if(!window.__tpListener){
   window.__tpListener=true;
@@ -4525,24 +4575,44 @@ function themePlayerHTML(music){
   // dela — [botão] [barra fina com o nome]. Nome sempre visível
   // dentro da barra (com reticências se for longo) e a linha de
   // progresso dourada na base. Sem autoplay: só toca quando apertar.
-  return '<div class="theme-player"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">'+TP_ICON_PLAY+'</button><div class="tp-bar"><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-prog" id="tpProg"></span></div>'
-    +'<iframe id="tpYt" src="https://www.youtube.com/embed/'+p.id+'?enablejsapi=1&rel=0" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true" title="Música tema no YouTube"></iframe></div>';
+  // Sem ids aqui: os slots usam só classe, e o iframe único vive no
+  // body (tpEnsureFrame) — nada de id duplicado.
+  return '<div class="theme-player"><button class="tp-play" aria-label="Tocar música tema">'+TP_ICON_PLAY+'</button><div class="tp-bar"><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-prog"></span></div></div>';
+}
+/* Renderiza um slot do player (mini cartão ou página do perfil):
+   preenche, garante o iframe único, liga os botões e sincroniza o
+   estado — sem reiniciar a reprodução quando o vídeo é o mesmo. */
+function tpRenderSlot(box){
+  if(!box)return;
+  var p=parseMusicLink((MUSIC.me||{}).url);
+  box.innerHTML=themePlayerHTML(MUSIC.me);
+  var changed=false;
+  if(p&&p.host==="youtube")changed=tpEnsureFrame(p.id);
+  else if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});changed=true}
+  if(changed){tpPlaying=false;tpStopPoll()}
+  tpBindButtons();
+  tpSyncSlot();
 }
 function renderMiniMusica(){
   var box=$("#miniMusica"); if(!box)return;
   var idn=activeIdentity();
   // Música tema é da pessoa, não do personagem: só aparece no cartão
   // da pessoa. Sem link, não aparece nada — nem espaço vazio, nem aviso.
-  if(idn.kind!=="pessoa"){box.innerHTML="";return}
-  tpStopPoll(); tpPlaying=false;
-  box.innerHTML=themePlayerHTML(MUSIC.me);
-  var f=$("#tpYt");
-  if(f)f.addEventListener("load",function(){tpSend({event:"listening"})});
-  var btn=$("#tpPlayBtn");
-  if(btn)btn.addEventListener("click",function(){
-    if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});tpSetBtn(false)}
-    else{tpSend({event:"command",func:"playVideo",args:""});tpSetBtn(true)}
-  });
+  if(idn.kind!=="pessoa"){
+    if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});tpPlaying=false;tpStopPoll()}
+    box.innerHTML="";return;
+  }
+  tpRenderSlot(box);
+}
+/* Segundo slot do player: na página completa do perfil, embaixo da
+   bio (coluna da Apresentação). No celular a coluna esquerda some e
+   o mini cartão não existe — sem esse slot o botão nem aparecia.
+   Só nas páginas do próprio usuário (a música é da pessoa, MUSIC.me);
+   em página de outra pessoa não há slot nenhum. */
+function renderProfileMusica(info){
+  var box=$("#profileMusica"); if(!box)return;
+  if(!info||!(info.kind==="me"||(info.kind==="char"&&info.ownerMe))){box.innerHTML="";return}
+  tpRenderSlot(box);
 }
 
 /* ---------- notas do perfil ---------- */
