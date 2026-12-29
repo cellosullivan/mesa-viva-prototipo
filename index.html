@@ -226,6 +226,18 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .hpbar{height:16px;border-radius:999px;background:var(--line);overflow:hidden}
 .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:999px;transition:width .3s}
 .hpbar.low i{background:linear-gradient(90deg,#dc2626,#f87171)}
+/* ---------- badges / conquistas ---------- */
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge-card{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-sm);padding:16px 12px;text-align:center}
+.badge-card.locked{opacity:.55}
+.badge-medal{width:64px;height:64px;margin:0 auto 8px;display:block}
+.badge-card h4{margin:0 0 2px;font-size:.95rem;line-height:1.3}
+.badge-tier{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.badge-tier.bronze{color:#b45309}.badge-tier.prata{color:#6b7280}.badge-tier.ouro{color:var(--gold)}
+.badge-prog{margin:12px 0}
+.badge-bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.badge-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--vio2));border-radius:999px}
+@media (prefers-color-scheme:dark){.badge-tier.prata{color:#cbd5e1}}
 
 /* mensagens */
 .chat-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;overflow:hidden;min-height:560px}
@@ -1118,6 +1130,8 @@ var ICONS={
  chev:'<path d="m6 9.5 6 6 6-6"/>',
  edit:'<path d="M4 20h4.5L20 8.5a2.3 2.3 0 0 0-3.2-3.2L5.3 16.8z"/><path d="m14.5 7 3.2 3.2"/>',
  spark:'<path d="M12 3.5 13.8 10 20 12l-6.2 2L12 20.5 10.2 14 4 12l6.2-2z"/>',
+ quill:'<path d="M20.5 3.5c-7 0-12.5 5-13.5 11.5L5 20l5-2c6.5-1 11-6.5 11-13.5z"/><path d="M7 17 17 7"/>',
+ laurel:'<path d="M7 20C4.5 15 5.5 9 10 6c1 3 .5 7-1 10"/><path d="M17 20c2.5-5 1.5-11-3-14-1 3-.5 7 1 10"/><path d="M12 21v-6"/>',
  heart2:'<path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11C19.5 15.4 12 20 12 20z"/>',
  dots:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'
 };
@@ -1761,8 +1775,8 @@ function targetInfo(){
 }
 function tabsFor(info){
   if(info.kind==="char")return [["publicacoes","Publicações"],["descricao","Descrição"],["ficha","Ficha"],["relacoes","Relações"],["notas","Notas"]];
-  if(info.kind==="person")return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["notas","Notas"]];
-  return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["recados","Recados"],["depoimentos","Depoimentos"],["notas","Notas"]];
+  if(info.kind==="person")return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["conquistas","Conquistas"],["notas","Notas"]];
+  return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["conquistas","Conquistas"],["recados","Recados"],["depoimentos","Depoimentos"],["notas","Notas"]];
 }
 function introLine(ic,label,value){
   return '<div class="intro-line"><span class="ic">'+icon(ic,17)+'</span><div><small>'+esc(label)+"</small>"+value+"</div></div>";
@@ -1992,6 +2006,9 @@ function renderCurrentProfile(){
   }else if(profileTab==="notas"){
     body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
       +'<div class="page-col">'+notasHTML(info)+"</div></div>";
+  }else if(profileTab==="conquistas"){
+    body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
+      +'<div class="page-col">'+badgesHTML(info)+"</div></div>";
   }
   $("#view-perfil").innerHTML=
     (info.kind==="char"?'<button class="chip" data-go="personagens" style="margin-bottom:12px">← Personagens</button>':"")
@@ -3117,6 +3134,110 @@ function notasHTML(info){
           return '<div class="note-item"><span class="tiny muted">'+esc(x.time)+'</span><p>'+esc(x.text)+"</p></div>";
         }).join("");
   }
+  return h+"</section>";
+}
+
+/* ---------- badges / conquistas ---------- */
+// Espelho do catálogo do servidor (backend/schema-badges.sql). No modo
+// demonstração os números são fictícios e vivem só nesta aba; com o
+// backend ligado, o front deve pedir GET /api/users/:id/badges e usar
+// o que a API devolver — nunca confiar em número vindo do cliente.
+// Categoria -> chave da estatística (mesmo mapa do Worker).
+var BADGE_STAT={aventura:"posts",storytelling:"posts",turnos:"turnos",comentarios:"comentarios","curtidas-dadas":"curtidas_dadas","curtidas-recebidas":"curtidas_recebidas_max",mesas:"mesas",personagens:"personagens",comunidades:"comunidades",dados:"dados_nat20",tempo:"dias_conta","comunidades-criadas":"comunidades_criadas",verificacao:"verificado"};
+var BADGE_CAT_LABEL={aventura:"Primeira aventura",storytelling:"Histórias publicadas",turnos:"Turnos no chat",comentarios:"Comentários","curtidas-dadas":"Curtidas dadas","curtidas-recebidas":"Curtidas num post só",mesas:"Sessões hospedadas",personagens:"Personagens",comunidades:"Comunidades",dados:"20 natural",tempo:"Dias de conta","comunidades-criadas":"Comunidades criadas",verificacao:"Conta verificada"};
+var BADGES=[
+ {slug:"primeira-aventura",nome:"Primeira Aventura",descricao:"Publicou o primeiro turno. A história começou.",icone:"spark",categoria:"aventura",nivel:1,limite:1},
+ {slug:"cronista-bronze",nome:"Cronista de Bronze",descricao:"Publicou 5 turnos.",icone:"quill",categoria:"storytelling",nivel:1,limite:5},
+ {slug:"cronista-prata",nome:"Cronista de Prata",descricao:"Publicou 25 turnos.",icone:"quill",categoria:"storytelling",nivel:2,limite:25},
+ {slug:"cronista-ouro",nome:"Cronista de Ouro",descricao:"Publicou 100 turnos. Sua pena não para.",icone:"quill",categoria:"storytelling",nivel:3,limite:100},
+ {slug:"narrador-bronze",nome:"Narrador de Bronze",descricao:"Escreveu 50 turnos no chat.",icone:"mask",categoria:"turnos",nivel:1,limite:50},
+ {slug:"narrador-prata",nome:"Narrador Incansável",descricao:"Escreveu 200 turnos no chat.",icone:"mask",categoria:"turnos",nivel:2,limite:200},
+ {slug:"narrador-ouro",nome:"Narrador Lendário",descricao:"Escreveu 500 turnos no chat. A mesa é sua casa.",icone:"mask",categoria:"turnos",nivel:3,limite:500},
+ {slug:"voz-bronze",nome:"Voz da Mesa",descricao:"Comentou 20 vezes em postagens.",icone:"chat",categoria:"comentarios",nivel:1,limite:20},
+ {slug:"voz-prata",nome:"Voz da Mesa de Prata",descricao:"Comentou 100 vezes em postagens.",icone:"chat",categoria:"comentarios",nivel:2,limite:100},
+ {slug:"voz-ouro",nome:"Voz da Mesa de Ouro",descricao:"Comentou 300 vezes. Ninguém passa em branco.",icone:"chat",categoria:"comentarios",nivel:3,limite:300},
+ {slug:"coracao-bronze",nome:"Coração da Comunidade",descricao:"Curtiu 50 postagens.",icone:"heart",categoria:"curtidas-dadas",nivel:1,limite:50},
+ {slug:"coracao-prata",nome:"Coração de Prata",descricao:"Curtiu 200 postagens.",icone:"heart",categoria:"curtidas-dadas",nivel:2,limite:200},
+ {slug:"coracao-ouro",nome:"Coração de Ouro",descricao:"Curtiu 500 postagens.",icone:"heart",categoria:"curtidas-dadas",nivel:3,limite:500},
+ {slug:"bardo",nome:"Bardo",descricao:"Recebeu 100 curtidas em um único post. A plateia aplaudiu de pé.",icone:"heart2",categoria:"curtidas-recebidas",nivel:1,limite:100},
+ {slug:"mestre-bronze",nome:"Mestre de Mesa",descricao:"Hospedou 1 sessão de mesa.",icone:"cal",categoria:"mesas",nivel:1,limite:1},
+ {slug:"mestre-prata",nome:"Mestre de Mesa de Prata",descricao:"Hospedou 5 sessões de mesa.",icone:"cal",categoria:"mesas",nivel:2,limite:5},
+ {slug:"mestre-ouro",nome:"Mestre de Mesa de Ouro",descricao:"Hospedou 15 sessões de mesa.",icone:"cal",categoria:"mesas",nivel:3,limite:15},
+ {slug:"colecionador-bronze",nome:"Colecionador",descricao:"Criou 3 personagens.",icone:"users",categoria:"personagens",nivel:1,limite:3},
+ {slug:"colecionador-prata",nome:"Colecionador de Prata",descricao:"Criou 5 personagens.",icone:"users",categoria:"personagens",nivel:2,limite:5},
+ {slug:"colecionador-ouro",nome:"Colecionador de Ouro",descricao:"Criou 10 personagens. Um elenco inteiro.",icone:"users",categoria:"personagens",nivel:3,limite:10},
+ {slug:"explorador-bronze",nome:"Explorador",descricao:"Entrou em 3 comunidades.",icone:"pin",categoria:"comunidades",nivel:1,limite:3},
+ {slug:"explorador-prata",nome:"Explorador de Prata",descricao:"Entrou em 5 comunidades.",icone:"pin",categoria:"comunidades",nivel:2,limite:5},
+ {slug:"explorador-ouro",nome:"Explorador de Ouro",descricao:"Entrou em 10 comunidades.",icone:"pin",categoria:"comunidades",nivel:3,limite:10},
+ {slug:"dado-bronze",nome:"Dado de Ouro",descricao:"Tirou 20 natural 5 vezes.",icone:"dice",categoria:"dados",nivel:1,limite:5},
+ {slug:"dado-prata",nome:"Dado de Ouro de Prata",descricao:"Tirou 20 natural 20 vezes.",icone:"dice",categoria:"dados",nivel:2,limite:20},
+ {slug:"dado-ouro",nome:"Dado de Ouro Lendário",descricao:"Tirou 20 natural 50 vezes. O dado te ama.",icone:"dice",categoria:"dados",nivel:3,limite:50},
+ {slug:"veterano-bronze",nome:"Veterano",descricao:"30 dias de conta.",icone:"laurel",categoria:"tempo",nivel:1,limite:30},
+ {slug:"veterano-prata",nome:"Veterano de Prata",descricao:"90 dias de conta.",icone:"laurel",categoria:"tempo",nivel:2,limite:90},
+ {slug:"veterano-ouro",nome:"Veterano de Ouro",descricao:"365 dias de conta. Um ano de mesa.",icone:"laurel",categoria:"tempo",nivel:3,limite:365},
+ {slug:"anfitriao-bronze",nome:"Anfitrião",descricao:"Criou 1 comunidade.",icone:"home",categoria:"comunidades-criadas",nivel:1,limite:1},
+ {slug:"anfitriao-prata",nome:"Anfitrião de Prata",descricao:"Criou 3 comunidades.",icone:"home",categoria:"comunidades-criadas",nivel:2,limite:3},
+ {slug:"anfitriao-ouro",nome:"Anfitrião de Ouro",descricao:"Criou 5 comunidades.",icone:"home",categoria:"comunidades-criadas",nivel:3,limite:5},
+ {slug:"guardiao",nome:"Guardião",descricao:"Conta verificada. Selo de confiança da mesa.",icone:"shield",categoria:"verificacao",nivel:1,limite:1}
+];
+// Estatísticas fictícias da demonstração (só para a seção aparecer
+// funcionando; com backend, viram GET /api/users/:id/badges).
+var BADGE_STATS_ZERO={posts:0,turnos:0,comentarios:0,curtidas_dadas:0,curtidas_recebidas_max:0,mesas:0,personagens:0,comunidades:0,comunidades_criadas:0,dados_nat20:0,dias_conta:0,verificado:0};
+var BADGE_STATS={
+ me:{posts:27,turnos:214,comentarios:132,curtidas_dadas:260,curtidas_recebidas_max:84,mesas:6,personagens:2,comunidades:14,comunidades_criadas:2,dados_nat20:7,dias_conta:214,verificado:0},
+ livia:{posts:41,turnos:96,comentarios:210,curtidas_dadas:180,curtidas_recebidas_max:112,mesas:9,personagens:4,comunidades:8,comunidades_criadas:1,dados_nat20:23,dias_conta:320,verificado:1},
+ rafael:{posts:12,turnos:61,comentarios:45,curtidas_dadas:88,curtidas_recebidas_max:57,mesas:3,personagens:1,comunidades:5,comunidades_criadas:0,dados_nat20:3,dias_conta:150,verificado:0}
+};
+function badgeStatsFor(info){
+  if(info.kind==="me")return BADGE_STATS.me;
+  if(info.kind==="person")return BADGE_STATS[profileTarget.id]||BADGE_STATS_ZERO;
+  return BADGE_STATS_ZERO;
+}
+var BADGE_TIER_COLORS={1:{c:"#b45309",d:"#78350f",label:"Bronze"},2:{c:"#9ca3af",d:"#4b5563",label:"Prata"},3:{c:"#d9a514",d:"#9a6b0a",label:"Ouro"}};
+function badgeMedal(b,locked){
+  var t=BADGE_TIER_COLORS[b.nivel]||BADGE_TIER_COLORS[1];
+  var c=locked?"#8a7fa8":t.c, d=locked?"#6b6285":t.d;
+  return '<svg class="badge-medal" viewBox="0 0 64 78" aria-hidden="true">'
+    +'<path d="M24 48l-7 26 11-7 4 9 4-9 11 7-7-26z" fill="'+d+'"/>'
+    +'<circle cx="32" cy="28" r="25" fill="'+c+'"/>'
+    +'<circle cx="32" cy="28" r="20" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>'
+    +'<svg x="20" y="16" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[b.icone]||"")+"</svg>"
+    +"</svg>";
+}
+function badgeTierLabel(nivel){
+  var t=BADGE_TIER_COLORS[nivel]||BADGE_TIER_COLORS[1];
+  var cls=nivel===3?"ouro":nivel===2?"prata":"bronze";
+  return '<span class="badge-tier '+cls+'">'+t.label+"</span>";
+}
+function badgesHTML(info){
+  var st=badgeStatsFor(info);
+  var earned=BADGES.filter(function(b){return st[BADGE_STAT[b.categoria]]>=b.limite});
+  var h='<section class="card" style="margin-top:18px"><h3>Conquistas</h3>'
+    +'<p class="small muted" style="margin-bottom:16px">Badges são conquistas automáticas: o sistema conta sua atividade — turnos, comentários, curtidas, mesas, dados — e entrega sozinho quando o número chega lá. Nada aqui é pedido: é ganho jogando.</p>';
+  if(!earned.length){
+    h+='<div class="card empty"><p>Nenhuma conquista ainda. Publique um turno para começar a coleção.</p></div>';
+  }else{
+    h+='<div class="badges-grid">'+earned.map(function(b){
+      return '<div class="badge-card">'+badgeMedal(b,false)
+        +"<h4>"+esc(b.nome)+"</h4>"+badgeTierLabel(b.nivel)
+        +'<p class="small muted" style="margin-top:6px;line-height:1.5">'+esc(b.descricao)+"</p></div>";
+    }).join("")+"</div>";
+  }
+  h+='<h3 style="margin-top:24px">Progresso</h3>'
+    +'<p class="small muted" style="margin-bottom:8px">O que falta para o próximo nível de cada trilha.</p>';
+  Object.keys(BADGE_CAT_LABEL).forEach(function(cat){
+    var key=BADGE_STAT[cat], atual=st[key]||0;
+    var next=BADGES.filter(function(b){return b.categoria===cat&&b.limite>atual}).sort(function(a,b){return a.limite-b.limite})[0];
+    var label=BADGE_CAT_LABEL[cat];
+    if(!next){
+      h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(label)+'</strong><span class="small muted">Completo ✓</span></div>'
+        +'<div class="badge-bar" style="margin-top:6px"><i style="width:100%"></i></div></div>';
+    }else{
+      var pct=Math.min(100,Math.round(atual/next.limite*100));
+      h+='<div class="badge-prog"><div class="row" style="justify-content:space-between"><strong>'+esc(label)+'</strong><span class="small muted">'+atual+" / "+next.limite+" · próxima: "+esc(next.nome)+"</span></div>"
+        +'<div class="badge-bar" style="margin-top:6px"><i style="width:'+pct+'%"></i></div></div>';
+    }
+  });
   return h+"</section>";
 }
 
