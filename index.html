@@ -16,6 +16,7 @@
   --vio:#5b21b6; --vio2:#3b0f7a; --vio-soft:#e9defc;
   --gold:#9a6b0a; --gold2:#d9a514; --gold-soft:#f7ecd2;
   --ok:#15803d; --bad:#dc2626; --heart:#e11d63;
+  --btn1:#5b21b6; --btn2:#3b0f7a; --btn-ink:#fff;
   --shadow:0 10px 30px rgba(20,9,43,.12),0 2px 8px rgba(20,9,43,.07);
   --r:24px; --r-sm:16px;
   --sheen:rgba(255,255,255,.55);
@@ -28,6 +29,7 @@
     --ink:#f2ecff; --ink2:#c3b2e8; --line:#3d2c68;
     --vio:#b79cff; --vio2:#d3c2ff; --vio-soft:#2c1c52;
     --gold:#d9a514; --gold2:#f2c94c; --gold-soft:#33270e;
+    --btn1:#7c3aed; --btn2:#5b21b6; --btn-ink:#fff;
     --shadow:0 10px 30px rgba(0,0,0,.45);
     --sheen:rgba(255,255,255,.06);
     --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b79cff' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
@@ -104,7 +106,7 @@ img,svg{display:block;max-width:100%}
 .av.sq{border-radius:16px}
 
 /* botões e chips */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;transition:transform .12s,filter .12s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,var(--btn1),var(--btn2));color:var(--btn-ink);transition:transform .12s,filter .12s}
 .btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
 .btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#3a2a00}
 .btn.ghost{background:var(--vio-soft);color:var(--vio)}
@@ -341,6 +343,20 @@ body.logged-out .chat-dock{display:none}
 .swatch{width:46px;height:46px;border-radius:15px;border:3px solid transparent;padding:0}
 .swatch.on{border-color:var(--gold2);transform:scale(1.08)}
 
+/* seletor de temas prontos do site */
+.site-theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.site-theme-card{border:2px solid var(--line);border-radius:var(--r-sm);padding:0;overflow:hidden;background:var(--card);text-align:left;min-height:0}
+.site-theme-card.on{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2)}
+.site-theme-mock{padding:12px}
+.site-theme-mock .stm-bar{height:10px;border-radius:99px;margin-bottom:10px}
+.site-theme-mock .stm-card{border-radius:10px;padding:10px}
+.site-theme-mock .stm-line{height:8px;border-radius:99px;margin-bottom:6px}
+.site-theme-mock .stm-line:last-child{margin-bottom:0}
+.site-theme-mock .stm-btn{display:inline-block;border-radius:99px;padding:4px 12px;font-size:.72rem;font-weight:700;margin-top:10px}
+.site-theme-meta{display:block;padding:10px 12px 12px}
+.site-theme-meta strong{display:block;font-size:.95rem}
+.site-theme-meta span{font-size:.8rem;color:var(--ink2)}
+
 /* modal / toast */
 .overlay{position:fixed;inset:0;background:rgba(24,12,48,.55);backdrop-filter:blur(5px);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:14px}
 .overlay.open{display:flex}
@@ -546,12 +562,16 @@ button.page-name:hover{color:var(--vio)}
 .cargo-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .cargo-item strong{font-size:1rem}
 .cargo-item p{margin:4px 0 0;line-height:1.6;color:var(--ink2)}
-.theme-player{margin:10px 6px 2px;text-align:left}
-.tp-bar{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px}
-.tp-play{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#5b21b6;color:#fff;font-size:.95rem;cursor:pointer;line-height:1}
-.tp-name{flex:1;min-width:0;font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tp-host{flex:none;font-size:.72rem;color:var(--ink2)}
-.theme-player iframe.sp{width:100%;height:80px;border:0;border-radius:12px;margin-top:8px}
+/* Player da música tema: barrinha fina estilo lápis (decisão do usuário,
+   29 dez 2026) — comprida e fina, só play/pause e uma linhazinha de
+   progresso, sem ocupar a largura do cartão. O nome da música fica
+   como texto pequeno ao lado, sem alargar a barra. */
+.theme-player{margin:10px 6px 2px;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tp-bar{position:relative;flex:none;width:210px;max-width:100%;height:26px;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;overflow:hidden}
+.tp-play{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:#5b21b6;color:#fff;font-size:.68rem;cursor:pointer;line-height:1;padding:0}
+.tp-prog{position:absolute;left:0;bottom:0;height:3px;width:0%;background:var(--gold2);transition:width .4s linear}
+.tp-name{flex:1 1 auto;min-width:0;font-size:.78rem;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-player iframe.sp{width:260px;max-width:100%;height:80px;border:0;border-radius:12px}
 .story-viewer.open{display:flex}
 .story-frame{position:relative;width:min(430px,100vw);height:min(780px,100vh);height:min(780px,100dvh);background:#160b2e;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .story-bars{position:absolute;top:0;left:0;right:0;display:flex;gap:5px;padding:12px 12px 0;z-index:4}
@@ -861,6 +881,12 @@ button.page-name:hover{color:var(--vio)}
     <section class="view" id="view-tema">
       <h1 class="section-title">Meu tema</h1>
       <p class="section-sub">HTML e CSS próprios no perfil e nas comunidades, estilo Tumblr. O código é limpo e isolado antes de publicar: script de usuário nunca roda na página dos outros.</p>
+      <div class="card" style="margin-bottom:16px">
+        <h3>Temas prontos</h3>
+        <p class="small muted" style="margin-bottom:12px">Um clique aplica o tema no site inteiro. <strong>Seu tema aparece para todo mundo que visitar seu perfil</strong> — ele é do perfil, não só da sua tela.</p>
+        <div class="site-theme-grid" id="siteThemeGrid"></div>
+        <p class="tiny muted" id="siteThemeNote" style="margin:10px 0 0"></p>
+      </div>
       <div class="card" style="margin-bottom:16px">
         <h3>Comece por um modelo</h3>
         <div class="filters" style="margin:0" id="themePresets"></div>
@@ -1888,6 +1914,7 @@ function showView(name){
   $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+name)});
   $$("[data-nav]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-nav")===name)});
   $("#layout").classList.toggle("wide",!!WIDE_VIEWS[name]);
+  if(name!=="perfil")applySiteTheme(mySiteThemeId());
   window.scrollTo({top:0});
 }
 document.addEventListener("click",function(e){
@@ -2246,6 +2273,7 @@ function descricaoHTML(info){
 }
 function renderCurrentProfile(){
   var info=targetInfo();
+  applyViewingTheme(info);
   var tabs=tabsFor(info);
   if(!tabs.some(function(t){return t[0]===profileTab}))profileTab="publicacoes";
   var isActivePage=info.profileId&&info.profileId===activeProfile;
@@ -3268,6 +3296,129 @@ $("#themeApply").addEventListener("click",function(){
 });
 $("#themeReset").addEventListener("click",function(){loadPreset(0);toast("Tema padrão restaurado.")});
 
+/* ---------- temas prontos do site ---------- */
+// LOJA DE TEMAS (futuro): o catálogo SITE_THEMES já é a fonte da loja —
+// cada tema tem id, nome, descrição e cores. A loja vai plugar aqui:
+// preço, posse e compra por tema, usando o mesmo id. BACKEND: quando
+// API_BASE ligar, o tema do perfil vira um campo do perfil
+// (GET/PUT /api/profiles/:id/tema) e o tema de um perfil visitado vem
+// junto com o perfil. Em demo, o meu tema e os temas dos perfis ficam
+// no localStorage.
+// Regra do usuário (29 dez 2026): o tema é do PERFIL e é público —
+// quem visita o seu perfil vê o site com o seu tema. Ao abrir o
+// perfil de alguém, o site aplica o tema daquela pessoa naquela
+// página; ao sair do perfil, volta o tema de quem está navegando.
+// Contraste: todo tema foi checado para texto legível (tinta sobre
+// fundo e cartão, acento sobre o cartão e sobre o suave dele, e o
+// texto do botão sobre o gradiente) — a lição do cartão "Frase da
+// sorte", que ficou ilegível no tema escuro: nada de texto claro
+// sobre fundo claro.
+var SITE_THEME_CSS={bg:"--bg",bg2:"--bg2",card:"--card",card2:"--card2",ink:"--ink",ink2:"--ink2",line:"--line",vio:"--vio",vio2:"--vio2",vioSoft:"--vio-soft",gold:"--gold",gold2:"--gold2",goldSoft:"--gold-soft",ok:"--ok",bad:"--bad",heart:"--heart",shadow:"--shadow",r:"--r",rSm:"--r-sm",sheen:"--sheen",btn1:"--btn1",btn2:"--btn2",btnInk:"--btn-ink",motif:"--motif",motifPale:"--motif-pale"};
+var SITE_THEMES=[
+ {id:"cozy",name:"Cozy",desc:"Quente e aconchegante: madeira, creme e caramelo.",vars:{bg:"#f7efe3",bg2:"#efe3cf",card:"#fffaf0",card2:"#f3e8d3",ink:"#3b2a1a",ink2:"#8a6d4f",line:"#e5d5b8",vio:"#8a5a2b",vio2:"#6b4423",vioSoft:"#f0e2c8",gold:"#7c5410",gold2:"#f2c94c",goldSoft:"#f7ecd2",ok:"#15803d",bad:"#b91c1c",heart:"#e11d63",shadow:"0 10px 30px rgba(59,42,26,.14),0 2px 8px rgba(59,42,26,.08)",r:"24px",rSm:"16px",sheen:"rgba(255,255,255,.5)",btn1:"#8a5a2b",btn2:"#6b4423",btnInk:"#ffffff",motif:"8a5a2b",motifPale:"d9c2a3"}},
+ {id:"dark",name:"Dark",desc:"Escuro elegante: preto e violeta profundo.",vars:{bg:"#0d0718",bg2:"#170d2b",card:"#1b1032",card2:"#221741",ink:"#f2ecff",ink2:"#c3b2e8",line:"#3d2c68",vio:"#b79cff",vio2:"#d3c2ff",vioSoft:"#2c1c52",gold:"#d9a514",gold2:"#f2c94c",goldSoft:"#33270e",ok:"#4ade80",bad:"#f87171",heart:"#f472b6",shadow:"0 10px 30px rgba(0,0,0,.45)",r:"24px",rSm:"16px",sheen:"rgba(255,255,255,.06)",btn1:"#7c3aed",btn2:"#5b21b6",btnInk:"#ffffff",motif:"b79cff",motifPale:"2e2057"}},
+ {id:"cyberpunk",name:"Cyberpunk",desc:"Neon rosa e ciano sobre preto, alto contraste.",vars:{bg:"#0a0a12",bg2:"#12101f",card:"#14141f",card2:"#1b1b2c",ink:"#f2f2ff",ink2:"#9d9dc4",line:"#2c2c44",vio:"#22d3ee",vio2:"#ff2a6d",vioSoft:"#1c2b3a",gold:"#d9a514",gold2:"#f2c94c",goldSoft:"#2a1f0a",ok:"#4ade80",bad:"#fb7185",heart:"#ff2a6d",shadow:"0 10px 30px rgba(255,42,109,.28),0 2px 8px rgba(34,211,238,.18)",r:"12px",rSm:"8px",sheen:"rgba(255,255,255,.05)",btn1:"#e11d63",btn2:"#be185d",btnInk:"#ffffff",motif:"22d3ee",motifPale:"1d2b38"}},
+ {id:"cute",name:"Cute",desc:"Rosa e lilás claros, fofo, cantos bem redondos.",vars:{bg:"#fff0f6",bg2:"#ffe3ef",card:"#fff9fc",card2:"#ffedf4",ink:"#4a2340",ink2:"#8a557d",line:"#f3cfe0",vio:"#c2185b",vio2:"#9d174d",vioSoft:"#fce7f3",gold:"#b45309",gold2:"#fbbf24",goldSoft:"#fef3c7",ok:"#15803d",bad:"#dc2626",heart:"#ec4899",shadow:"0 10px 30px rgba(190,24,93,.12),0 2px 8px rgba(190,24,93,.07)",r:"32px",rSm:"22px",sheen:"rgba(255,255,255,.6)",btn1:"#c2185b",btn2:"#9d174d",btnInk:"#ffffff",motif:"c2185b",motifPale:"f6c9de"}},
+ {id:"pastel",name:"Pastel",desc:"Tons pastéis suaves: lilás, menta e pêssego.",vars:{bg:"#f3f0ff",bg2:"#e6f7ef",card:"#fffdfb",card2:"#fdf3ec",ink:"#3d3454",ink2:"#6f6889",line:"#e3ddf5",vio:"#6a58b8",vio2:"#4f3f9e",vioSoft:"#ece7fb",gold:"#7c5a10",gold2:"#f2c94c",goldSoft:"#fdf3d7",ok:"#15803d",bad:"#dc2626",heart:"#e11d63",shadow:"0 10px 30px rgba(61,52,84,.10),0 2px 8px rgba(61,52,84,.06)",r:"26px",rSm:"18px",sheen:"rgba(255,255,255,.55)",btn1:"#6a58b8",btn2:"#4f3f9e",btnInk:"#ffffff",motif:"6a58b8",motifPale:"ddd3f7"}},
+ {id:"cottagecore",name:"Cottagecore",desc:"Campo e natureza: verde sálvia, creme e floral.",vars:{bg:"#f4f1e4",bg2:"#e9e6d2",card:"#fffdf4",card2:"#f6f2e2",ink:"#2e3a24",ink2:"#66754f",line:"#ddd8bd",vio:"#4d6a38",vio2:"#42592f",vioSoft:"#e8edda",gold:"#7c5f14",gold2:"#f2c94c",goldSoft:"#f7ecd2",ok:"#15803d",bad:"#b91c1c",heart:"#e11d63",shadow:"0 10px 30px rgba(46,58,36,.12),0 2px 8px rgba(46,58,36,.07)",r:"22px",rSm:"15px",sheen:"rgba(255,255,255,.5)",btn1:"#5b7a45",btn2:"#42592f",btnInk:"#ffffff",motif:"5b7a45",motifPale:"c9d6b3"}},
+ {id:"newage",name:"New Age",desc:"Místico: roxo, dourado e gradientes suaves.",vars:{bg:"#f0eafc",bg2:"#e2d4f7",card:"#fdfaff",card2:"#f6eefc",ink:"#2a1745",ink2:"#6d5a94",line:"#ddd0f2",vio:"#7c3aed",vio2:"#4c1d95",vioSoft:"#ece4fb",gold:"#7c5a10",gold2:"#f2c94c",goldSoft:"#f9efc9",ok:"#15803d",bad:"#dc2626",heart:"#e11d63",shadow:"0 10px 30px rgba(76,29,149,.14),0 2px 8px rgba(76,29,149,.08)",r:"28px",rSm:"18px",sheen:"rgba(255,255,255,.6)",btn1:"#7c3aed",btn2:"#4c1d95",btnInk:"#ffffff",motif:"7c3aed",motifPale:"d9c8f5"}},
+ {id:"wave",name:"Wave",desc:"Synthwave: pôr-do-sol neon, roxo e laranja.",vars:{bg:"#160b29",bg2:"#241040",card:"#211040",card2:"#2c1550",ink:"#ffeef5",ink2:"#d3a8e8",line:"#4a2a72",vio:"#ff9e5e",vio2:"#ff5e8a",vioSoft:"#3a1c5c",gold:"#f2c94c",gold2:"#ffd166",goldSoft:"#3a2a10",ok:"#4ade80",bad:"#fb7185",heart:"#ff5e8a",shadow:"0 10px 30px rgba(255,94,138,.30),0 2px 8px rgba(192,38,211,.25)",r:"20px",rSm:"14px",sheen:"rgba(255,255,255,.05)",btn1:"#ff5e8a",btn2:"#d946ef",btnInk:"#2a0a1e",motif:"ff9e5e",motifPale:"4a2a72"}},
+ {id:"taverna",name:"Taverna",desc:"Medieval: madeira escura, vela e pergaminho.",vars:{bg:"#e8d9b8",bg2:"#ddc99a",card:"#fbf3dd",card2:"#f3e7c8",ink:"#2e1f0e",ink2:"#6f5130",line:"#d8c49a",vio:"#6b4423",vio2:"#4a2c12",vioSoft:"#efe0bd",gold:"#7c5410",gold2:"#f2c94c",goldSoft:"#f7ecd2",ok:"#3f7a2e",bad:"#b91c1c",heart:"#e11d63",shadow:"0 10px 30px rgba(46,31,14,.16),0 2px 8px rgba(46,31,14,.09)",r:"18px",rSm:"12px",sheen:"rgba(255,255,255,.4)",btn1:"#7c2d12",btn2:"#451a03",btnInk:"#ffe9c9",motif:"6b4423",motifPale:"cbb27f"}},
+ {id:"floresta",name:"Floresta",desc:"Verde profundo, musgo e luz dourada.",vars:{bg:"#0f1f16",bg2:"#16291d",card:"#16281c",card2:"#1d3325",ink:"#eef7e8",ink2:"#a8c69a",line:"#2c4636",vio:"#a3e635",vio2:"#f2c94c",vioSoft:"#223d2a",gold:"#d9a514",gold2:"#f2c94c",goldSoft:"#2c2a10",ok:"#4ade80",bad:"#f87171",heart:"#f472b6",shadow:"0 10px 30px rgba(0,0,0,.45)",r:"22px",rSm:"15px",sheen:"rgba(255,255,255,.05)",btn1:"#4d7c0f",btn2:"#365314",btnInk:"#ffffff",motif:"a3e635",motifPale:"2c4636"}}
+];
+var SITE_THEME_PADRAO={id:"padrao",name:"Padrão",desc:"O tema do Mesa Viva. Segue claro/escuro do aparelho.",vars:{bg:"#efe7fa",bg2:"#e2d4f7",card:"#fffdf8",card2:"#faf4ea",ink:"#14092b",ink2:"#5b4a7d",line:"#ddd0f2",vio:"#5b21b6",vioSoft:"#e9defc",btn1:"#5b21b6",btn2:"#3b0f7a",btnInk:"#ffffff"}};
+function motifURL(hex){
+  return 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23'+hex+'\' stroke-width=\'1.1\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z\'/%3E%3Cpath d=\'M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5\'/%3E%3C/svg%3E")';
+}
+function siteThemeById(id){return SITE_THEMES.filter(function(t){return t.id===id})[0]||null}
+function applySiteTheme(id){
+  var t=siteThemeById(id);
+  var root=document.documentElement;
+  if(!t){
+    Object.keys(SITE_THEME_CSS).forEach(function(k){root.style.removeProperty(SITE_THEME_CSS[k])});
+    root.removeAttribute("data-site-theme");
+    return "padrao";
+  }
+  Object.keys(t.vars).forEach(function(k){
+    var css=SITE_THEME_CSS[k]; if(!css)return;
+    if(k==="motif"||k==="motifPale")root.style.setProperty(css,motifURL(t.vars[k]));
+    else root.style.setProperty(css,t.vars[k]);
+  });
+  root.setAttribute("data-site-theme",t.id);
+  return t.id;
+}
+var MY_THEME_KEY="mesaVivaSiteTheme";
+var PROFILE_THEMES_KEY="mesaVivaProfileThemes";
+var PROFILE_THEMES_SEED={me:"taverna",livia:"cottagecore"};
+function loadProfileThemes(){
+  try{var raw=localStorage.getItem(PROFILE_THEMES_KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")return o}}catch(e){}
+  return JSON.parse(JSON.stringify(PROFILE_THEMES_SEED));
+}
+function saveProfileThemes(){try{localStorage.setItem(PROFILE_THEMES_KEY,JSON.stringify(PROFILE_THEMES))}catch(e){}}
+var PROFILE_THEMES=loadProfileThemes();
+function mySiteThemeId(){
+  var saved=null;
+  try{saved=localStorage.getItem(MY_THEME_KEY)}catch(e){}
+  if(saved&&(saved==="padrao"||siteThemeById(saved)))return saved;
+  return PROFILE_THEMES.me||"padrao";
+}
+function saveMySiteTheme(id){try{localStorage.setItem(MY_THEME_KEY,id)}catch(e){}}
+function profileThemeOf(key){
+  if(!key)return null;
+  var id=PROFILE_THEMES[key];
+  return id&&siteThemeById(id)?id:null;
+}
+function themeMockHTML(t){
+  var v=t.vars;
+  return '<div class="site-theme-mock" style="background:'+v.bg+'">'
+    +'<div class="stm-bar" style="background:'+v.card2+';border:1px solid '+v.line+'"></div>'
+    +'<div class="stm-card" style="background:'+v.card+';border:1px solid '+v.line+'">'
+    +'<span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:'+v.vio+';vertical-align:middle;margin-right:6px"></span>'
+    +'<span class="stm-line" style="display:inline-block;vertical-align:middle;width:55%;background:'+v.ink+'"></span>'
+    +'<div class="stm-line" style="width:80%;background:'+v.ink2+';margin-top:8px"></div>'
+    +'<div class="stm-line" style="width:60%;background:'+v.ink2+'"></div>'
+    +'<span class="stm-btn" style="background:linear-gradient(140deg,'+v.btn1+','+v.btn2+');color:'+v.btnInk+'">Entrar</span> '
+    +'<span class="stm-btn" style="background:'+v.vioSoft+';color:'+v.vio+'">Cena</span>'
+    +'</div></div>';
+}
+function renderSiteThemes(){
+  var box=$("#siteThemeGrid"); if(!box)return;
+  var mine=mySiteThemeId();
+  var all=[SITE_THEME_PADRAO].concat(SITE_THEMES);
+  box.innerHTML=all.map(function(t){
+    return '<button class="site-theme-card'+(mine===t.id?" on":"")+'" data-site-theme-pick="'+t.id+'" aria-pressed="'+(mine===t.id)+'">'
+      +themeMockHTML(t)
+      +'<span class="site-theme-meta"><strong>'+esc(t.name)+(mine===t.id?" ✓":"")+'</strong><span>'+esc(t.desc)+'</span></span></button>';
+  }).join("");
+  $$("[data-site-theme-pick]",box).forEach(function(b){b.addEventListener("click",function(){chooseSiteTheme(b.getAttribute("data-site-theme-pick"))})});
+  var note=$("#siteThemeNote");
+  var cur=mine==="padrao"?null:siteThemeById(mine);
+  if(note)note.textContent=cur?("Tema atual: "+cur.name+" — é o tema que aparece no seu perfil para quem visitar."):"Tema atual: Padrão — seu perfil segue claro/escuro do aparelho de quem visita.";
+}
+function chooseSiteTheme(id){
+  var real=id==="padrao"?"padrao":(siteThemeById(id)?id:"padrao");
+  saveMySiteTheme(real);
+  PROFILE_THEMES.me=real; saveProfileThemes();
+  applySiteTheme(real);
+  renderSiteThemes();
+  var t=siteThemeById(real);
+  toast(t?("Tema "+t.name+" aplicado ao seu perfil. Todo mundo que visitar seu perfil vai ver o site com esse tema."):"Tema padrão restaurado. Seu perfil volta a seguir claro/escuro do aparelho.");
+}
+function profileThemeKey(info){
+  if(info.kind==="me")return "me";
+  if(info.kind==="person")return profileTarget.id;
+  return info.char.owner;
+}
+function applyViewingTheme(info){
+  var key=profileThemeKey(info);
+  var id=key?profileThemeOf(key):null;
+  applySiteTheme(id||mySiteThemeId());
+}
+function initSiteTheme(){
+  applySiteTheme(mySiteThemeId());
+  renderSiteThemes();
+}
+
 /* ---------- privacidade e segurança ---------- */
 var SETTINGS=[
  {group:"privacy",title:"Perfil público",desc:"Quem não é seu amigo vê seu nome, foto e personagens abertos.",on:true},
@@ -3875,16 +4026,48 @@ function parseMusicLink(url){
   return null;
 }
 var tpPlaying=false;
+var tpProgTimer=null;
+function tpSend(obj){var f=$("#tpYt");if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage(JSON.stringify(obj),"*")}catch(e){}}
+function tpSetProgress(pct){var bar=$("#tpProg");if(bar)bar.style.width=Math.max(0,Math.min(100,pct||0))+"%"}
+function tpStopPoll(){if(tpProgTimer){clearInterval(tpProgTimer);tpProgTimer=null}}
+function tpStartPoll(){tpStopPoll();tpProgTimer=setInterval(function(){if(!tpPlaying){tpStopPoll();return}tpSend({event:"command",func:"getCurrentTime",args:""})},500)}
+function tpSetBtn(playing){
+  tpPlaying=!!playing;
+  var btn=$("#tpPlayBtn"); if(!btn)return;
+  btn.textContent=tpPlaying?"⏸":"▶";
+  btn.setAttribute("aria-label",tpPlaying?"Pausar música tema":"Tocar música tema");
+  if(tpPlaying)tpStartPoll(); else tpStopPoll();
+}
+if(!window.__tpListener){
+  window.__tpListener=true;
+  window.addEventListener("message",function(e){
+    var d; try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(err){return}
+    if(!d||typeof d!=="object")return;
+    if(d.event==="infoDelivery"&&d.info){
+      var cur=d.info.currentTime, dur=d.info.duration;
+      if(typeof cur==="number"&&typeof dur==="number"&&dur>0)tpSetProgress(cur/dur*100);
+    }else if(d.event==="onStateChange"){
+      if(d.info===1)tpSetBtn(true);
+      else if(d.info===2)tpSetBtn(false);
+      else if(d.info===0){tpSetBtn(false);tpSetProgress(0)}
+    }
+  });
+}
 function themePlayerHTML(music){
   if(!music||!music.url)return "";
   var p=parseMusicLink(music.url);
   if(!p)return "";
   var name=esc(music.name||"Música tema");
   if(p.host==="spotify"){
-    return '<div class="theme-player"><div class="tp-bar"><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-host">Spotify · prévia de 30s</span></div>'
-      +'<iframe class="sp" src="https://open.spotify.com/embed/track/'+p.id+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Música tema no Spotify"></iframe></div>';
+    // Embed oficial do Spotify: não permite controle próprio, então
+    // fica o player dele (só áudio, prévia de 30s), com largura
+    // limitada pelo CSS para não ocupar o cartão.
+    return '<div class="theme-player"><iframe class="sp" src="https://open.spotify.com/embed/track/'+p.id+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Música tema no Spotify"></iframe></div>';
   }
-  return '<div class="theme-player"><div class="tp-bar"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">▶</button><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-host">YouTube</span></div>'
+  // YouTube: barrinha fina estilo lápis — só play/pause e a linha
+  // de progresso; o nome fica como texto pequeno ao lado.
+  return '<div class="theme-player"><div class="tp-bar" title="'+name+'"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">▶</button><span class="tp-prog" id="tpProg"></span></div>'
+    +'<span class="tp-name" title="'+name+'">'+name+'</span>'
     +'<iframe id="tpYt" src="https://www.youtube.com/embed/'+p.id+'?enablejsapi=1&rel=0" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true" title="Música tema no YouTube"></iframe></div>';
 }
 function renderMiniMusica(){
@@ -3893,15 +4076,14 @@ function renderMiniMusica(){
   // Música tema é da pessoa, não do personagem: só aparece no cartão
   // da pessoa. Sem link, não aparece nada — nem espaço vazio, nem aviso.
   if(idn.kind!=="pessoa"){box.innerHTML="";return}
-  tpPlaying=false;
+  tpStopPoll(); tpPlaying=false;
   box.innerHTML=themePlayerHTML(MUSIC.me);
+  var f=$("#tpYt");
+  if(f)f.addEventListener("load",function(){tpSend({event:"listening"})});
   var btn=$("#tpPlayBtn");
   if(btn)btn.addEventListener("click",function(){
-    var f=$("#tpYt"); if(!f)return;
-    tpPlaying=!tpPlaying;
-    f.contentWindow.postMessage(JSON.stringify({event:"command",func:tpPlaying?"playVideo":"pauseVideo",args:""}),"*");
-    btn.textContent=tpPlaying?"⏸":"▶";
-    btn.setAttribute("aria-label",tpPlaying?"Pausar música tema":"Tocar música tema");
+    if(tpPlaying){tpSend({event:"command",func:"pauseVideo",args:""});tpSetBtn(false)}
+    else{tpSend({event:"command",func:"playVideo",args:""});tpSetBtn(true)}
   });
 }
 
@@ -4091,30 +4273,38 @@ function badgesHTML(info){
 //   D&D 5ª edição: matriz padrão 15, 14, 13, 12, 10, 8 (um valor por
 //     atributo). Só DEPOIS, a cada nível subido, entram os pontos
 //     extras de nível (pontos_por_nivel, padrão +2, o mestre muda).
+// Ouro da mesa e reset (decisão do usuário, 29 dez 2026): a ficha tem
+// ouro naquela mesa. Ficha nova nasce com 100 de ouro; sessão
+// concluída paga ouro_sessao para todo mundo. Resetar os atributos
+// custa reset_custo × nível e devolve os pontos de nível como
+// pendentes. BACKEND: fichas_mesa precisa de ouro e baseAttrs; o
+// reset tem que ser um endpoint do servidor (valida dono, ouro e
+// recalcula os pontos) — nunca confiar no cliente. Em demo, tudo
+// em localStorage.
 var RPG_SYSTEMS={
  tormenta:{slug:"tormenta",nome:"Tormenta 20",descricao:"O sistema brasileiro de Arton: heróis, deuses e muita porrada com estilo. Tabela oficial de XP do livro básico.",max_level:20,
    xpTable:[0,1000,3000,6000,10000,15000,21000,28000,36000,45000,55000,66000,78000,91000,105000,120000,136000,153000,171000,190000],
-   defaultXp:{turno:25,teste:10,sessao:150,critico:50,pontos_por_nivel:2},attrs:["FOR","DES","CON","INT","SAB","CAR"],
+   defaultXp:{turno:25,teste:10,sessao:150,critico:50,pontos_por_nivel:2,ouro_sessao:100,reset_custo:100},attrs:["FOR","DES","CON","INT","SAB","CAR"],
    base:{tipo:"pontos",nome:"Compra de pontos",pontos:10,base:0,min:-1,max:4,custos:{"-1":-1,"0":0,"1":1,"2":2,"3":4,"4":7}}},
  dnd5e:{slug:"dnd5e",nome:"D&D 5ª edição",descricao:"O clássico: vinte lados, masmorra e dragão. Tabela oficial de XP do Livro do Jogador.",max_level:20,
    xpTable:[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000],
-   defaultXp:{turno:25,teste:10,sessao:100,critico:50,pontos_por_nivel:2},attrs:["FOR","DES","CON","INT","SAB","CAR"],
+   defaultXp:{turno:25,teste:10,sessao:100,critico:50,pontos_por_nivel:2,ouro_sessao:100,reset_custo:100},attrs:["FOR","DES","CON","INT","SAB","CAR"],
    base:{tipo:"matriz",nome:"Matriz padrão",valores:[15,14,13,12,10,8],alternativa:{tipo:"compra",nome:"Compra de pontos",pontos:27,min:8,max:15,custos:{"8":0,"9":1,"10":2,"11":3,"12":4,"13":5,"14":7,"15":9}}}}
 };
 var RPG_KEY="mesaVivaRPG";
 var RPG_SEED={
  tables:{
   t1:{enabled:true,system:"dnd5e",customBase:null,xpConfig:null,sheets:{
-    seraphine:{classe:"Guerreira",raca:"Humana",xp:3400,pontos:0,attrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},hp:38,hpMax:42,items:[
+    seraphine:{classe:"Guerreira",raca:"Humana",xp:3400,pontos:0,ouro:400,baseAttrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},attrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},hp:38,hpMax:42,items:[
       {name:"Chave-mestra das docas",qty:1,desc:"Abre as docas inteiras. Por lei, deveria ter sido derretida."},
       {name:"Poção de cura",qty:2,desc:"Recupera 2d4+2 PV."}]}
   }},
   t5:{enabled:true,system:"tormenta",customBase:null,xpConfig:null,sheets:{
-    rowan:{classe:"Bardo",raca:"Humano",xp:2850,pontos:2,attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,items:[
+    rowan:{classe:"Bardo",raca:"Humano",xp:2850,pontos:2,ouro:250,baseAttrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,items:[
       {name:"Alaúde aposentado",qty:1,desc:"Não toca mais. Quase."},
       {name:"Carta lacrada",qty:1,desc:"Viaja com ele há anos. Ele nunca teve coragem de entregar."},
       {name:"Tibares",qty:47,desc:"Moedas do porto."}]},
-    lyra:{classe:"Arquivista",raca:"Humana",xp:1100,pontos:0,attrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},hp:19,hpMax:24,items:[
+    lyra:{classe:"Arquivista",raca:"Humana",xp:1100,pontos:0,ouro:150,baseAttrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},attrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},hp:19,hpMax:24,items:[
       {name:"Caixa nº 4.096",qty:1,desc:"Sonho de voo, etiqueta “telhado”. Apareceu no lugar errado."}]}
   }}
  }
@@ -4125,6 +4315,21 @@ function loadRpg(){
 }
 function saveRpg(){try{localStorage.setItem(RPG_KEY,JSON.stringify(RPG));}catch(e){}}
 var RPG=loadRpg();
+/* Migração de fichas antigas (sem ouro/baseAttrs): ouro inicial 100 e
+   base = os atributos atuais da ficha. Regra do reset: os atributos
+   voltam à base do nível 1 e os pontos de nível voltam como pendentes.
+   Ficha nova já nasce com baseAttrs guardado (ver data-rpg-create). */
+function migrateRpgSheets(){
+  Object.keys(RPG.tables||{}).forEach(function(tid){
+    var st=RPG.tables[tid]; if(!st||!st.sheets)return;
+    Object.keys(st.sheets).forEach(function(cid){
+      var sh=st.sheets[cid];
+      if(sh.ouro===undefined||sh.ouro===null)sh.ouro=100;
+      if(!sh.baseAttrs)sh.baseAttrs=Object.assign({},sh.attrs||{});
+    });
+  });
+}
+migrateRpgSheets();
 var rpgTableSel="t5";
 var rpgCharSel="rowan";
 function rpgTableCfg(tableId){
@@ -4362,6 +4567,13 @@ function renderRpgPanel(){
       +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Pontos ganhos ao subir de nível'
       +'<input class="field" type="number" min="0" max="10" id="rpgXp-pontos" value="'+(c.cfg.pontos_por_nivel===undefined||c.cfg.pontos_por_nivel===null?2:c.cfg.pontos_por_nivel)+'" style="width:90px"></label>'
       +'<p class="tiny muted" style="margin:0;max-width:340px">Padrão: 2 pontos por nível. 0 desliga os pontos. Vale para todo mundo da mesa.</p></div>'
+      +'<label class="lbl" style="margin-top:14px">Ouro da mesa</label>'
+      +'<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Ouro ganho por sessão concluída'
+      +'<input class="field" type="number" min="0" max="10000" id="rpgXp-ouro-sessao" value="'+(c.cfg.ouro_sessao===undefined||c.cfg.ouro_sessao===null?100:c.cfg.ouro_sessao)+'" style="width:90px"></label>'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">Custo base do reset de atributos (ouro)'
+      +'<input class="field" type="number" min="0" max="10000" id="rpgXp-reset-custo" value="'+(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null?100:c.cfg.reset_custo)+'" style="width:90px"></label>'
+      +'<p class="tiny muted" style="margin:0;max-width:340px">O reset custa a base × o nível do personagem (Nv 1 = 100, Nv 5 = 500). Sessão concluída paga o ouro acima para todo mundo da mesa.</p></div>'
       +'<div class="row" style="margin-top:10px"><button class="btn sm" data-rpg-xp-save>Salvar valores de XP</button></div>';
   }
   var sheets=st.sheets||{};
@@ -4403,17 +4615,25 @@ function renderRpgPanel(){
       +'<div class="row" style="margin-top:12px"><button class="btn sm" data-rpg-create>Criar ficha</button></div>'
       +'<p class="tiny muted">A ficha nasce no nível 1, com 0 XP e os atributos base do sistema '+esc(c.sys.nome)+'.</p>';
   }else{
+    var myNivel=rpgLevel(mySheet.xp,c.xpTable).nivel;
+    var myResetBase=(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null)?100:c.cfg.reset_custo;
+    var myResetCusto=myResetBase*myNivel;
+    var myOuro=(mySheet.ouro===undefined||mySheet.ouro===null)?100:mySheet.ouro;
     h+='<div style="margin-top:12px">'+rpgXpBarHTML(mySheet.xp,c.xpTable)+"</div>"
+      +'<p class="small" style="margin:6px 0 0">🪙 <strong>'+myOuro+'</strong> ouro nesta mesa</p>'
       +((mySheet.pontos||0)>0?'<div class="pontos-banner">⭐ <strong>Você tem '+(mySheet.pontos)+' ponto'+(mySheet.pontos>1?"s":"")+' de atributo para distribuir.</strong> Toque em +1 no atributo que quiser melhorar.</div>':"")
       +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><input class="field" id="rpgClasse" value="'+esc(mySheet.classe)+'" placeholder="Classe" style="flex:1;min-width:130px">'
       +'<input class="field" id="rpgRaca" value="'+esc(mySheet.raca)+'" placeholder="Raça" style="flex:1;min-width:130px"></div>'
-      +'<label class="lbl" style="margin-top:12px">Atributos</label><div class="rpg-attrs">'
+      +'<label class="lbl" style="margin-top:12px">Atributos</label>'
+      +'<p class="tiny muted" style="margin:0 0 8px">Os atributos só mudam com os botões +1 (gastam pontos de nível) ou com o reset (custa ouro). Digitar o valor não vale — sem isso, qualquer um furava a economia de pontos.</p><div class="rpg-attrs">'
       +["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
           return '<label class="rpg-attr"><span class="tiny muted" style="font-weight:700;display:block">'+k+'</span>'
-            +'<input class="field" type="number" min="-5" max="30" id="rpgAttr-'+k+'" value="'+(mySheet.attrs[k]!==undefined?mySheet.attrs[k]:10)+'" style="width:64px;text-align:center">'
+            +'<input class="field" type="number" id="rpgAttr-'+k+'" value="'+(mySheet.attrs[k]!==undefined?mySheet.attrs[k]:10)+'" readonly style="width:64px;text-align:center">'
             +((mySheet.pontos||0)>0?'<button class="chip gold" data-rpg-ponto="'+k+'" title="Gastar 1 ponto de atributo em '+k+'" style="margin-top:6px">+1</button>':"")
             +'</label>';
         }).join("")+"</div>"
+      +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn line sm" data-rpg-reset>↺ Resetar atributos — '+myResetCusto+' ouro</button>'
+      +'<span class="tiny muted">Volta os atributos à base do nível 1 e devolve os pontos de nível como pendentes. Custo: base × nível (Nv '+myNivel+' = '+myResetCusto+' ouro).</span></div>'
       +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:flex-end">'
       +'<label class="small" style="display:flex;flex-direction:column;gap:4px">PV atual<input class="field" type="number" min="0" max="9999" id="rpgHp" value="'+mySheet.hp+'" style="width:80px"></label>'
       +'<label class="small" style="display:flex;flex-direction:column;gap:4px">PV máximo<input class="field" type="number" min="0" max="9999" id="rpgHpMax" value="'+mySheet.hpMax+'" style="width:80px"></label>'
@@ -4462,7 +4682,11 @@ function bindRpgPanel(){
     });
     var pp=parseInt($("#rpgXp-pontos").value,10);
     if(!isNaN(pp)&&pp>=0&&pp<=10)over.pontos_por_nivel=pp;
-    c.state.xpConfig=over; saveRpg(); toast("Valores de XP e pontos de atributo da mesa salvos."); renderRpgPanel();
+    var os=parseInt($("#rpgXp-ouro-sessao").value,10);
+    if(!isNaN(os)&&os>=0&&os<=10000)over.ouro_sessao=os;
+    var rc=parseInt($("#rpgXp-reset-custo").value,10);
+    if(!isNaN(rc)&&rc>=0&&rc<=10000)over.reset_custo=rc;
+    c.state.xpConfig=over; saveRpg(); toast("Valores de XP, ouro e pontos de atributo da mesa salvos."); renderRpgPanel();
   });});
   $$("[data-rpg-create]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
@@ -4470,7 +4694,7 @@ function bindRpgPanel(){
     var classe=$("#rpgNewClasse").value.trim(), raca=$("#rpgNewRaca").value.trim();
     if(rpgNewBase&&!rpgBaseValido(c.sys,rpgNewBase)){toast("Distribuição base inválida para "+c.sys.nome+". Confira os valores.");return;}
     var attrs=rpgNewBase?Object.assign({},rpgNewBase):rpgBaseDefault(c.sys);
-    c.state.sheets[ch.id]={classe:classe||"Aventureiro",raca:raca||"Humano",xp:0,pontos:0,attrs:attrs,hp:ch.hp,hpMax:ch.hpMax,items:[]};
+    c.state.sheets[ch.id]={classe:classe||"Aventureiro",raca:raca||"Humano",xp:0,pontos:0,ouro:100,baseAttrs:Object.assign({},attrs),attrs:attrs,hp:ch.hp,hpMax:ch.hpMax,items:[]};
     saveRpg(); toast("Ficha de "+ch.name+" criada na mesa "+c.table.name+". Nível 1, 0 XP, atributos base de "+c.sys.nome+"."); renderRpgPanel(); refreshProfileIfOpen();
   });});
   $$("[data-rpg-ponto]",panel).forEach(function(b){b.addEventListener("click",function(){
@@ -4484,16 +4708,38 @@ function bindRpgPanel(){
     toast("+1 em "+k+" para "+charById(rpgCharSel).name+(sh.pontos>0?" — restam "+sh.pontos+" ponto"+(sh.pontos>1?"s":"")+".":" — todos os pontos distribuídos."));
     renderRpgPanel(); refreshProfileIfOpen();
   });});
+  /* Reset de atributos (regra do usuário, 29 dez 2026): redistribuir
+     não é de graça — custa ouro da mesa. Volta os atributos à base do
+     nível 1 e devolve todos os pontos de nível como pendentes. Custo =
+     reset_custo da mesa × nível atual. Só o dono reseta a própria ficha. */
+  $$("[data-rpg-reset]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var ch=charById(rpgCharSel); if(!ch||ch.owner!=="me")return;
+    var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
+    var nivel=rpgLevel(sh.xp,c.xpTable).nivel;
+    var base=(c.cfg.reset_custo===undefined||c.cfg.reset_custo===null)?100:c.cfg.reset_custo;
+    var custo=base*nivel;
+    var ouro=(sh.ouro===undefined||sh.ouro===null)?100:sh.ouro;
+    var porNivel=(c.cfg.pontos_por_nivel===undefined||c.cfg.pontos_por_nivel===null)?2:c.cfg.pontos_por_nivel;
+    var devolver=(nivel-1)*porNivel;
+    if(ouro<custo){toast("Resetar atributos custa "+custo+" ouro e você tem "+ouro+" ouro nesta mesa. Conclua sessões para ganhar ouro.");return;}
+    if(!confirm("Resetar os atributos de "+ch.name+" para a base do nível 1 e devolver "+devolver+" ponto"+(devolver!==1?"s":"")+" de atributo? Custa "+custo+" ouro."))return;
+    sh.ouro=ouro-custo;
+    sh.attrs=Object.assign({},sh.baseAttrs||rpgBaseDefault(c.sys));
+    sh.pontos=devolver;
+    saveRpg(); toast("Atributos resetados: "+devolver+" ponto"+(devolver!==1?"s":"")+" de volta. Restam "+sh.ouro+" ouro.");
+    renderRpgPanel(); refreshProfileIfOpen();
+  });});
   bindRpgBase();
   $$("[data-rpg-save]",panel).forEach(function(b){b.addEventListener("click",function(){
     var c=rpgTableCfg(rpgTableSel);
     var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
     sh.classe=$("#rpgClasse").value.trim()||sh.classe;
     sh.raca=$("#rpgRaca").value.trim()||sh.raca;
-    ["FOR","DES","CON","INT","SAB","CAR"].forEach(function(k){
-      var v=parseInt($("#rpgAttr-"+k).value,10);
-      if(!isNaN(v)&&v>=-5&&v<=30)sh.attrs[k]=v;
-    });
+    /* Atributos NÃO são salvos daqui de propósito: os campos são só
+       leitura. Eles só mudam com os botões +1 (gastam 1 ponto de nível
+       por clique, qualquer atributo, sem trava) ou com o reset (custa
+       ouro). Antes, digitar o valor aqui furava a economia de pontos. */
     var hp=parseInt($("#rpgHp").value,10), hpMax=parseInt($("#rpgHpMax").value,10);
     if(!isNaN(hp)&&hp>=0)sh.hp=hp;
     if(!isNaN(hpMax)&&hpMax>=0)sh.hpMax=hpMax;
@@ -4534,8 +4780,11 @@ function bindRpgPanel(){
     var antes={};
     Object.keys(c.state.sheets||{}).forEach(function(id){antes[id]=rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel;});
     Object.keys(c.state.sheets||{}).forEach(function(id){grantXpDemo(rpgTableSel,id,"sessao",true);});
+    var ouroSessao=c.cfg.ouro_sessao===undefined||c.cfg.ouro_sessao===null?100:c.cfg.ouro_sessao;
+    Object.keys(c.state.sheets||{}).forEach(function(id){var sh=c.state.sheets[id];sh.ouro=(sh.ouro===undefined||sh.ouro===null?100:sh.ouro)+ouroSessao;});
+    saveRpg(); renderRpgPanel(); refreshProfileIfOpen();
     var subiram=Object.keys(c.state.sheets||{}).filter(function(id){return rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel>antes[id];}).map(function(id){return charById(id).name+" (Nv "+rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel+")";});
-    toast("Sessão concluída: +"+(c.cfg.sessao||0)+" XP para todos da mesa."+(subiram.length?" Subiram de nível: "+subiram.join(", ")+".":""));
+    toast("Sessão concluída: +"+(c.cfg.sessao||0)+" XP e +"+ouroSessao+" ouro para todos da mesa."+(subiram.length?" Subiram de nível: "+subiram.join(", ")+".":""));
   });});
 }
 
@@ -4621,7 +4870,7 @@ renderFeedFilters(); renderFeed(); renderStories();
 renderMyChars(); renderSide();
 renderCommunities(); renderCharacters(); renderTables();
 renderChats(); renderNotifs(); updateBadges();
-renderDiceBtns(); initFontSize(); renderSettings(); loadPreset(0);
+renderDiceBtns(); initFontSize(); initSiteTheme(); renderSettings(); loadPreset(0);
 initAuth();
 setLoggedOut();
 </script>
