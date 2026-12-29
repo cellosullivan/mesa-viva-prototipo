@@ -11,21 +11,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f1ebfb; --bg2:#e7dcf7; --card:#ffffff; --card2:#faf7ff;
-  --ink:#2a1a45; --ink2:#6d5b8f; --line:#e3d7f5;
-  --vio:#6d28d9; --vio2:#4c1d95; --vio-soft:#ede4fd;
-  --gold:#c9930a; --gold2:#f2c94c; --gold-soft:#fdf3d7;
+  --bg:#efe7fa; --bg2:#e2d4f7; --card:#fffdf8; --card2:#faf4ea;
+  --ink:#14092b; --ink2:#5b4a7d; --line:#ddd0f2;
+  --vio:#5b21b6; --vio2:#3b0f7a; --vio-soft:#e9defc;
+  --gold:#9a6b0a; --gold2:#d9a514; --gold-soft:#f7ecd2;
   --ok:#15803d; --bad:#dc2626; --heart:#e11d63;
-  --shadow:0 10px 30px rgba(76,29,149,.10),0 2px 8px rgba(76,29,149,.06);
+  --shadow:0 10px 30px rgba(20,9,43,.12),0 2px 8px rgba(20,9,43,.07);
   --r:24px; --r-sm:16px;
+  --sheen:rgba(255,255,255,.55);
+  --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b21b6' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
+  --motif-pale:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9c8f5' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#17102a; --bg2:#1f1538; --card:#241843; --card2:#2b1d50;
-    --ink:#f2ecff; --ink2:#bda9dd; --line:#3a2a63;
-    --vio:#a78bfa; --vio2:#c4b5fd; --vio-soft:#33225e;
-    --gold:#f2c94c; --gold2:#f2c94c; --gold-soft:#3d2f10;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --bg:#0d0718; --bg2:#170d2b; --card:#1b1032; --card2:#221741;
+    --ink:#f2ecff; --ink2:#c3b2e8; --line:#3d2c68;
+    --vio:#b79cff; --vio2:#d3c2ff; --vio-soft:#2c1c52;
+    --gold:#d9a514; --gold2:#f2c94c; --gold-soft:#33270e;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --sheen:rgba(255,255,255,.06);
+    --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b79cff' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
+    --motif-pale:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e2057' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z'/%3E%3Cpath d='M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5'/%3E%3C/svg%3E");
   }
 }
 *{box-sizing:border-box}
@@ -33,6 +39,7 @@ html{scroll-behavior:smooth;font-size:15px}
 html[data-font="confortavel"]{font-size:16px}
 html[data-font="grande"]{font-size:17.5px}
 body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:
+  var(--motif-pale) no-repeat 88% -140px/560px,
   radial-gradient(900px 500px at 85% -10%,var(--bg2),transparent 60%),
   radial-gradient(700px 420px at -10% 0%,var(--gold-soft),transparent 55%),
   var(--bg);
@@ -44,6 +51,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 p{margin:0}
 img,svg{display:block;max-width:100%}
 ::selection{background:var(--gold2);color:#2a1a45}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 
 /* ---------- topo ---------- */
 .topbar{position:sticky;top:10px;z-index:60;max-width:1280px;margin:10px auto 0;padding:0 14px}
@@ -60,6 +68,8 @@ img,svg{display:block;max-width:100%}
 .mobile-search input::placeholder{color:var(--ink2)}
 .topnav{display:flex;gap:4px;margin-left:auto}
 .iconbtn{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink2)}
+.topnav .iconbtn{width:auto;min-width:44px;border-radius:999px;padding:0 13px;gap:7px;grid-auto-flow:column}
+.nav-label{font-size:.86rem;font-weight:700;white-space:nowrap}
 .iconbtn:hover{background:var(--vio-soft);color:var(--vio)}
 .iconbtn.on{background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff}
 .iconbtn .badge{position:absolute;top:2px;right:2px;background:var(--heart);color:#fff;font-size:.66rem;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--card)}
@@ -72,13 +82,14 @@ img,svg{display:block;max-width:100%}
 .layout.wide .rail-r{display:none}
 .rail{display:flex;flex-direction:column;gap:16px;padding-bottom:6px}
 .rail-r{position:sticky;top:92px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;background-image:linear-gradient(180deg,var(--sheen),transparent 130px)}
 .card h3{font-size:1.02rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .card h3 .sp{flex:1}
 .muted{color:var(--ink2)} .small{font-size:.86rem} .tiny{font-size:.78rem}
 
 /* avatar */
-.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.95rem;border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.95rem;border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.av::after{content:"";position:absolute;inset:0;background:var(--motif) center/72% no-repeat;opacity:.16;pointer-events:none}
 .av.sm{width:36px;height:36px;font-size:.8rem}.av.lg{width:84px;height:84px;font-size:1.7rem;border-width:4px}
 .av.sq{border-radius:16px}
 
@@ -91,14 +102,14 @@ img,svg{display:block;max-width:100%}
 .btn.line:hover{border-color:var(--vio);color:var(--vio)}
 .btn.sm{padding:7px 15px;font-size:.86rem;min-height:36px}
 .btn:disabled{opacity:.55;cursor:default}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--vio-soft);color:var(--vio);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600;border:0;min-height:32px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--vio-soft);color:var(--vio);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600;border:0;min-height:36px}
 .chip.gold{background:var(--gold-soft);color:var(--gold)}
 .chip.line{background:transparent;border:1.5px solid var(--line);color:var(--ink2)}
 .chip.on{background:var(--vio);color:#fff}
 .tag{color:var(--vio);font-weight:600}
 
 /* perfil mini / atalhos */
-.cover{height:86px;border-radius:18px;background:linear-gradient(130deg,#4c1d95,#7c3aed 55%,#c9930a);position:relative;overflow:hidden}
+.cover{height:86px;border-radius:18px;background:var(--motif-pale) right 12px top 12px/110px no-repeat,linear-gradient(130deg,#2a0a5e,#5b21b6 60%,#7c3aed);position:relative;overflow:hidden}
 .cover::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 60px at 80% 20%,rgba(255,255,255,.45),transparent 70%),radial-gradient(90px 50px at 15% 90%,rgba(242,201,76,.5),transparent 70%)}
 .profile-mini{text-align:center;padding-top:0;overflow:hidden}
 .profile-mini .av{margin:-42px auto 8px;position:relative;z-index:1}
@@ -333,7 +344,7 @@ body.logged-out .layout .rail{display:none}
 /* ---------- página de perfil (estilo página) + seletor de perfil ---------- */
 .me-chip .chev{color:var(--ink2);display:grid;place-items:center}
 .page-hero{padding:0;overflow:hidden;margin-bottom:0}
-.page-cover{height:238px;position:relative;background:var(--vio-soft)}
+.page-cover{height:238px;position:relative;background:var(--motif-pale) right 20px top 16px/150px no-repeat,var(--vio-soft)}
 .page-cover>svg{width:100%;height:100%}
 .page-cover .cover-btn{position:absolute;right:16px;bottom:14px;background:rgba(20,10,40,.62);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.86rem;backdrop-filter:blur(6px)}
 .page-cover .cover-btn:hover{background:rgba(20,10,40,.82)}
@@ -405,6 +416,33 @@ button.page-name:hover{color:var(--vio)}
   .topnav .iconbtn{width:40px;height:40px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- refinamento visual: mesa, dados e pergaminho ---------- */
+.hero-art{border-radius:var(--r);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow)}
+.hero-art svg{width:100%;height:auto;display:block}
+.auth-emblem{display:grid;place-items:center;margin-bottom:4px;color:var(--vio)}
+.auth-emblem .em-num{fill:var(--gold);font-family:"Literata",serif;font-weight:600}
+.auth-emblem .em-feather{fill:var(--vio2)}
+.auth-emblem svg{filter:drop-shadow(0 4px 10px rgba(20,9,43,.18))}
+
+/* ---------- navegação com rótulo (celular) ---------- */
+.bottomnav button{height:56px;grid-template-rows:24px auto;gap:2px;padding-top:6px}
+.bn-label{font-size:.6rem;font-weight:700;line-height:1}
+@media (max-width:820px){.nav-label{display:none}.topnav .iconbtn{padding:0;gap:0}}
+
+/* ---------- tour de boas-vindas ---------- */
+.tour-overlay{position:fixed;inset:0;z-index:250}
+.tour-spot{position:fixed;z-index:251;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 9999px rgba(8,4,20,.62);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.tour-card{position:fixed;z-index:252;left:50%;transform:translateX(-50%);bottom:22px;width:min(500px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold2);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:22px 22px 18px}
+.tour-card h2{font-family:"Literata",serif;font-size:1.3rem;margin:4px 0 8px;padding-right:36px}
+.tour-kicker{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vio)}
+.tour-card p{line-height:1.6}
+.tour-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--vio-soft);color:var(--vio);font-size:1.2rem;font-weight:700;flex:none}
+.tour-dots{display:flex;gap:6px;margin:14px 0}
+.tour-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.tour-dots i.on{background:var(--gold2)}
+.tour-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
+@media (max-width:820px){.tour-card{bottom:12px}}
 </style>
 </head>
 <body>
@@ -417,11 +455,11 @@ button.page-name:hover{color:var(--vio)}
       <input id="searchInput" type="search" placeholder="Buscar personagem, comunidade, cena, mesa…" aria-label="Buscar">
     </label>
     <nav class="topnav" aria-label="Principal">
-      <button class="iconbtn keep" data-go="feed" data-nav="feed" aria-label="Início" title="Início"><span data-icon="home"></span></button>
-      <button class="iconbtn" data-go="comunidades" data-nav="comunidades" aria-label="Comunidades" title="Comunidades"><span data-icon="users"></span></button>
-      <button class="iconbtn" data-go="personagens" data-nav="personagens" aria-label="Personagens" title="Personagens"><span data-icon="mask"></span></button>
-      <button class="iconbtn keep" data-go="mensagens" data-nav="mensagens" aria-label="Mensagens" title="Mensagens"><span data-icon="chat"></span><span class="badge" id="msgBadge">2</span></button>
-      <button class="iconbtn keep" data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações" title="Notificações"><span data-icon="bell"></span><span class="badge" id="notifBadge">3</span></button>
+      <button class="iconbtn keep" data-go="feed" data-nav="feed" aria-label="Início" title="Início"><span data-icon="home"></span><span class="nav-label">Início</span></button>
+      <button class="iconbtn" data-go="comunidades" data-nav="comunidades" aria-label="Comunidades" title="Comunidades"><span data-icon="users"></span><span class="nav-label">Comunidades</span></button>
+      <button class="iconbtn" data-go="personagens" data-nav="personagens" aria-label="Personagens" title="Personagens"><span data-icon="mask"></span><span class="nav-label">Personagens</span></button>
+      <button class="iconbtn keep" data-go="mensagens" data-nav="mensagens" aria-label="Mensagens" title="Mensagens"><span data-icon="chat"></span><span class="nav-label">Mensagens</span><span class="badge" id="msgBadge">2</span></button>
+      <button class="iconbtn keep" data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações" title="Notificações"><span data-icon="bell"></span><span class="nav-label">Avisos</span><span class="badge" id="notifBadge">3</span></button>
     </nav>
     <button class="me-chip" id="switchTrigger" aria-haspopup="dialog" aria-label="Trocar de perfil"><span id="meAv"></span><span class="me-name" id="meName">Alex</span><span class="chev" data-icon="chev"></span></button>
     <button class="btn line sm" id="logoutBtn">Sair</button>
@@ -480,6 +518,54 @@ button.page-name:hover{color:var(--vio)}
         <h1>Sua mesa, em ordem</h1>
         <span class="chip gold" id="feedIdentity">agindo como Alex</span>
         <span class="chip">cronológico · sem anúncio · sem estranho empurrado</span>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid slice" role="presentation">
+          <defs>
+            <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#160b2e"/><stop offset=".55" stop-color="#2c1656"/><stop offset="1" stop-color="#160b2e"/>
+            </linearGradient>
+            <radialGradient id="heroGlow" cx=".72" cy=".42" r=".55">
+              <stop offset="0" stop-color="#7c3aed" stop-opacity=".55"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="190" fill="url(#heroBg)"/>
+          <rect width="1200" height="190" fill="url(#heroGlow)"/>
+          <g fill="#e9defc">
+            <circle cx="60" cy="28" r="1.6" opacity=".7"/><circle cx="180" cy="52" r="1.2" opacity=".5"/><circle cx="260" cy="24" r="1.4" opacity=".6"/><circle cx="420" cy="40" r="1.1" opacity=".45"/><circle cx="520" cy="22" r="1.5" opacity=".6"/><circle cx="640" cy="48" r="1.2" opacity=".5"/><circle cx="760" cy="26" r="1.4" opacity=".55"/><circle cx="1010" cy="34" r="1.6" opacity=".7"/><circle cx="1120" cy="60" r="1.2" opacity=".5"/><circle cx="60" cy="90" r="1.1" opacity=".4"/><circle cx="1140" cy="110" r="1.3" opacity=".5"/>
+          </g>
+          <g fill="none" stroke="#b79cff" stroke-width="1.4" opacity=".28">
+            <path d="M0 168 C 180 148, 320 182, 520 164 S 900 150, 1200 170"/>
+            <path d="M0 182 C 220 164, 420 190, 640 174 S 980 166, 1200 184"/>
+          </g>
+          <g fill="#0d0718" stroke="#b79cff" stroke-width="1.4" opacity=".9">
+            <path d="M20 190 v-30 c0-22 10-38 26-44 3-12 10-19 20-19 s17 7 20 19 c16 6 26 22 26 44 v30z"/>
+            <path d="M1100 190 v-34 c0-26 12-44 30-50 4-14 12-22 24-22 s20 8 24 22 c18 6 30 24 30 50 v34z"/>
+          </g>
+          <g>
+            <ellipse cx="150" cy="152" rx="26" ry="6" fill="#f2c94c" opacity=".14"/>
+            <rect x="138" y="98" width="24" height="54" rx="6" fill="#f7f1e3"/>
+            <rect x="138" y="98" width="24" height="54" rx="6" fill="none" stroke="#d9c8f5" stroke-width="1"/>
+            <path d="M150 80 c 7 10 7 18 0 24 c -7 -6 -7 -14 0 -24z" fill="#f2c94c"/>
+            <path d="M150 88 c 3 4 3 8 0 11 c -3 -3 -3 -7 0 -11z" fill="#fff7d6"/>
+          </g>
+          <g>
+            <path d="M330 118 h 210 a 10 10 0 0 1 10 10 v 18 a 10 10 0 0 1 -10 10 h -210 a 10 10 0 0 1 -10 -10 v -18 a 10 10 0 0 1 10 -10z" fill="#f7f1e3"/>
+            <ellipse cx="330" cy="137" rx="9" ry="19" fill="#e9dcc3"/>
+            <ellipse cx="550" cy="137" rx="9" ry="19" fill="#e9dcc3"/>
+            <g stroke="#8a7ab0" stroke-width="2" stroke-linecap="round">
+              <path d="M355 126 h 150"/><path d="M355 138 h 150"/><path d="M355 150 h 96"/>
+            </g>
+            <path d="M600 96 C 640 66, 690 60, 716 78 C 690 92, 650 104, 612 108z" fill="#e9defc"/>
+            <path d="M606 104 C 640 84, 680 76, 712 80" fill="none" stroke="#8a7ab0" stroke-width="1.6"/>
+            <path d="M600 108 l -14 12" stroke="#8a7ab0" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g>
+            <path d="M880 23 L 942 59 v 72 L 880 167 L 818 131 V 59z" fill="rgba(91,33,182,.28)" stroke="#e9defc" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M880 23 L 854 95 h 52z M818 131 L 854 95 M942 131 L 906 95 M880 167 L 854 95 M880 167 l 26 -72" fill="none" stroke="#e9defc" stroke-width="1.6" opacity=".8" stroke-linejoin="round"/>
+            <text x="880" y="112" text-anchor="middle" font-family="Literata, serif" font-size="34" font-weight="600" fill="#f2c94c">20</text>
+          </g>
+        </svg>
       </div>
       <div class="card" style="margin-bottom:18px">
         <div class="composer">
@@ -645,12 +731,25 @@ button.page-name:hover{color:var(--vio)}
         </div>
         <div id="blockList" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
+      <div class="card">
+        <h3>Tour de boas-vindas</h3>
+        <p class="small muted" style="margin-bottom:12px">Um passeio rápido pelo feed, personagens, comunidades, mesas e o resto do site.</p>
+        <button class="btn line" id="tourAgainBtn">Ver tour novamente</button>
+      </div>
     </section>
 
     <!-- LOGIN -->
     <section class="view" id="view-login">
       <div class="auth-wrap">
         <div class="card auth-card">
+          <div class="auth-emblem" aria-hidden="true">
+            <svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+              <path d="M38 8 64 23v30L38 68 12 53V23z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M38 8 27 38h22zM12 53 27 38M64 53 49 38M38 68 27 38M38 68l11-30" stroke="currentColor" stroke-width="1.3" opacity=".55" stroke-linejoin="round"/>
+              <text x="38" y="47" text-anchor="middle" font-size="17" class="em-num">20</text>
+              <path class="em-feather" d="M56 4c8-2 14 2 15 8-5 1-11-1-15-8z"/>
+            </svg>
+          </div>
           <div style="text-align:center;font-weight:800;font-size:1.4rem">Mesa <em style="font-style:normal;color:var(--gold)">Viva</em></div>
           <h1>Entrar</h1>
           <p class="muted small auth-sub">Sua mesa, seus personagens, seus turnos.</p>
@@ -667,7 +766,7 @@ button.page-name:hover{color:var(--vio)}
             <button class="linklike" type="button" data-go="cadastro">Criar conta</button>
           </div>
           <p class="tiny muted auth-note" id="forgotNote" style="display:none">A recuperação de senha ainda está sendo construída. Por enquanto, fale com o suporte do Mesa Viva.</p>
-          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="linklike" type="button" id="demoBackLogin">Continuar explorando a demonstração</button></p>
+          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="btn ghost" type="button" id="demoBackLogin" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
         </div>
       </div>
     </section>
@@ -676,6 +775,14 @@ button.page-name:hover{color:var(--vio)}
     <section class="view" id="view-cadastro">
       <div class="auth-wrap">
         <div class="card auth-card">
+          <div class="auth-emblem" aria-hidden="true">
+            <svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+              <path d="M38 8 64 23v30L38 68 12 53V23z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M38 8 27 38h22zM12 53 27 38M64 53 49 38M38 68 27 38M38 68l11-30" stroke="currentColor" stroke-width="1.3" opacity=".55" stroke-linejoin="round"/>
+              <text x="38" y="47" text-anchor="middle" font-size="17" class="em-num">20</text>
+              <path class="em-feather" d="M56 4c8-2 14 2 15 8-5 1-11-1-15-8z"/>
+            </svg>
+          </div>
           <div style="text-align:center;font-weight:800;font-size:1.4rem">Mesa <em style="font-style:normal;color:var(--gold)">Viva</em></div>
           <h1>Criar conta</h1>
           <p class="muted small auth-sub">Só o necessário para começar a jogar.</p>
@@ -693,7 +800,7 @@ button.page-name:hover{color:var(--vio)}
           </form>
           <p class="tiny muted" style="margin-top:16px;text-align:center">Ao criar sua conta, você concorda com as regras do Mesa Viva: é preciso ter 14 anos ou mais, e quem tentar cometer crime na internet é banido. Verificação de identidade com documento é opcional — nunca obrigatória.</p>
           <p class="auth-note"><button class="linklike" type="button" data-go="login">Já tenho conta</button></p>
-          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="linklike" type="button" id="demoBackReg">Continuar explorando a demonstração</button></p>
+          <p class="tiny muted auth-note demo-only">Modo de demonstração — o servidor ainda não está ligado. <button class="btn ghost" type="button" id="demoBackReg" style="width:100%;margin-top:10px">Continuar explorando a demonstração</button></p>
         </div>
       </div>
     </section>
@@ -733,12 +840,12 @@ button.page-name:hover{color:var(--vio)}
 </div>
 
 <nav class="bottomnav" aria-label="Principal">
-  <button data-go="feed" data-nav="feed" aria-label="Início"><span data-icon="home"></span></button>
-  <button data-go="comunidades" data-nav="comunidades" aria-label="Comunidades"><span data-icon="users"></span></button>
-  <button data-go="personagens" data-nav="personagens" aria-label="Personagens"><span data-icon="mask"></span></button>
-  <button data-go="mensagens" data-nav="mensagens" aria-label="Mensagens"><span data-icon="chat"></span><span class="badge" id="msgBadgeM">2</span></button>
-  <button data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="badge" id="notifBadgeM">3</span></button>
-  <button data-go="perfil" data-nav="perfil" aria-label="Perfil"><span data-icon="book"></span></button>
+  <button data-go="feed" data-nav="feed" aria-label="Início"><span data-icon="home"></span><span class="bn-label">Início</span></button>
+  <button data-go="comunidades" data-nav="comunidades" aria-label="Comunidades"><span data-icon="users"></span><span class="bn-label">Comunidades</span></button>
+  <button data-go="personagens" data-nav="personagens" aria-label="Personagens"><span data-icon="mask"></span><span class="bn-label">Personagens</span></button>
+  <button data-go="mensagens" data-nav="mensagens" aria-label="Mensagens"><span data-icon="chat"></span><span class="bn-label">Mensagens</span><span class="badge" id="msgBadgeM">2</span></button>
+  <button data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="bn-label">Avisos</span><span class="badge" id="notifBadgeM">3</span></button>
+  <button data-go="perfil" data-nav="perfil" aria-label="Perfil"><span data-icon="book"></span><span class="bn-label">Perfil</span></button>
 </nav>
 
 <!-- editor de turno -->
@@ -836,6 +943,25 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- tour de boas-vindas -->
+<div class="tour-overlay" id="tourOverlay" role="dialog" aria-modal="true" aria-labelledby="tourTitle" style="display:none">
+  <div class="tour-spot" id="tourSpot" aria-hidden="true"></div>
+  <div class="tour-card">
+    <button class="tour-x" id="tourClose" aria-label="Fechar tour">×</button>
+    <p class="tour-kicker" id="tourKicker">Passo 1 de 9</p>
+    <h2 id="tourTitle">Seu feed, em ordem</h2>
+    <p id="tourText"></p>
+    <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+    <div class="tour-actions">
+      <button class="btn line sm" id="tourSkip">Pular tour</button>
+      <span style="flex:1"></span>
+      <button class="btn line sm" id="tourPrev">Voltar</button>
+      <button class="btn sm" id="tourNext">Avançar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ================= Mesa Viva — protótipo local =================
    Dados fictícios, tudo na memória da aba. Nada sai daqui. */
@@ -2516,14 +2642,14 @@ function initAuth() {
     if (password.length < 8) { showAuthMsg(msg, "A senha precisa ter pelo menos 8 caracteres.", "err"); return; }
     var age = ageFromDob(dobVal);
     if (age === null || age < 14) { showAuthMsg(msg, "O Mesa Viva é só para quem tem 14 anos ou mais.", "err"); return; }
-    if (!API_BASE) { showAuthMsg(msg, "O servidor ainda não está ligado — este é o modo de demonstração. Nada foi enviado.", "info"); return; }
+    if (!API_BASE) { showAuthMsg(msg, "O servidor ainda não está ligado — este é o modo de demonstração. Nada foi enviado.", "info"); startTour(); return; }
     var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
     try {
       // date_of_birth vai junto: o Worker atual ignora o campo, e a
       // trava de idade passa a valer no servidor quando o modelo de
       // confiança entrar.
       var data = await apiPost("/api/auth/register", { display_name: name, email: email, password: password, date_of_birth: dobVal });
-      if (data.user) { setLoggedIn(data.user, "api"); toast("Conta criada. Bem-vindo ao Mesa Viva."); }
+      if (data.user) { setLoggedIn(data.user, "api"); toast("Conta criada. Bem-vindo ao Mesa Viva."); startTour(); }
       else {
         showView("login");
         showAuthMsg($("#loginMsg"), "Se o e-mail ainda não tiver conta, ela foi criada. Faça login.", "info");
@@ -2545,6 +2671,80 @@ function initAuth() {
   }
 }
 
+/* ---------- tour de boas-vindas ---------- */
+var TOUR_KEY = "mesaVivaTourVisto";
+var TOUR_STEPS = [
+  { view: "feed", target: ["#view-feed .feed-head"], title: "Seu feed, em ordem", text: "Tudo em ordem cronológica, sem anúncio e sem algoritmo empurrando gente estranha. É aqui que aparecem as cenas e os turnos da sua mesa." },
+  { view: "feed", target: ["#view-feed .composer"], title: "Comece um turno", text: "Escreva sem limite de caracteres, escolha com qual personagem você age e em qual comunidade vai publicar. Depois é só tocar em Publicar." },
+  { view: "personagens", target: ["#view-personagens .char-card", "#view-personagens"], title: "Seus personagens", text: "Cada personagem tem página própria, com ficha, depoimentos e um chat só dele. Para trocar com quem você age, toque no seu nome no topo." },
+  { view: "comunidades", target: ["#view-comunidades .comm-card", "#view-comunidades"], title: "Comunidades", text: "Entre nas comunidades dos sistemas e mundos que você curte, acompanhe as cenas delas e crie a sua quando quiser." },
+  { view: "mesas", target: ["#view-mesas .card", "#view-mesas"], title: "Mesas e sessões", text: "Aqui ficam as mesas abertas, as próximas sessões e as vagas. É o lugar para encontrar gente para jogar." },
+  { view: "mensagens", target: [".chat-wrap", "#view-mensagens"], title: "Mensagens", text: "Cada personagem tem o seu próprio chat. As conversas ficam separadas por personagem, com o histórico salvo." },
+  { view: "notificacoes", target: ["#view-notificacoes .notif", "#view-notificacoes"], title: "Notificações", text: "Respostas aos seus turnos, convites para mesas e novidades chegam aqui." },
+  { view: "feed", target: [".rail-r .card"], title: "Rolador de dados", text: "Role d4, d6, d8, d10, d12, d20 ou d100, com quantidade e modificador — e publique o resultado no feed se quiser. No computador ele fica na coluna da direita do feed." },
+  { view: "privacidade", target: ["#view-privacidade .card"], title: "Perfil e configurações", text: "Aqui ficam privacidade, segurança e o tamanho da fonte. Seu perfil fica no menu, em Minha página de perfil — e dá para rever este tour por aqui quando quiser." }
+];
+var tourIdx = 0, tourEl = null;
+function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return false; } }
+function markTourSeen() { try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {} }
+function placeTourSpot(el) {
+  var spot = $("#tourSpot"); if (!spot) return;
+  var r = el.getBoundingClientRect();
+  if (!r.width || !r.height) { spot.style.display = "none"; return; }
+  spot.style.display = "block";
+  spot.style.left = Math.max(6, r.left - 8) + "px";
+  spot.style.top = Math.max(6, r.top - 8) + "px";
+  spot.style.width = Math.min(window.innerWidth - 12, r.width + 16) + "px";
+  spot.style.height = Math.min(window.innerHeight - 12, r.height + 16) + "px";
+}
+function showTourStep(i) {
+  tourIdx = i;
+  var st = TOUR_STEPS[i];
+  if (st.view) showView(st.view);
+  var el = null;
+  st.target.forEach(function (sel) { if (!el) el = document.querySelector(sel); });
+  tourEl = el;
+  $("#tourKicker").textContent = "Passo " + (i + 1) + " de " + TOUR_STEPS.length;
+  $("#tourTitle").textContent = st.title;
+  $("#tourText").textContent = st.text;
+  $("#tourDots").innerHTML = TOUR_STEPS.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
+  $("#tourPrev").style.visibility = i === 0 ? "hidden" : "visible";
+  $("#tourNext").textContent = i === TOUR_STEPS.length - 1 ? "Concluir" : "Avançar";
+  if (el) {
+    el.scrollIntoView({ block: "center" });
+    setTimeout(function () { placeTourSpot(el); }, 90);
+  } else {
+    $("#tourSpot").style.display = "none";
+  }
+}
+function startTour(force) {
+  if (!force && tourSeen()) return;
+  if (document.body.classList.contains("logged-out")) {
+    if (API_BASE) return; // com backend, o tour só roda logado
+    backToDemo();
+  }
+  tourIdx = 0;
+  $("#tourOverlay").style.display = "block";
+  showTourStep(0);
+}
+function endTour() {
+  markTourSeen();
+  $("#tourOverlay").style.display = "none";
+  $("#tourSpot").style.display = "none";
+  tourEl = null;
+}
+$("#tourNext").addEventListener("click", function () {
+  if (tourIdx >= TOUR_STEPS.length - 1) { endTour(); showView("feed"); }
+  else showTourStep(tourIdx + 1);
+});
+$("#tourPrev").addEventListener("click", function () { if (tourIdx > 0) showTourStep(tourIdx - 1); });
+$("#tourSkip").addEventListener("click", function () { endTour(); showView("feed"); });
+$("#tourClose").addEventListener("click", function () { endTour(); showView("feed"); });
+$("#tourAgainBtn").addEventListener("click", function () { startTour(true); });
+window.addEventListener("resize", function () {
+  if ($("#tourOverlay").style.display === "block" && tourEl) placeTourSpot(tourEl);
+});
+
 /* ---------- início ---------- */
 renderActiveIdentity();
 fillComposerSelects();
@@ -2554,7 +2754,7 @@ renderCommunities(); renderCharacters(); renderTables();
 renderChats(); renderNotifs(); updateBadges();
 renderDiceBtns(); initFontSize(); renderSettings(); loadPreset(0);
 initAuth();
-showView("feed");
+setLoggedOut();
 </script>
 </body>
 </html>
