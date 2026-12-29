@@ -156,6 +156,11 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .scene{margin:14px -22px 0;position:relative}
 .scene svg{width:100%;height:auto}
 .scene .cap{position:absolute;left:16px;bottom:12px;background:rgba(20,10,40,.62);color:#fff;border-radius:999px;padding:5px 13px;font-size:.78rem;font-weight:600;backdrop-filter:blur(6px)}
+.turno-photo{margin:16px 0 0;border-radius:18px;overflow:hidden}
+.turno-photo img,.turno-photo svg{display:block;width:100%;height:auto}
+.photo-preview{margin-top:12px;display:none}
+.photo-preview.on{display:block}
+.photo-preview img{max-height:180px;width:auto;max-width:100%;border-radius:14px;display:block}
 .turno{font-family:"Literata",serif;font-size:1.06rem;line-height:1.72;margin-top:14px}
 .turno p{margin-bottom:1em}
 .turno p:last-child{margin-bottom:0}
@@ -565,12 +570,15 @@ button.page-name:hover{color:var(--vio)}
 /* Player da música tema: barrinha fina estilo lápis (decisão do usuário,
    29 dez 2026) — comprida e fina, só play/pause e uma linhazinha de
    progresso, sem ocupar a largura do cartão. O nome da música fica
-   como texto pequeno ao lado, sem alargar a barra. */
-.theme-player{margin:10px 6px 2px;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tp-bar{position:relative;flex:none;width:210px;max-width:100%;height:26px;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;overflow:hidden}
-.tp-play{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:#5b21b6;color:#fff;font-size:.68rem;cursor:pointer;line-height:1;padding:0}
+   DENTRO da barrinha, logo depois do play, sempre visível (com
+   reticências se for longo); a barra cresce para dar espaço ao nome,
+   sem estourar o cartão. */
+.theme-player{margin:10px 6px 2px;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.tp-bar{position:relative;flex:1 1 210px;min-width:0;max-width:320px;height:26px;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;overflow:hidden}
+.tp-play{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:#5b21b6;color:#fff;cursor:pointer;padding:0;display:grid;place-items:center}
+.tp-play svg{display:block}
 .tp-prog{position:absolute;left:0;bottom:0;height:3px;width:0%;background:var(--gold2);transition:width .4s linear}
-.tp-name{flex:1 1 auto;min-width:0;font-size:.78rem;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-name{position:relative;z-index:1;flex:1 1 auto;min-width:0;font-size:.78rem;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .theme-player iframe.sp{width:260px;max-width:100%;height:80px;border:0;border-radius:12px}
 .story-viewer.open{display:flex}
 .story-frame{position:relative;width:min(430px,100vw);height:min(780px,100vh);height:min(780px,100dvh);background:#160b2e;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
@@ -758,9 +766,12 @@ button.page-name:hover{color:var(--vio)}
           <select class="field" id="quickAs" aria-label="Publicar como" style="min-height:40px;padding:7px 12px"></select>
           <select class="field" id="quickComm" aria-label="Comunidade" style="min-height:40px;padding:7px 12px"></select>
           <span style="flex:1"></span>
+          <label class="btn line sm" for="quickPhotoFile" title="Anexar uma foto ao turno">📷 Foto</label>
+          <input type="file" id="quickPhotoFile" accept="image/*" hidden>
           <button class="btn line sm" id="openEditor">Turno em foto</button>
           <button class="btn sm" id="quickPublish">Publicar</button>
         </div>
+        <div class="photo-preview" id="quickPhotoPreview"></div>
       </div>
       <div class="filters" id="feedFilters"></div>
       <div id="feed"></div>
@@ -1071,6 +1082,12 @@ button.page-name:hover{color:var(--vio)}
     <p class="small muted">Escolha a foto da cena, escreva o turno inteiro embaixo e publique. Quem lê continua a cena nos comentários, como o próximo turno.</p>
     <label class="lbl">Foto da cena</label>
     <div class="scene-pick" id="scenePick"></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+      <span class="small muted">Ou suba uma foto sua — ela aparece abaixo do texto do turno.</span>
+      <label class="btn line sm" for="editorPhotoFile">📷 Anexar foto</label>
+      <input type="file" id="editorPhotoFile" accept="image/*" hidden>
+    </div>
+    <div class="photo-preview" id="editorPhotoPreview"></div>
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px"><label class="lbl">Interpretando</label>
         <select class="field" id="editorAs" style="width:100%"></select></div>
@@ -1439,7 +1456,7 @@ var COMMUNITIES=[
 function commById(id){return COMMUNITIES.filter(function(c){return c.id===id})[0]}
 
 var POSTS=[
- {id:"p1",author:"livia",charId:"seraphine",comm:"c2",time:"há 38 min",scene:"taverna",sceneCap:"A taverna do Cais Quebrado, depois da meia-noite",
+ {id:"p1",author:"livia",charId:"seraphine",comm:"c2",time:"há 38 min",scene:"taverna",sceneCap:"A taverna do Cais Quebrado, depois da meia-noite",photo:"svg:cidade",
   title:"A chave que não devia existir",
   text:"A chuva tinha parado havia uma hora, mas o Cais Quebrado ainda cheirava a madeira molhada e peixe frito. Seraphine escolheu a mesa do fundo, a única de onde se via a porta e a janela ao mesmo tempo, e pediu a sopa que ninguém pede — a da casa, a que o cozinheiro faz para si e finge que não existe no cardápio.\n\nEla comeu devagar, de luvas tiradas e espada encostada na parede, como quem não espera problema. Era mentira, e dos dois tipos: ela esperava problema, e o problema, se tivesse juízo, também estava esperando por ela. No bolso interno do casaco, contra as costelas, a chave-mestra das docas pesava mais do que qualquer chave deveria pesar. Onze anos de porto cabiam naquele pedaço de ferro. Onze anos, um incêndio e um julgamento de vinte minutos.\n\n“Você está no meu lugar.”\n\nA voz veio de cima, educada demais para a hora. Seraphine não levantou os olhos da sopa. Levantou a colher, soprou, provou, e só então respondeu, no mesmo tom de quem comenta o tempo:\n\n“Então sente em outro. A cidade inteira sentou em outro lugar quando foi a minha vez.”\n\nEla finalmente olhou. E o que quer que esperasse encontrar de pé ao lado da mesa — um guarda, um cobrador, um fantasma — não era aquilo. A colher parou no meio do caminho. Pela primeira vez em três anos de exílio, Seraphine Vale ficou sem a próxima frase pronta.\n\n[Cena aberta — pode entrar como quem chegou, como quem observava do balcão ou como quem acabou de reconhecer a capitã exilada. Turno longo, sem pressa.]",
   tags:["#cena-aberta","#fantasia-sombria","#turno-longo"],likes:84,liked:false,saved:false,shares:6,
@@ -1458,7 +1475,7 @@ var POSTS=[
   comments:[
    {author:"theo",charId:"elias",time:"há 1 h",text:"Elias assinou o livro. Nome, hora, e no campo “motivo da visita” escreveu, com a letra caprichada de quem preencheu formulário por quarenta anos: “devolução”. Depois tirou do bolso um envelope pardo, gasto nas bordas, e colocou sobre o balcão como quem coloca uma arma descarregada.\n\n“Sonhei com um farol apagado durante dezenove anos”, ele disse. “Ontem à noite, pela primeira vez, o farol acendeu. Vim devolver o sonho antes que ele mude de ideia — e perguntar, se a senhorita me permite, quem é que cataloga os sonhos de quem trabalha aqui.”"}
   ]},
- {id:"p3",author:"rafael",charId:null,comm:"c4",time:"há 4 h",scene:null,
+ {id:"p3",author:"rafael",charId:null,comm:"c4",time:"há 4 h",scene:null,photo:"svg:taverna",
   title:"Mesa de fantasia sombria com 2 vagas — sábados, 19h",
   text:"Pessoal, abriu vaga na minha mesa de sábado. Sistema leve, foco em interpretação e cena escrita entre sessões aqui na comunidade: a gente joga a sessão no sábado e continua os turnos durante a semana, no ritmo de cada um.\n\nProcuramos 2 jogadores. Personagem novo entra no nível do grupo, sem burocracia. Só pedimos constância e respeito ao turno do outro — nada de atropelar cena alheia.\n\nQuem tiver interesse, pede vaga aqui embaixo ou chama na mensagem. A ficha a gente monta junto.",
   tags:["#mesa-com-vaga","#sabado"],likes:23,liked:false,saved:false,shares:11,comments:[]},
@@ -1780,6 +1797,13 @@ function bindCena(el,post){
     b.addEventListener("click",function(){cenaPassarVez(post);});
   });
 }
+/* ---------- foto do turno ---------- */
+function photoHTML(photo){
+  if(!photo)return "";
+  if(photo.indexOf("svg:")===0)return '<figure class="turno-photo">'+sceneSVG(photo.slice(4),"Foto do turno")+"</figure>";
+  if(photo.indexOf("data:image/")!==0)return "";
+  return '<figure class="turno-photo"><img src="'+photo+'" alt="Foto do turno" loading="lazy"></figure>';
+}
 function postHTML(post){
   var scene=post.scene?'<div class="scene">'+sceneSVG(post.scene,post.sceneCap||"Foto da cena")
     +(post.sceneCap?'<span class="cap">'+esc(post.sceneCap)+"</span>":"")+"</div>":"";
@@ -1790,7 +1814,7 @@ function postHTML(post){
     +(post.title?'<h2 class="post-title">'+esc(post.title)+"</h2>":"")
     +cenaHTML(post)
     +scene
-    +'<div class="turno">'+paras(post.text)+"</div>"+tags
+    +'<div class="turno">'+paras(post.text)+"</div>"+photoHTML(post.photo)+tags
     +'<div class="post-stats"><span data-stat-likes>'+post.likes+" curtidas</span><span>"+post.comments.length+(post.comments.length===1?" continuação de cena":" continuações de cena")+"</span><span>"+post.shares+" compartilhamentos</span></div>"
     +"</div>"
     +'<div class="post-actions">'
@@ -1900,7 +1924,7 @@ function renderFeed(){
 }
 function publishPost(data){
   var post={id:"p"+Date.now(),author:"me",charId:data.charId||null,comm:data.comm||null,time:"agora",
-    scene:data.scene||null,sceneCap:data.sceneCap||"",title:data.title||"",text:data.text,
+    scene:data.scene||null,sceneCap:data.sceneCap||"",photo:data.photo||null,title:data.title||"",text:data.text,
     tags:data.tags||[],likes:0,liked:false,saved:false,shares:0,comments:[],resumo:"",ordem:[],vez:null};
   POSTS.unshift(post); feedFilter="tudo"; renderFeedFilters(); renderFeed();
   showView("feed"); window.scrollTo({top:0,behavior:"smooth"});
@@ -2269,7 +2293,9 @@ function descricaoHTML(info){
           +'<div class="grow"><strong>'+esc(x.name)+'</strong><div class="small muted" style="line-height:1.5">'
           +esc(x.epithet||x.concept)+'</div></div><button class="chip" data-open-char="'+x.id+'">página</button></div>';
       }).join(""):'<p class="muted small">Nenhum personagem público.</p>')
-    +"</section></div></div>";
+    +"</section>"
+    +cargosHTML({id:ownerKey,owner:ownerKey})
+    +"</div></div>";
 }
 function renderCurrentProfile(){
   var info=targetInfo();
@@ -2431,7 +2457,10 @@ function renderCurrentProfile(){
       toast("Destaque removido.");
     });
   });
-  if(profileTab==="descricao"&&info.kind==="char")bindCargos(info.char);
+  if(profileTab==="descricao"){
+    if(info.kind==="char")bindCargos(info.char);
+    else if(info.kind==="me")bindCargos({id:"me",owner:"me"});
+  }
   if(profileTab==="publicacoes"&&$("#pfPosts")){
     info.posts.forEach(function(x){
       var el=$("#pfPosts").querySelector('[data-post="'+x.id+'"]');
@@ -3142,8 +3171,53 @@ function fillComposerSelects(){
 $("#quickPublish").addEventListener("click",function(){
   var txt=$("#quickText").value.trim();
   if(!txt){toast("Escreva alguma coisa antes de publicar — pode ser longa, sem medo.");$("#quickText").focus();return}
-  publishPost({text:txt,charId:$("#quickAs").value||null,comm:$("#quickComm").value||null});
-  $("#quickText").value="";
+  publishPost({text:txt,charId:$("#quickAs").value||null,comm:$("#quickComm").value||null,photo:quickPhoto});
+  $("#quickText").value=""; quickPhoto=null; $("#quickPhotoFile").value=""; renderQuickPhotoPreview();
+});
+/* ---------- turno com foto ---------- */
+// BACKEND: quando API_BASE ligar, trocar o dataURL por upload via
+// presign POST /api/upload/presign (R2) e guardar só a URL em
+// post.photo — nunca o arquivo em base64. Em demo, a foto vive só na
+// memória da aba (FileReader), até 5 MB, só image/*.
+var quickPhoto=null, editorPhoto=null;
+function readPhotoFile(input,cb){
+  var f=input.files&&input.files[0]; if(!f)return;
+  var isImage=f.type&&f.type.indexOf("image/")===0;
+  if(!isImage){toast("Escolha uma foto.");input.value="";return}
+  if(f.size>5*1024*1024){toast("Essa foto é grande demais (máximo 5 MB).");input.value="";return}
+  var r=new FileReader();
+  r.onload=function(){
+    if(typeof r.result!=="string")return;
+    if(isImage&&r.result.indexOf("data:image/")===0)cb(r.result);
+  };
+  r.readAsDataURL(f);
+}
+function photoPreviewInner(photo){
+  return '<img src="'+photo+'" alt="Prévia da foto do turno">'
+    +'<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span class="small muted">Prévia local — nada é enviado.</span>'
+    +'<button type="button" class="chip" data-photo-remove>✕ Remover foto</button></div>';
+}
+function renderQuickPhotoPreview(){
+  var box=$("#quickPhotoPreview");
+  if(!quickPhoto){box.classList.remove("on");box.innerHTML="";return}
+  box.classList.add("on"); box.innerHTML=photoPreviewInner(quickPhoto);
+  $("[data-photo-remove]",box).addEventListener("click",function(){
+    quickPhoto=null; $("#quickPhotoFile").value=""; renderQuickPhotoPreview();
+  });
+}
+function renderEditorPhotoPreview(){
+  var box=$("#editorPhotoPreview");
+  if(!editorPhoto){box.classList.remove("on");box.innerHTML="";return}
+  box.classList.add("on"); box.innerHTML=photoPreviewInner(editorPhoto);
+  $("[data-photo-remove]",box).addEventListener("click",function(){
+    editorPhoto=null; $("#editorPhotoFile").value=""; renderEditorPhotoPreview();
+  });
+}
+$("#quickPhotoFile").addEventListener("change",function(){
+  readPhotoFile(this,function(data){quickPhoto=data;renderQuickPhotoPreview();});
+});
+$("#editorPhotoFile").addEventListener("change",function(){
+  readPhotoFile(this,function(data){editorPhoto=data;renderEditorPhotoPreview();});
 });
 var editorScene="taverna";
 function renderScenePick(){
@@ -3173,9 +3247,10 @@ $("#editorPublish").addEventListener("click",function(){
   var tags=$("#editorTags").value.trim().split(/\s+/).filter(Boolean)
     .map(function(t){return t[0]==="#"?t:"#"+t});
   publishPost({text:txt,title:$("#editorTitle").value.trim(),charId:$("#editorAs").value||null,
-    comm:$("#editorComm").value||null,scene:editorScene||null,sceneCap:cap?cap[1]:"",tags:tags});
+    comm:$("#editorComm").value||null,scene:editorScene||null,sceneCap:cap?cap[1]:"",photo:editorPhoto,tags:tags});
   $("#editorOverlay").classList.remove("open");
   $("#editorText").value="";$("#editorTitle").value="";$("#editorTags").value="";
+  editorPhoto=null; $("#editorPhotoFile").value=""; renderEditorPhotoPreview();
   $("#editorCount").textContent="0 caracteres · pode passar de dez mil, sem problema";
 });
 
@@ -3901,6 +3976,9 @@ $("#storyHlCancel").addEventListener("click",function(){$("#storyHlForm").hidden
 var CARGOS_KEY="mesaVivaCargos";
 var CARGOS_MAX=4, CARGO_TITULO_MAX=60, CARGO_DESC_MAX=400;
 var CARGOS_SEED={
+ // O primeiro perfil (a pessoa, id "me") também é um personagem e tem
+ // os próprios cargos — não é só vitrine dos cargos dos outros.
+ me:[{titulo:"Dissonante",descricao:"Homem que usa da dissonancia de tempo para deitar vilão na porrada."}],
  rowan:[{titulo:"Dissonante",descricao:"Homem que usa da dissonancia de tempo para deitar vilão na porrada."}],
  lyra:[{titulo:"Guardiã do Arquivo",descricao:"Cataloga sonhos que não deveriam existir e cobra um sonho de quem fica depois do horário."}]
 };
@@ -3914,7 +3992,8 @@ function cargosOf(charId){return CARGOS[charId]||[]}
 function renderMiniCargos(){
   var box=$("#miniCargos"); if(!box)return;
   var idn=activeIdentity();
-  if(idn.kind==="pessoa"){box.innerHTML="";return}
+  // O primeiro perfil (id "me") tem os próprios cargos, como um
+  // personagem — sem listar os cargos dos outros personagens aqui.
   var list=cargosOf(idn.id);
   if(!list.length){box.innerHTML="";return}
   box.innerHTML=list.map(function(c){
@@ -4031,10 +4110,14 @@ function tpSend(obj){var f=$("#tpYt");if(!f||!f.contentWindow)return;try{f.conte
 function tpSetProgress(pct){var bar=$("#tpProg");if(bar)bar.style.width=Math.max(0,Math.min(100,pct||0))+"%"}
 function tpStopPoll(){if(tpProgTimer){clearInterval(tpProgTimer);tpProgTimer=null}}
 function tpStartPoll(){tpStopPoll();tpProgTimer=setInterval(function(){if(!tpPlaying){tpStopPoll();return}tpSend({event:"command",func:"getCurrentTime",args:""})},500)}
+/* Ícones do play/pause desenhados em SVG (não caracteres "▶"/"⏸",
+   que renderizam tortos e diferentes em cada aparelho). */
+var TP_ICON_PLAY='<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+var TP_ICON_PAUSE='<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
 function tpSetBtn(playing){
   tpPlaying=!!playing;
   var btn=$("#tpPlayBtn"); if(!btn)return;
-  btn.textContent=tpPlaying?"⏸":"▶";
+  btn.innerHTML=tpPlaying?TP_ICON_PAUSE:TP_ICON_PLAY;
   btn.setAttribute("aria-label",tpPlaying?"Pausar música tema":"Tocar música tema");
   if(tpPlaying)tpStartPoll(); else tpStopPoll();
 }
@@ -4064,10 +4147,9 @@ function themePlayerHTML(music){
     // limitada pelo CSS para não ocupar o cartão.
     return '<div class="theme-player"><iframe class="sp" src="https://open.spotify.com/embed/track/'+p.id+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Música tema no Spotify"></iframe></div>';
   }
-  // YouTube: barrinha fina estilo lápis — só play/pause e a linha
-  // de progresso; o nome fica como texto pequeno ao lado.
-  return '<div class="theme-player"><div class="tp-bar" title="'+name+'"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">▶</button><span class="tp-prog" id="tpProg"></span></div>'
-    +'<span class="tp-name" title="'+name+'">'+name+'</span>'
+  // YouTube: barrinha fina estilo lápis — só play/pause, nome dentro
+  // da barra (sempre visível) e a linha de progresso dourada.
+  return '<div class="theme-player"><div class="tp-bar"><button class="tp-play" id="tpPlayBtn" aria-label="Tocar música tema">'+TP_ICON_PLAY+'</button><span class="tp-name" title="'+name+'">'+name+'</span><span class="tp-prog" id="tpProg"></span></div>'
     +'<iframe id="tpYt" src="https://www.youtube.com/embed/'+p.id+'?enablejsapi=1&rel=0" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true" title="Música tema no YouTube"></iframe></div>';
 }
 function renderMiniMusica(){
@@ -4792,7 +4874,7 @@ function bindRpgPanel(){
 var TOUR_KEY = "mesaVivaTourVisto";
 var TOUR_STEPS = [
   { view: "feed", target: ["#view-feed .feed-head"], title: "Seu feed, em ordem", text: "Tudo em ordem cronológica, sem anúncio e sem algoritmo empurrando gente estranha. É aqui que aparecem as cenas e os turnos da sua mesa." },
-  { view: "feed", target: ["#view-feed .composer"], title: "Comece um turno", text: "Escreva sem limite de caracteres, escolha com qual personagem você age e em qual comunidade vai publicar. Depois é só tocar em Publicar." },
+  { view: "feed", target: ["#view-feed .composer"], title: "Comece um turno", text: "Escreva sem limite de caracteres, escolha com qual personagem você age e em qual comunidade vai publicar. Dá para anexar uma foto ao turno com o botão Foto: ela aparece abaixo do texto. Depois é só tocar em Publicar." },
   { view: "feed", target: ["#view-feed .composer"], title: "Vídeo na postagem", text: "Para postar vídeo, suba ele no YouTube como \"não listado\" (só quem tem o link vê), no Vimeo ou no PeerTube, e cole o link na postagem — o vídeo aparece embutido, mas nunca é enviado para o servidor do Mesa Viva. Já o story é só foto, sem música — vídeo no story não tem." },
   { view: "personagens", target: ["#view-personagens .char-card", "#view-personagens"], title: "Seus personagens", text: "Cada personagem tem página própria, com ficha, depoimentos e um chat só dele. Para trocar com quem você age, toque no seu nome no topo." },
   { view: "comunidades", target: ["#view-comunidades .comm-card", "#view-comunidades"], title: "Comunidades", text: "Entre nas comunidades dos sistemas e mundos que você curte, acompanhe as cenas delas e crie a sua quando quiser." },
