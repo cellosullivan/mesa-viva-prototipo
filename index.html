@@ -239,6 +239,16 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .badge-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--vio2));border-radius:999px}
 @media (prefers-color-scheme:dark){.badge-tier.prata{color:#cbd5e1}}
 
+/* ---------- rpg de mesa ---------- */
+.xpbar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),#a78bfa);border-radius:999px;transition:width .3s}
+.xpbar.max i{background:linear-gradient(90deg,#b45309,var(--gold))}
+.lvl-chip{display:inline-flex;align-items:center;gap:6px;background:var(--vio);color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.rpg-attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rpg-attr{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.rpg-attr .v{font-size:1.15rem;font-weight:800}
+.rpg-sheet{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--card2)}
+
 /* mensagens */
 .chat-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;overflow:hidden;min-height:560px}
 .chat-list{border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:4px}
@@ -257,7 +267,9 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 
 /* janelinhas de chat (PC, estilo Facebook) — no celular não existem */
 .chat-dock{position:fixed;right:14px;bottom:0;z-index:90;display:flex;gap:10px;align-items:flex-end;pointer-events:none}
-.chat-win{pointer-events:auto;width:328px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
+.chat-win{pointer-events:auto;position:relative;width:288px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
+.chat-win.sz-mediana{width:328px}
+.chat-win.sz-maior{width:360px}
 .chat-win-head{display:flex;align-items:center;gap:9px;padding:9px 10px;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;cursor:pointer}
 .chat-win-head .av{width:34px;height:34px;font-size:.78rem;border-width:2px}
 .chat-win-head .grow{flex:1;min-width:0}
@@ -266,7 +278,13 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .chat-win-btn{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1rem;font-weight:700;flex:none;display:grid;place-items:center}
 .chat-win-btn:hover{background:rgba(255,255,255,.3)}
 .chat-win-badge{background:var(--heart);color:#fff;font-size:.68rem;font-weight:700;min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
-.chat-win-body{height:300px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;background:var(--card2)}
+.chat-win-body{height:240px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;background:var(--card2)}
+.chat-win.sz-mediana .chat-win-body{height:340px}
+.chat-win.sz-maior .chat-win-body{height:440px}
+.chat-size-menu{position:absolute;top:50px;right:8px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.28);padding:6px;min-width:158px}
+.chat-size-menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;font-size:.92rem;color:var(--ink);cursor:pointer}
+.chat-size-menu button:hover{background:var(--vio-soft)}
+.chat-size-menu button.on{font-weight:700}
 .chat-win-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
 .chat-win-input textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:16px;padding:9px 12px;resize:none;outline:0;min-height:40px;max-height:110px;font-size:.94rem}
 .chat-win.min .chat-win-body,.chat-win.min .chat-win-input{display:none}
@@ -516,6 +534,7 @@ button.page-name:hover{color:var(--vio)}
 @media (max-width:820px){.nav-label{display:none}.topnav .iconbtn{padding:0;gap:0}}
 
 
+
 /* ---------- tour de boas-vindas ---------- */
 .tour-overlay{position:fixed;inset:0;z-index:250}
 .tour-spot{position:fixed;z-index:251;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 9999px rgba(8,4,20,.62);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
@@ -728,6 +747,9 @@ button.page-name:hover{color:var(--vio)}
       <div class="grid" id="tableGrid"></div>
       <h2 style="margin:26px 4px 12px;font-size:1.2rem">Próximas sessões</h2>
       <div class="card" id="eventList"></div>
+      <h2 style="margin:26px 4px 12px;font-size:1.2rem">Sistema de RPG</h2>
+      <p class="section-sub" style="margin-top:-6px">Ficha, inventário e XP só dentro da mesa — e o nível fica visível no perfil do personagem.</p>
+      <div class="card" id="rpgPanel"></div>
     </section>
 
     <!-- MENSAGENS -->
@@ -1334,7 +1356,8 @@ var TABLES=[
  {id:"t1",name:"O Porto Afogado",system:"Sistema leve, foco em interpretação",when:"Sábados, 19h–22h",master:"Rafael Nogueira",filled:3,total:5,tags:["fantasia sombria","turno entre sessões"],applied:false},
  {id:"t2",name:"Arquivo dos Sonhos",system:"Investigação urbana",when:"Quartas, 20h–22h30",master:"Lívia Prado",filled:4,total:5,tags:["mistério","iniciante bem-vindo"],applied:false},
  {id:"t3",name:"Céus de Vesskar",system:"Aventura e exploração",when:"Domingos, 15h–18h",master:"Marina Sales",filled:2,total:4,tags:["dirigível","cena escrita"],applied:false},
- {id:"t4",name:"O Farol Apagado",system:"Noir, um caso por arco",when:"Sextas, 21h–23h",master:"Theo Almeida",filled:5,total:6,tags:["investigação","18+"],applied:false}
+ {id:"t4",name:"O Farol Apagado",system:"Noir, um caso por arco",when:"Sextas, 21h–23h",master:"Theo Almeida",filled:5,total:6,tags:["investigação","18+"],applied:false},
+ {id:"t5",name:"A Taverna do Dado Cansado",system:"Tormenta 20, mesa do Alex",when:"Sábados, 15h–18h",master:"Alex Martins",filled:3,total:4,tags:["tormenta 20","iniciante bem-vindo"],applied:false}
 ];
 var EVENTS=[
  {id:"e1",day:"03",mon:"jan",title:"Sessão 12 — O Porto Afogado",where:"Online, voz + cena escrita",when:"sábado, 19h",rsvp:null},
@@ -1840,6 +1863,7 @@ function introColumn(info){
       +introLine("spark","Cenas",c.open?"Aberto para cena nova":"Fechado para cena nova no momento")
       +introLine("users","Interpretado por","<strong>"+esc(info.person.name)+"</strong> "+esc(info.person.handle))
       +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:14px;width:100%">Ver descrição completa</button></section>'
+      +rpgCardHTML(c.id)
       +'<section class="card intro-card"><h3>Habilidades</h3>'+abilitiesHTML(c,3)
       +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:12px">Todas as habilidades</button></section>'
       +'<section class="card intro-card"><h3>Relações</h3>'+relationsHTML(c,3)
@@ -2290,6 +2314,7 @@ function renderTables(){
     toast(ev.rsvp==="vou"?"Presença confirmada: "+ev.title:"Marcado como talvez. A mesa fica sabendo.");
     renderTables(); renderSide();
   })});
+  renderRpgPanel();
 }
 
 /* ---------- mensagens ---------- */
@@ -2349,6 +2374,23 @@ $("#chatDice").addEventListener("click",function(){
 var CHAT_WIN_MAX=3;
 var openWins=[]; /* ids de chat abertos em janelinha, na ordem */
 var winMin={}; /* id -> true quando minimizada */
+/* Tamanho das janelinhas flutuantes (só PC; a tela cheia não muda).
+   A pessoa escolhe no botão do cabeçalho da janelinha e a escolha
+   fica salva no aparelho (localStorage). Tamanho inicial: compacta,
+   menor que a do Facebook; mediana é a proporção do Facebook. */
+var CHAT_SIZE_KEY="mesaVivaChatSize";
+var CHAT_SIZES={
+  compacta:{label:"Compacta",letra:"P"},
+  mediana:{label:"Mediana",letra:"M"},
+  maior:{label:"Maior",letra:"G"}
+};
+function loadChatSize(){
+  try{var s=localStorage.getItem(CHAT_SIZE_KEY);if(s&&CHAT_SIZES[s])return s;}catch(e){}
+  return "compacta";
+}
+function saveChatSize(s){try{localStorage.setItem(CHAT_SIZE_KEY,s);}catch(e){}}
+var chatSize=loadChatSize();
+var sizeMenuWin=null; /* id da janelinha com o menu de tamanho aberto */
 function isDesktopChat(){return window.matchMedia("(min-width:821px)").matches}
 function chatById(id){return CHATS.filter(function(x){return x.id===id})[0]}
 function openChatWindow(id){
@@ -2387,15 +2429,24 @@ function renderChatDock(){
   dock.innerHTML=openWins.map(function(id){
     var ch=chatById(id); if(!ch)return "";
     var p=PEOPLE[ch.person];
-    return '<section class="chat-win'+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(p.name)+'">'
+    var sz=CHAT_SIZES[chatSize];
+    var menu=sizeMenuWin===id
+      ?'<div class="chat-size-menu" role="menu" aria-label="Tamanho da janelinha">'
+        +Object.keys(CHAT_SIZES).map(function(k){
+            return '<button role="menuitem" data-win-size-opt="'+k+'" data-win="'+id+'" class="'+(k===chatSize?"on":"")+'"><span>'+CHAT_SIZES[k].label+"</span>"+(k===chatSize?"<span>✓</span>":"")+"</button>";
+          }).join("")+"</div>"
+      :"";
+    return '<section class="chat-win sz-'+chatSize+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(p.name)+'">'
       +'<header class="chat-win-head" data-win-head="'+id+'">'
       +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
       +'<span class="grow"><span class="nm">'+esc(p.name)+'</span><br><span class="tm">online agora</span></span>'
       +(ch.unread?'<span class="chat-win-badge">'+ch.unread+"</span>":"")
+      +'<button class="chat-win-btn" data-win-size="'+id+'" aria-label="Tamanho da janelinha" title="Tamanho da janelinha: '+sz.label+' — tocar para mudar">'+sz.letra+"</button>"
       +'<button class="chat-win-btn" data-win-min="'+id+'" aria-label="Minimizar conversa">–</button>'
       +'<button class="chat-win-btn" data-win-expand="'+id+'" aria-label="Abrir em tela cheia">⤢</button>'
       +'<button class="chat-win-btn" data-win-close="'+id+'" aria-label="Fechar conversa">×</button>'
       +"</header>"
+      +menu
       +'<div class="chat-win-body" data-win-body="'+id+'">'
       +ch.msgs.map(function(m){
           return '<div class="msg'+(m.me?" me":"")+'">'+(m.turno?'<div class="turno">'+paras(m.text)+"</div>":esc(m.text))+"</div>";
@@ -2427,10 +2478,15 @@ function sendChatTo(id,text,turno){
   },1100);
 }
 $("#chatDock").addEventListener("click",function(e){
-  var t=e.target.closest("[data-win-min],[data-win-expand],[data-win-close],[data-win-send],[data-win-head]");
+  var t=e.target.closest("[data-win-min],[data-win-expand],[data-win-close],[data-win-send],[data-win-head],[data-win-size],[data-win-size-opt]");
   if(!t)return;
-  var id=t.getAttribute("data-win-min")||t.getAttribute("data-win-expand")||t.getAttribute("data-win-close")||t.getAttribute("data-win-send")||t.getAttribute("data-win-head");
-  if(t.hasAttribute("data-win-min")){winMin[id]=!winMin[id];renderChatDock();}
+  var id=t.getAttribute("data-win-min")||t.getAttribute("data-win-expand")||t.getAttribute("data-win-close")||t.getAttribute("data-win-send")||t.getAttribute("data-win-head")||t.getAttribute("data-win-size")||t.getAttribute("data-win");
+  if(t.hasAttribute("data-win-size-opt")){
+    chatSize=t.getAttribute("data-win-size-opt"); saveChatSize(chatSize); sizeMenuWin=null;
+    renderChatDock(); toast("Janelinhas no tamanho "+CHAT_SIZES[chatSize].label+".");
+  }
+  else if(t.hasAttribute("data-win-size")){sizeMenuWin=sizeMenuWin===id?null:id;renderChatDock();}
+  else if(t.hasAttribute("data-win-min")){winMin[id]=!winMin[id];renderChatDock();}
   else if(t.hasAttribute("data-win-expand")){expandChatWindow(id);}
   else if(t.hasAttribute("data-win-close")){closeChatWindow(id);}
   else if(t.hasAttribute("data-win-send")){
@@ -2447,6 +2503,10 @@ $("#chatDock").addEventListener("keydown",function(e){
     var txt=e.target.value.trim(); if(!txt)return;
     e.target.value=""; sendChatTo(id,txt,txt.length>220);
   }
+});
+/* Fecha o menu de tamanho da janelinha ao tocar fora do dock. */
+document.addEventListener("click",function(e){
+  if(sizeMenuWin&&!e.target.closest("#chatDock")){sizeMenuWin=null;renderChatDock();}
 });
 
 /* ---------- notificações ---------- */
@@ -3239,6 +3299,329 @@ function badgesHTML(info){
     }
   });
   return h+"</section>";
+}
+
+/* ---------- rpg de mesa ---------- */
+// Espelho do servidor (backend/schema-rpg.sql + Worker). Em demonstração
+// os dados vivem só nesta aba (localStorage mesaVivaRPG); com o backend
+// ligado, o front deve pedir GET /api/communities/:id/rpg,
+// GET /api/communities/:id/rpg/fichas e GET /api/characters/:id/rpg —
+// o XP é calculado NO SERVIDOR, nunca confiado no que o cliente manda.
+// Tabelas oficiais de XP acumulado por nível:
+//   Tormenta 20: 0, 1.000, 3.000, 6.000, 10.000, 15.000, 21.000,
+//     28.000, 36.000, 45.000, 55.000, 66.000, 78.000, 91.000,
+//     105.000, 120.000, 136.000, 153.000, 171.000, 190.000.
+//   D&D 5ª edição: 0, 300, 900, 2.700, 6.500, 14.000, 23.000,
+//     34.000, 48.000, 64.000, 85.000, 100.000, 120.000, 140.000,
+//     165.000, 195.000, 225.000, 265.000, 305.000, 355.000.
+// O RPG só funciona DENTRO de um grupo de mesa; fora dela, nada de
+// ficha, inventário ou XP. O nível/XP da ficha aparece no perfil do
+// personagem para todo mundo ver (só leitura; só o dono edita).
+var RPG_SYSTEMS={
+ tormenta:{slug:"tormenta",nome:"Tormenta 20",descricao:"O sistema brasileiro de Arton: heróis, deuses e muita porrada com estilo. Tabela oficial de XP do livro básico.",max_level:20,
+   xpTable:[0,1000,3000,6000,10000,15000,21000,28000,36000,45000,55000,66000,78000,91000,105000,120000,136000,153000,171000,190000],
+   defaultXp:{turno:25,teste:10,sessao:150,critico:50},attrs:["FOR","DES","CON","INT","SAB","CAR"]},
+ dnd5e:{slug:"dnd5e",nome:"D&D 5ª edição",descricao:"O clássico: vinte lados, masmorra e dragão. Tabela oficial de XP do Livro do Jogador.",max_level:20,
+   xpTable:[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000],
+   defaultXp:{turno:25,teste:10,sessao:100,critico:50},attrs:["FOR","DES","CON","INT","SAB","CAR"]}
+};
+var RPG_KEY="mesaVivaRPG";
+var RPG_SEED={
+ tables:{
+  t1:{enabled:true,system:"dnd5e",customBase:null,xpConfig:null,sheets:{
+    seraphine:{classe:"Guerreira",raca:"Humana",xp:3400,attrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},hp:38,hpMax:42,items:[
+      {name:"Chave-mestra das docas",qty:1,desc:"Abre as docas inteiras. Por lei, deveria ter sido derretida."},
+      {name:"Poção de cura",qty:2,desc:"Recupera 2d4+2 PV."}]}
+  }},
+  t5:{enabled:true,system:"tormenta",customBase:null,xpConfig:null,sheets:{
+    rowan:{classe:"Bardo",raca:"Humano",xp:2850,attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,items:[
+      {name:"Alaúde aposentado",qty:1,desc:"Não toca mais. Quase."},
+      {name:"Carta lacrada",qty:1,desc:"Viaja com ele há anos. Ele nunca teve coragem de entregar."},
+      {name:"Tibares",qty:47,desc:"Moedas do porto."}]},
+    lyra:{classe:"Arquivista",raca:"Humana",xp:1100,attrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},hp:19,hpMax:24,items:[
+      {name:"Caixa nº 4.096",qty:1,desc:"Sonho de voo, etiqueta “telhado”. Apareceu no lugar errado."}]}
+  }}
+ }
+};
+function loadRpg(){
+  try{var raw=localStorage.getItem(RPG_KEY);if(raw)return JSON.parse(raw);}catch(e){}
+  return JSON.parse(JSON.stringify(RPG_SEED));
+}
+function saveRpg(){try{localStorage.setItem(RPG_KEY,JSON.stringify(RPG));}catch(e){}}
+var RPG=loadRpg();
+var rpgTableSel="t5";
+var rpgCharSel="rowan";
+function rpgTableCfg(tableId){
+  var t=TABLES.filter(function(x){return x.id===tableId})[0];
+  var st=(RPG.tables||{})[tableId]||{enabled:false};
+  var sysKey=st.system==="custom"?(st.customBase||"tormenta"):(st.system||"tormenta");
+  var sys=RPG_SYSTEMS[sysKey];
+  var cfg={};
+  Object.keys(sys.defaultXp).forEach(function(k){cfg[k]=sys.defaultXp[k]});
+  if(st.xpConfig)Object.keys(st.xpConfig).forEach(function(k){cfg[k]=st.xpConfig[k]});
+  return {table:t,state:st,sys:sys,
+    sysLabel:st.system==="custom"?("Personalizado (base "+sys.nome+")"):sys.nome,
+    xpTable:sys.xpTable,cfg:cfg,isMaster:!!t&&t.master===ME.name};
+}
+function rpgLevel(xp,table){
+  var nivel=1;
+  for(var i=0;i<table.length;i++){if(xp>=table[i])nivel=i+1;else break;}
+  var atual=table[nivel-1], prox=nivel>=table.length?null:table[nivel];
+  var pct=prox===null?100:Math.max(0,Math.min(100,Math.round((xp-atual)/(prox-atual)*100)));
+  return {nivel:nivel,atual:atual,prox:prox,pct:pct,maximo:prox===null};
+}
+function rpgXpBarHTML(xp,table){
+  var lv=rpgLevel(xp,table);
+  return '<div class="row" style="gap:10px;align-items:center"><span class="lvl-chip">Nv '+lv.nivel+"</span>"
+    +'<div class="xpbar'+(lv.maximo?" max":"")+'" style="flex:1"><i style="width:'+lv.pct+'%"></i></div></div>'
+    +'<p class="tiny muted" style="margin:6px 0 0">'+xp+" XP"+(lv.prox?" · faltam "+(lv.prox-xp)+" para o Nv "+(lv.nivel+1):" · nível máximo")+"</p>";
+}
+function refreshProfileIfOpen(){if($("#view-perfil").classList.contains("on"))renderCurrentProfile();}
+/* Concede XP na demonstração, com a mesma regra do servidor: o valor
+   vem da config da mesa, o nível é derivado da tabela, e subir de
+   nível avisa. quiet=true suprime os avisos (quem chama compõe o
+   aviso, ex.: rolagem de dado e sessão). */
+function grantXpDemo(tableId,charId,tipo,quiet){
+  var c=rpgTableCfg(tableId);
+  if(!c.state.enabled)return null;
+  var sh=(c.state.sheets||{})[charId];
+  if(!sh)return null;
+  var ganho=c.cfg[tipo]||0;
+  if(!ganho)return null;
+  var antes=rpgLevel(sh.xp,c.xpTable);
+  sh.xp+=ganho;
+  var depois=rpgLevel(sh.xp,c.xpTable);
+  saveRpg();
+  var ch=charById(charId);
+  if(!quiet){
+    if(depois.nivel>antes.nivel){
+      toast(ch.name+" subiu para o nível "+depois.nivel+" na mesa "+c.table.name+"! 🎉");
+    }else{
+      toast("+"+ganho+" XP para "+ch.name+" ("+tipo+" na mesa "+c.table.name+").");
+    }
+  }
+  renderRpgPanel(); refreshProfileIfOpen();
+  return {ganho:ganho,antes:antes.nivel,depois:depois.nivel,subiu:depois.nivel>antes.nivel};
+}
+function rpgSheetsOf(charId){
+  var out=[];
+  TABLES.forEach(function(t){
+    var st=(RPG.tables||{})[t.id];
+    if(st&&st.enabled&&st.sheets&&st.sheets[charId])out.push({table:t,sheet:st.sheets[charId],cfg:rpgTableCfg(t.id)});
+  });
+  return out;
+}
+/* Cartão público de RPG no perfil do personagem: todo mundo vê
+   (nível, barra de XP, classe, raça, atributos). Só leitura. */
+function rpgCardHTML(charId){
+  var c=charById(charId);
+  var list=rpgSheetsOf(charId);
+  var h='<section class="card intro-card"><h3>RPG de mesa</h3>'
+    +'<p class="small muted" style="margin-bottom:12px">Nível e XP do personagem nas mesas onde ele tem ficha. Todo mundo vê; só o dono edita.</p>';
+  if(!list.length){
+    h+='<p class="muted small">Ainda sem ficha de RPG em mesa ativa.'
+      +(c.owner==="me"?" Ative o sistema numa mesa e crie a ficha dele por lá.":"")+"</p>";
+  }else{
+    h+=list.map(function(x){
+      return '<div style="margin-bottom:16px"><div class="row" style="justify-content:space-between;gap:8px"><strong>'+esc(x.table.name)+'</strong><span class="lvl-chip">Nv '+rpgLevel(x.sheet.xp,x.cfg.xpTable).nivel+"</span></div>"
+        +'<p class="small muted" style="margin:4px 0 8px">'+esc(x.sheet.classe)+" · "+esc(x.sheet.raca)+" · "+esc(x.cfg.sysLabel)+"</p>"
+        +rpgXpBarHTML(x.sheet.xp,x.cfg.xpTable)
+        +'<div class="rpg-attrs" style="margin-top:10px">'+["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
+            return '<div class="rpg-attr"><div class="tiny muted" style="font-weight:700">'+k+'</div><div class="v">'+(x.sheet.attrs[k]!==undefined?x.sheet.attrs[k]:10)+"</div></div>";
+          }).join("")+"</div></div>";
+    }).join("");
+    h+='<button class="btn ghost sm" data-go="mesas" style="width:100%">Ver sistema de RPG nas mesas</button>';
+  }
+  return h+"</section>";
+}
+function renderRpgPanel(){
+  var panel=$("#rpgPanel"); if(!panel)return;
+  var c=rpgTableCfg(rpgTableSel);
+  var h='<div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:14px">'
+    +TABLES.map(function(t){
+        return '<button class="chip'+(t.id===rpgTableSel?" gold":"")+'" data-rpg-table="'+t.id+'" style="min-height:34px">'+esc(t.name)+"</button>";
+      }).join("")+"</div>";
+  if(!c.table){panel.innerHTML=h;bindRpgPanel();return;}
+  var st=c.state;
+  h+='<h3 style="margin-top:0">'+esc(c.table.name)+"</h3>"
+    +'<p class="small muted">mestre: '+esc(c.table.master)+" · "+esc(c.table.system)+"</p>";
+  if(!st.enabled){
+    h+='<div class="card empty"><p>O sistema de RPG ainda não está ativo nesta mesa. '
+      +(c.isMaster?"Você é o mestre: ative e escolha o sistema base.":"Só o mestre da mesa ativa.")+"</p></div>";
+    if(c.isMaster){
+      h+='<label class="lbl">Sistema base</label><div class="row" style="gap:7px;flex-wrap:wrap">'
+        +'<button class="btn sm" data-rpg-activate="tormenta">Tormenta 20</button>'
+        +'<button class="btn sm line" data-rpg-activate="dnd5e">D&D 5ª edição</button></div>';
+    }
+    panel.innerHTML=h; bindRpgPanel(); return;
+  }
+  h+='<p class="small" style="margin-bottom:4px"><strong>Sistema:</strong> '+esc(c.sysLabel)+"</p>"
+    +'<p class="small muted" style="margin-top:0">'+esc(c.sys.descricao)+"</p>";
+  if(c.isMaster){
+    h+='<div class="row" style="gap:7px;flex-wrap:wrap;margin-bottom:6px">'
+      +'<button class="btn sm'+(st.system==="tormenta"?"":" line")+'" data-rpg-sys="tormenta">Tormenta 20</button>'
+      +'<button class="btn sm'+(st.system==="dnd5e"?"":" line")+'" data-rpg-sys="dnd5e">D&D 5ª edição</button>'
+      +'<button class="btn sm'+(st.system==="custom"?"":" line")+'" data-rpg-sys="custom">Personalizado</button></div>'
+      +'<p class="tiny muted">Personalizado usa a tabela de XP de Tormenta 20 como base e vale o que você ajustar abaixo. No backend, o mestre pode trocar a tabela de XP por nível inteira.</p>'
+      +'<label class="lbl">XP por evento nesta mesa</label>'
+      +'<div class="row" style="gap:10px;flex-wrap:wrap">'
+      +["turno","teste","sessao","critico"].map(function(k){
+          var label={turno:"Turno no chat",teste:"Teste com dado",sessao:"Sessão concluída",critico:"20 natural"}[k];
+          return '<label class="small" style="display:flex;flex-direction:column;gap:4px">'+label
+            +'<input class="field" type="number" min="0" max="10000" id="rpgXp-'+k+'" value="'+(c.cfg[k]||0)+'" style="width:90px"></label>';
+        }).join("")+"</div>"
+      +'<div class="row" style="margin-top:10px"><button class="btn sm" data-rpg-xp-save>Salvar valores de XP</button></div>';
+  }
+  var sheets=st.sheets||{};
+  var ids=Object.keys(sheets);
+  h+='<h3 style="margin-top:22px">Fichas desta mesa</h3>';
+  if(!ids.length){
+    h+='<div class="card empty"><p>Nenhuma ficha nesta mesa ainda.</p></div>';
+  }else{
+    h+=ids.map(function(charId){
+      var sh=sheets[charId], ch=charById(charId); if(!ch)return "";
+      var lv=rpgLevel(sh.xp,c.xpTable);
+      return '<div class="rpg-sheet"><div class="row" style="gap:10px;align-items:center">'
+        +avatar(ch.name,ch.color)
+        +'<div class="grow" style="flex:1;min-width:0"><strong>'+esc(ch.name)+'</strong><div class="small muted">'+esc(sh.classe)+" · "+esc(sh.raca)+"</div></div>"
+        +'<span class="lvl-chip">Nv '+lv.nivel+"</span></div>"
+        +'<div style="margin-top:10px">'+rpgXpBarHTML(sh.xp,c.xpTable)+"</div>"
+        +'<p class="small muted" style="margin:8px 0 0">PV '+sh.hp+" / "+sh.hpMax+" · "+(sh.items||[]).length+" item(ns) no inventário</p></div>";
+    }).join("");
+  }
+  var myChars=CHARACTERS.filter(function(x){return x.owner==="me"});
+  var selChar=charById(rpgCharSel)||myChars[0];
+  if(selChar)rpgCharSel=selChar.id;
+  h+='<h3 style="margin-top:22px">Minha ficha nesta mesa</h3>'
+    +'<label class="lbl">Personagem</label><div class="row" style="gap:7px;flex-wrap:wrap">'
+    +myChars.map(function(x){
+        return '<button class="chip'+(x.id===rpgCharSel?" gold":"")+'" data-rpg-char="'+x.id+'" style="min-height:34px">'+esc(x.name)+"</button>";
+      }).join("")+"</div>";
+  var mySheet=selChar?sheets[selChar.id]:null;
+  if(!selChar){
+    h+='<p class="muted small">Você não tem personagem para esta mesa.</p>';
+  }else if(!mySheet){
+    h+='<p class="small muted">O '+esc(selChar.name)+' ainda não tem ficha nesta mesa.</p>'
+      +'<div class="row" style="gap:8px;flex-wrap:wrap"><input class="field" id="rpgNewClasse" placeholder="Classe (ex.: Bardo)" style="flex:1;min-width:140px">'
+      +'<input class="field" id="rpgNewRaca" placeholder="Raça (ex.: Humano)" style="flex:1;min-width:140px">'
+      +'<button class="btn sm" data-rpg-create>Criar ficha</button></div>'
+      +'<p class="tiny muted">A ficha nasce no nível 1, com 0 XP e os atributos do personagem.</p>';
+  }else{
+    h+='<div style="margin-top:12px">'+rpgXpBarHTML(mySheet.xp,c.xpTable)+"</div>"
+      +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><input class="field" id="rpgClasse" value="'+esc(mySheet.classe)+'" placeholder="Classe" style="flex:1;min-width:130px">'
+      +'<input class="field" id="rpgRaca" value="'+esc(mySheet.raca)+'" placeholder="Raça" style="flex:1;min-width:130px"></div>'
+      +'<label class="lbl" style="margin-top:12px">Atributos</label><div class="rpg-attrs">'
+      +["FOR","DES","CON","INT","SAB","CAR"].map(function(k){
+          return '<label class="rpg-attr"><span class="tiny muted" style="font-weight:700;display:block">'+k+'</span>'
+            +'<input class="field" type="number" min="-5" max="30" id="rpgAttr-'+k+'" value="'+(mySheet.attrs[k]!==undefined?mySheet.attrs[k]:10)+'" style="width:64px;text-align:center"></label>';
+        }).join("")+"</div>"
+      +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:flex-end">'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">PV atual<input class="field" type="number" min="0" max="9999" id="rpgHp" value="'+mySheet.hp+'" style="width:80px"></label>'
+      +'<label class="small" style="display:flex;flex-direction:column;gap:4px">PV máximo<input class="field" type="number" min="0" max="9999" id="rpgHpMax" value="'+mySheet.hpMax+'" style="width:80px"></label>'
+      +'<button class="btn sm" data-rpg-save>Salvar ficha</button></div>'
+      +'<h3 style="margin-top:20px">Inventário</h3>'
+      +((mySheet.items||[]).length?mySheet.items.map(function(it,i){
+          return '<div class="row" style="gap:10px;align-items:flex-start;margin-bottom:8px"><div class="grow" style="flex:1"><strong>'+esc(it.name)+'</strong>'+(it.qty>1?' <span class="chip">×'+it.qty+"</span>":"")
+            +(it.desc?'<div class="small muted" style="line-height:1.5">'+esc(it.desc)+"</div>":"")+'</div>'
+            +'<button class="chip" data-rpg-item-del="'+i+'" aria-label="Remover '+esc(it.name)+'">remover</button></div>';
+        }).join(""):'<p class="muted small">Inventário vazio.</p>')
+      +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><input class="field" id="rpgItemName" placeholder="Item (ex.: Poção de cura)" style="flex:2;min-width:160px">'
+      +'<input class="field" type="number" min="1" max="999" id="rpgItemQty" value="1" style="width:70px">'
+      +'<input class="field" id="rpgItemDesc" placeholder="Descrição (opcional)" style="flex:2;min-width:160px">'
+      +'<button class="btn sm" data-rpg-item-add>Adicionar item</button></div>'
+      +'<h3 style="margin-top:20px">Ganhar XP (demonstração)</h3>'
+      +'<p class="small muted">Na versão com backend, o XP chega sozinho: turno no chat da mesa, teste com dado e sessão concluída. Aqui, os botões simulam esses eventos com os valores da mesa.</p>'
+      +'<div class="row" style="gap:8px;flex-wrap:wrap">'
+      +'<button class="btn sm" data-rpg-turno>Registrar turno (+'+(c.cfg.turno||0)+' XP)</button>'
+      +'<button class="btn sm line" data-rpg-dice>Rolar d20 na mesa (+'+(c.cfg.teste||0)+' XP)</button>'
+      +(c.isMaster?'<button class="btn sm gold" data-rpg-sessao>Concluir sessão (+'+(c.cfg.sessao||0)+' XP para todos)</button>':"")
+      +"</div>";
+  }
+  panel.innerHTML=h;
+  bindRpgPanel();
+}
+function bindRpgPanel(){
+  var panel=$("#rpgPanel"); if(!panel)return;
+  $$("[data-rpg-table]",panel).forEach(function(b){b.addEventListener("click",function(){rpgTableSel=b.getAttribute("data-rpg-table");renderRpgPanel();});});
+  $$("[data-rpg-char]",panel).forEach(function(b){b.addEventListener("click",function(){rpgCharSel=b.getAttribute("data-rpg-char");renderRpgPanel();});});
+  $$("[data-rpg-activate]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    c.state.enabled=true; c.state.system=b.getAttribute("data-rpg-activate"); c.state.sheets=c.state.sheets||{};
+    saveRpg(); toast("Sistema de RPG ativado na mesa "+c.table.name+" ("+RPG_SYSTEMS[c.state.system].nome+")."); renderRpgPanel();
+  });});
+  $$("[data-rpg-sys]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    c.state.system=b.getAttribute("data-rpg-sys"); saveRpg();
+    toast("Sistema da mesa "+c.table.name+": "+(c.state.system==="custom"?"Personalizado":RPG_SYSTEMS[c.state.system].nome)+"."); renderRpgPanel();
+  });});
+  $$("[data-rpg-xp-save]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var over={};
+    ["turno","teste","sessao","critico"].forEach(function(k){
+      var v=parseInt($("#rpgXp-"+k).value,10);
+      if(!isNaN(v)&&v>=0&&v<=10000)over[k]=v;
+    });
+    c.state.xpConfig=over; saveRpg(); toast("Valores de XP da mesa salvos."); renderRpgPanel();
+  });});
+  $$("[data-rpg-create]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var ch=charById(rpgCharSel); if(!ch)return;
+    var classe=$("#rpgNewClasse").value.trim(), raca=$("#rpgNewRaca").value.trim();
+    c.state.sheets[ch.id]={classe:classe||"Aventureiro",raca:raca||"Humano",xp:0,attrs:Object.assign({},ch.attrs),hp:ch.hp,hpMax:ch.hpMax,items:[]};
+    saveRpg(); toast("Ficha de "+ch.name+" criada na mesa "+c.table.name+". Nível 1, 0 XP."); renderRpgPanel(); refreshProfileIfOpen();
+  });});
+  $$("[data-rpg-save]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
+    sh.classe=$("#rpgClasse").value.trim()||sh.classe;
+    sh.raca=$("#rpgRaca").value.trim()||sh.raca;
+    ["FOR","DES","CON","INT","SAB","CAR"].forEach(function(k){
+      var v=parseInt($("#rpgAttr-"+k).value,10);
+      if(!isNaN(v)&&v>=-5&&v<=30)sh.attrs[k]=v;
+    });
+    var hp=parseInt($("#rpgHp").value,10), hpMax=parseInt($("#rpgHpMax").value,10);
+    if(!isNaN(hp)&&hp>=0)sh.hp=hp;
+    if(!isNaN(hpMax)&&hpMax>=0)sh.hpMax=hpMax;
+    saveRpg(); toast("Ficha salva."); renderRpgPanel(); refreshProfileIfOpen();
+  });});
+  $$("[data-rpg-item-add]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
+    var name=$("#rpgItemName").value.trim(); if(!name){toast("Dê um nome ao item.");return;}
+    var qty=parseInt($("#rpgItemQty").value,10)||1;
+    sh.items=sh.items||[];
+    sh.items.push({name:name,qty:Math.max(1,Math.min(999,qty)),desc:$("#rpgItemDesc").value.trim()});
+    saveRpg(); toast("Item adicionado ao inventário."); renderRpgPanel();
+  });});
+  $$("[data-rpg-item-del]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var sh=c.state.sheets[rpgCharSel]; if(!sh)return;
+    sh.items.splice(+b.getAttribute("data-rpg-item-del"),1);
+    saveRpg(); toast("Item removido do inventário."); renderRpgPanel();
+  });});
+  $$("[data-rpg-turno]",panel).forEach(function(b){b.addEventListener("click",function(){grantXpDemo(rpgTableSel,rpgCharSel,"turno");});});
+  $$("[data-rpg-dice]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var sh=(c.state.sheets||{})[rpgCharSel];
+    var antes=sh?rpgLevel(sh.xp,c.xpTable).nivel:0;
+    var roll=1+Math.floor(Math.random()*20);
+    grantXpDemo(rpgTableSel,rpgCharSel,"teste",true);
+    if(roll===20)grantXpDemo(rpgTableSel,rpgCharSel,"critico",true);
+    var depois=sh?rpgLevel(sh.xp,c.xpTable).nivel:0;
+    if(depois>antes){
+      toast("🎲 d20: "+roll+" — "+charById(rpgCharSel).name+" subiu para o nível "+depois+"!");
+    }else{
+      toast("🎲 d20 na mesa: "+roll+(roll===20?" — 20 natural! Crítico: +"+(c.cfg.critico||0)+" XP de bônus.":" · +"+(c.cfg.teste||0)+" XP de teste."));
+    }
+  });});
+  $$("[data-rpg-sessao]",panel).forEach(function(b){b.addEventListener("click",function(){
+    var c=rpgTableCfg(rpgTableSel);
+    var antes={};
+    Object.keys(c.state.sheets||{}).forEach(function(id){antes[id]=rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel;});
+    Object.keys(c.state.sheets||{}).forEach(function(id){grantXpDemo(rpgTableSel,id,"sessao",true);});
+    var subiram=Object.keys(c.state.sheets||{}).filter(function(id){return rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel>antes[id];}).map(function(id){return charById(id).name+" (Nv "+rpgLevel(c.state.sheets[id].xp,c.xpTable).nivel+")";});
+    toast("Sessão concluída: +"+(c.cfg.sessao||0)+" XP para todos da mesa."+(subiram.length?" Subiram de nível: "+subiram.join(", ")+".":""));
+  });});
 }
 
 /* ---------- tour de boas-vindas ---------- */
