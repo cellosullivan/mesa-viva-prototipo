@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Mesa Viva — protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1ebfb; --bg2:#e7dcf7; --card:#ffffff; --card2:#faf7ff;
+  --ink:#2a1a45; --ink2:#6d5b8f; --line:#e3d7f5;
+  --vio:#6d28d9; --vio2:#4c1d95; --vio-soft:#ede4fd;
+  --gold:#c9930a; --gold2:#f2c94c; --gold-soft:#fdf3d7;
+  --ok:#15803d; --bad:#dc2626; --heart:#e11d63;
+  --shadow:0 10px 30px rgba(76,29,149,.10),0 2px 8px rgba(76,29,149,.06);
+  --r:24px; --r-sm:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#17102a; --bg2:#1f1538; --card:#241843; --card2:#2b1d50;
+    --ink:#f2ecff; --ink2:#bda9dd; --line:#3a2a63;
+    --vio:#a78bfa; --vio2:#c4b5fd; --vio-soft:#33225e;
+    --gold:#f2c94c; --gold2:#f2c94c; --gold-soft:#3d2f10;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:
+  radial-gradient(900px 500px at 85% -10%,var(--bg2),transparent 60%),
+  radial-gradient(700px 420px at -10% 0%,var(--gold-soft),transparent 55%),
+  var(--bg);
+  color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:36px}
+a{color:var(--vio);text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.15}
+p{margin:0}
+img,svg{display:block;max-width:100%}
+::selection{background:var(--gold2);color:#2a1a45}
+
+/* ---------- topo ---------- */
+.topbar{position:sticky;top:10px;z-index:60;max-width:1280px;margin:10px auto 0;padding:0 14px}
+.topbar-in{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;white-space:nowrap;background:none;border:0;color:var(--ink);padding:4px 0}
+.logo .die{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,var(--vio),var(--vio2));display:grid;place-items:center;color:#fff;transform:rotate(-6deg);flex:none}
+.logo em{font-style:normal;color:var(--gold)}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;max-width:460px}
+.search input{border:0;background:none;outline:0;width:100%;font-size:.98rem}
+.search input::placeholder{color:var(--ink2)}
+.mobile-search{display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:46px;margin-top:8px;box-shadow:var(--shadow)}
+.mobile-search input{border:0;background:none;outline:0;width:100%;font-size:1rem}
+.mobile-search input::placeholder{color:var(--ink2)}
+.topnav{display:flex;gap:4px;margin-left:auto}
+.iconbtn{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink2)}
+.iconbtn:hover{background:var(--vio-soft);color:var(--vio)}
+.iconbtn.on{background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff}
+.iconbtn .badge{position:absolute;top:2px;right:2px;background:var(--heart);color:#fff;font-size:.66rem;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--card)}
+.me-chip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600}
+.me-chip:hover{border-color:var(--vio)}
+
+/* ---------- layout ---------- */
+.layout{max-width:1280px;margin:18px auto 90px;padding:0 14px;display:grid;grid-template-columns:290px minmax(0,1fr) 320px;gap:18px;align-items:start}
+.layout.wide{grid-template-columns:290px minmax(0,1fr)}
+.layout.wide .rail-r{display:none}
+.rail{display:flex;flex-direction:column;gap:16px;padding-bottom:6px}
+.rail-r{position:sticky;top:92px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.card h3{font-size:1.02rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.muted{color:var(--ink2)} .small{font-size:.86rem} .tiny{font-size:.78rem}
+
+/* avatar */
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.95rem;border:2px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.av.sm{width:36px;height:36px;font-size:.8rem}.av.lg{width:84px;height:84px;font-size:1.7rem;border-width:4px}
+.av.sq{border-radius:16px}
+
+/* botões e chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:.94rem;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#3a2a00}
+.btn.ghost{background:var(--vio-soft);color:var(--vio)}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.line:hover{border-color:var(--vio);color:var(--vio)}
+.btn.sm{padding:7px 15px;font-size:.86rem;min-height:36px}
+.btn:disabled{opacity:.55;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--vio-soft);color:var(--vio);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600;border:0;min-height:32px}
+.chip.gold{background:var(--gold-soft);color:var(--gold)}
+.chip.line{background:transparent;border:1.5px solid var(--line);color:var(--ink2)}
+.chip.on{background:var(--vio);color:#fff}
+.tag{color:var(--vio);font-weight:600}
+
+/* perfil mini / atalhos */
+.cover{height:86px;border-radius:18px;background:linear-gradient(130deg,#4c1d95,#7c3aed 55%,#c9930a);position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 60px at 80% 20%,rgba(255,255,255,.45),transparent 70%),radial-gradient(90px 50px at 15% 90%,rgba(242,201,76,.5),transparent 70%)}
+.profile-mini{text-align:center;padding-top:0;overflow:hidden}
+.profile-mini .av{margin:-42px auto 8px;position:relative;z-index:1}
+.menu-list{display:flex;flex-direction:column;gap:2px}
+.menu-list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:14px;padding:11px 12px;font-weight:600;color:var(--ink)}
+.menu-list button:hover{background:var(--vio-soft)}
+.menu-list button.on{background:var(--vio-soft);color:var(--vio)}
+.menu-list .cnt{margin-left:auto;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:1px 9px;font-size:.76rem;font-weight:700}
+.row{display:flex;align-items:center;gap:11px}
+.row .grow{flex:1;min-width:0}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* feed */
+.feed-head{display:flex;align-items:center;gap:10px;margin:2px 4px 14px;flex-wrap:wrap}
+.feed-head h1{font-size:1.55rem;letter-spacing:-.02em}
+.composer{display:flex;gap:12px;align-items:flex-start}
+.composer textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:13px 16px;resize:none;outline:0;min-height:52px;font-size:1rem}
+.composer textarea:focus{border-color:var(--vio)}
+.composer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+select.field,input.field,textarea.field{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 14px;outline:0;min-height:44px}
+select.field:focus,input.field:focus,textarea.field:focus{border-color:var(--vio)}
+label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
+
+.post{margin-bottom:18px;padding:0;overflow:hidden}
+.post-in{padding:20px 22px 14px}
+.post-head{display:flex;gap:12px;align-items:flex-start}
+.post-head .who{font-weight:700}
+.post-head .who button{background:none;border:0;padding:0;font-weight:700;color:var(--ink);min-height:0;text-align:left}
+.post-head .who button:hover{color:var(--vio)}
+.char-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gold-soft);color:var(--gold);font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.post-title{font-family:"Literata",serif;font-size:1.35rem;font-weight:600;margin:14px 0 8px;letter-spacing:-.01em}
+.scene{margin:14px -22px 0;position:relative}
+.scene svg{width:100%;height:auto}
+.scene .cap{position:absolute;left:16px;bottom:12px;background:rgba(20,10,40,.62);color:#fff;border-radius:999px;padding:5px 13px;font-size:.78rem;font-weight:600;backdrop-filter:blur(6px)}
+.turno{font-family:"Literata",serif;font-size:1.06rem;line-height:1.72;margin-top:14px}
+.turno p{margin-bottom:1em}
+.turno p:last-child{margin-bottom:0}
+.turno .fala{color:var(--vio2)}
+@media (prefers-color-scheme:dark){.turno .fala{color:var(--gold2)}}
+.post-tags{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;font-size:.9rem}
+.post-stats{display:flex;gap:16px;color:var(--ink2);font-size:.86rem;padding:13px 0 4px;border-top:1px solid var(--line);margin-top:16px}
+.post-actions{display:flex;gap:6px;padding:6px 12px 12px}
+.act{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;border-radius:14px;padding:11px 6px;font-weight:600;color:var(--ink2);font-size:.92rem}
+.act:hover{background:var(--vio-soft);color:var(--vio)}
+.act.liked{color:var(--heart)} .act.liked svg{fill:var(--heart)}
+.act.saved{color:var(--gold)} .act.saved svg{fill:var(--gold2)}
+.repost-note{display:flex;gap:8px;align-items:center;color:var(--ink2);font-size:.86rem;font-weight:600;padding:14px 22px 0}
+
+/* comentários = continuação da cena */
+.comments{border-top:1px solid var(--line);background:var(--card2);padding:16px 22px 20px;display:none}
+.comments.open{display:block}
+.comment{display:flex;gap:11px;margin-bottom:16px}
+.comment .bubble{background:var(--card);border:1px solid var(--line);border-radius:6px 20px 20px 20px;padding:12px 16px;flex:1;min-width:0}
+.comment .bubble .turno{font-size:1rem;margin-top:6px}
+.comment-actions{display:flex;gap:14px;margin-top:8px;font-size:.82rem}
+.comment-actions button{background:none;border:0;padding:2px 0;color:var(--ink2);font-weight:600;min-height:28px}
+.comment-actions button:hover{color:var(--vio)}
+.reply-box{display:flex;gap:11px;align-items:flex-start}
+.reply-box .grow{flex:1}
+.reply-box textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:12px 15px;resize:vertical;outline:0;min-height:76px;font-family:"Literata",serif;font-size:1rem;line-height:1.6}
+.reply-box textarea:focus{border-color:var(--vio)}
+
+/* dados */
+.dice-grid{display:flex;flex-wrap:wrap;gap:8px}
+.die-btn{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:9px 13px;font-weight:700;min-width:52px}
+.die-btn.on{background:var(--vio);border-color:var(--vio);color:#fff}
+.dice-result{text-align:center;padding:14px;background:var(--vio-soft);border-radius:18px;margin-top:14px}
+.dice-result .big{font-size:2.4rem;font-weight:800;line-height:1}
+.dice-result.crit .big{color:var(--gold)} .dice-result.fail .big{color:var(--bad)}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(7deg) scale(1.06)}}
+.shaking{animation:shake .45s ease}
+.dice-hist{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--ink2)}
+
+/* listas laterais */
+.mini-item{display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.mini-item .grow{flex:1;min-width:0}
+.mini-item .chip{flex:none}
+.mini-item:last-child{border-bottom:0}
+.datebox{width:48px;height:52px;flex:none;border-radius:14px;background:var(--gold-soft);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.05}
+.datebox small{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase}
+.vagas{display:flex;gap:4px}
+.vagas i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.vagas i.full{background:var(--vio)} .vagas i.open{background:var(--gold2);box-shadow:0 0 0 2px var(--gold-soft)}
+
+/* grades */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.comm-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.comm-banner{height:104px;position:relative}
+.comm-banner svg{width:100%;height:100%}
+.comm-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.comm-body .sp{flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.char-card{text-align:left;padding:20px;display:flex;flex-direction:column;gap:8px}
+.char-card .av{width:64px;height:64px;font-size:1.3rem;border-radius:20px}
+
+/* perfil */
+.profile-hero{padding:0;overflow:hidden;margin-bottom:18px}
+.profile-hero .cover{height:170px;border-radius:0}
+.profile-hero .body{padding:0 26px 24px}
+.profile-hero .av.lg{margin-top:-44px;position:relative;z-index:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.tabs button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;color:var(--ink2)}
+.tabs button.on{background:var(--vio);color:#fff}
+.scrap{display:flex;gap:12px;padding:16px 0;border-bottom:1px dashed var(--line)}
+.scrap:last-child{border-bottom:0}
+.testi{background:var(--gold-soft);border-radius:18px;padding:18px;margin-bottom:14px}
+.testi .turno{margin-top:8px;font-size:1rem}
+
+/* ficha */
+.attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.attr{background:var(--card2);border:1.5px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.attr .v{font-size:1.7rem;font-weight:800;line-height:1.1}
+.attr .mod{color:var(--gold);font-weight:700}
+.hpbar{height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:999px;transition:width .3s}
+.hpbar.low i{background:linear-gradient(90deg,#dc2626,#f87171)}
+
+/* mensagens */
+.chat-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;padding:0;overflow:hidden;min-height:560px}
+.chat-list{border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:4px}
+.chat-item{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:11px}
+.chat-item:hover{background:var(--vio-soft)} .chat-item.on{background:var(--vio-soft)}
+.chat-main{display:flex;flex-direction:column;min-width:0}
+.chat-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.chat-msgs{flex:1;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:520px;background:var(--card2)}
+.msg{max-width:76%;padding:12px 16px;border-radius:20px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.me{align-self:flex-end;background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff;border:0;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+.msg .turno{font-size:.98rem;margin-top:4px}
+.chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);align-items:flex-end}
+.chat-input textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:12px 15px;resize:none;outline:0;min-height:48px;max-height:140px}
+.online{width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--card);position:absolute;bottom:1px;right:1px}
+.av-wrap{position:relative;flex:none}
+
+/* notificações / configurações */
+.notif{display:flex;gap:13px;padding:16px;border-radius:18px;align-items:flex-start}
+.notif.unread{background:var(--vio-soft)}
+.notif+.notif{margin-top:6px}
+.switch{position:relative;width:54px;height:32px;flex:none;border:0;border-radius:999px;background:var(--line);transition:background .2s;padding:0}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch[aria-checked="true"]{background:var(--vio)}
+.switch[aria-checked="true"]::after{left:26px}
+.set-row{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px dashed var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-row .grow{flex:1}
+
+/* editor de tema */
+.code{width:100%;min-height:190px;border:1.5px solid var(--line);background:#1d1236;color:#e9e2ff;border-radius:16px;padding:15px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;outline:0;resize:vertical}
+.code:focus{border-color:var(--vio)}
+.preview-frame{width:100%;height:430px;border:1.5px solid var(--line);border-radius:18px;background:#fff}
+.warn-box{background:var(--gold-soft);border-radius:16px;padding:14px 16px;font-size:.9rem;display:none}
+.warn-box.show{display:block}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:46px;height:46px;border-radius:15px;border:3px solid transparent;padding:0}
+.swatch.on{border-color:var(--gold2);transform:scale(1.08)}
+
+/* modal / toast */
+.overlay{position:fixed;inset:0;background:rgba(24,12,48,.55);backdrop-filter:blur(5px);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:28px;width:100%;max-width:680px;max-height:92vh;overflow:auto;padding:26px;box-shadow:var(--shadow)}
+.modal.wide{max-width:860px}
+.modal-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.modal-head h2{font-size:1.3rem;flex:1}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--vio-soft);color:var(--vio);font-size:1.05rem;font-weight:700;flex:none}
+.big-editor{width:100%;min-height:300px;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:18px;font-family:"Literata",serif;font-size:1.08rem;line-height:1.75;outline:0;resize:vertical}
+.big-editor:focus{border-color:var(--vio)}
+.scene-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scene-pick button{border:3px solid transparent;border-radius:16px;padding:0;overflow:hidden;background:none;min-height:0}
+.scene-pick button.on{border-color:var(--gold2)}
+.scene-pick svg{width:100%;height:64px}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,calc(100% + 48px));opacity:0;pointer-events:none;background:#2a1a45;color:#fff;border-radius:24px;padding:13px 22px;line-height:1.45;font-weight:600;z-index:200;transition:transform .3s;box-shadow:0 14px 34px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.empty{text-align:center;padding:44px 20px;color:var(--ink2)}
+.empty .big{font-size:2.2rem;margin-bottom:8px}
+
+/* nav inferior (celular) */
+.bottomnav{display:none}
+.view{display:none}.view.on{display:block}
+.section-title{font-size:1.55rem;letter-spacing:-.02em;margin:2px 4px 6px}
+.section-sub{color:var(--ink2);margin:0 4px 18px}
+
+@media (max-width:1080px){
+  .layout{grid-template-columns:250px minmax(0,1fr)}
+  .rail-r{display:none}
+  .layout.wide{grid-template-columns:250px minmax(0,1fr)}
+}
+@media (max-width:820px){
+  .layout,.layout.wide{grid-template-columns:minmax(0,1fr);margin-bottom:120px}
+  .rail-l{display:none}
+  .search{display:none}
+  .mobile-search{display:flex!important}
+  .composer textarea{min-height:84px}
+  .me-chip{display:none}
+  .topnav .iconbtn{display:none}
+  .topnav .iconbtn.keep{display:grid}
+  .bottomnav{display:flex;position:fixed;left:12px;right:12px;z-index:80;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow);justify-content:space-around}
+  .bottomnav button{position:relative;flex:1;border:0;background:none;border-radius:999px;height:50px;display:grid;place-items:center;color:var(--ink2)}
+  .bottomnav button.on{background:linear-gradient(140deg,var(--vio),var(--vio2));color:#fff}
+  .bottomnav .badge{position:absolute;top:4px;right:calc(50% - 20px);background:var(--heart);color:#fff;font-size:.64rem;font-weight:700;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+  .chat-wrap{grid-template-columns:minmax(0,1fr)}
+  .chat-list{border-right:0}
+  .chat-wrap.talking .chat-list{display:none}
+  .chat-wrap:not(.talking) .chat-main{display:none}
+  .scene-pick{grid-template-columns:repeat(2,1fr)}
+  .attrs{grid-template-columns:repeat(2,1fr)}
+  .act span{display:none}
+  .act{padding:12px 4px}
+  .overlay{align-items:flex-end;padding:0}
+  .modal{border-radius:28px 28px 0 0;max-height:94vh}
+  .post-in{padding:18px 18px 12px}.scene{margin:14px -18px 0}
+  .comments{padding:16px 18px 20px}
+}
+/* ---------- página de perfil (estilo página) + seletor de perfil ---------- */
+.me-chip .chev{color:var(--ink2);display:grid;place-items:center}
+.page-hero{padding:0;overflow:hidden;margin-bottom:0}
+.page-cover{height:238px;position:relative;background:var(--vio-soft)}
+.page-cover>svg{width:100%;height:100%}
+.page-cover .cover-btn{position:absolute;right:16px;bottom:14px;background:rgba(20,10,40,.62);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.86rem;backdrop-filter:blur(6px)}
+.page-cover .cover-btn:hover{background:rgba(20,10,40,.82)}
+.page-head{padding:0 26px}
+.page-head .av.xl{width:138px;height:138px;font-size:2.6rem;border-width:5px;margin-top:-52px;position:relative;z-index:2}
+.av.xl{width:138px;height:138px;font-size:2.6rem}
+.page-name-row{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-top:10px}
+.page-name{font-size:2rem;letter-spacing:-.025em;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink);text-align:left;font-weight:800;line-height:1.12}
+button.page-name:hover{color:var(--vio)}
+.page-name .chev{color:var(--ink2);display:grid;place-items:center;background:var(--vio-soft);border-radius:50%;width:30px;height:30px;flex:none}
+.page-epithet{font-family:"Literata",serif;font-size:1.14rem;font-weight:600;color:var(--vio2);margin-top:4px}
+@media (prefers-color-scheme:dark){.page-epithet{color:var(--gold2)}}
+.page-stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;color:var(--ink2);font-size:.94rem}
+.page-stats strong{color:var(--ink)}
+.page-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.page-tabs{display:flex;gap:2px;flex-wrap:wrap;border-top:1px solid var(--line);margin:20px -26px 0;padding:6px 18px 0}
+.page-tabs button{border:0;background:none;border-radius:12px 12px 0 0;padding:12px 17px;font-weight:700;color:var(--ink2);border-bottom:3.5px solid transparent}
+.page-tabs button:hover{background:var(--vio-soft);color:var(--vio)}
+.page-tabs button.on{color:var(--vio);border-bottom-color:var(--vio)}
+.page-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+.desc-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.page-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.intro-card h3,.desc-card h3{font-size:1.12rem}
+.intro-line{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.95rem;line-height:1.5}
+.intro-line:last-child{border-bottom:0}
+.intro-line .ic{color:var(--vio);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--vio-soft)}
+.intro-line small{display:block;color:var(--ink2);font-size:.8rem;font-weight:600}
+.spec-box{background:linear-gradient(150deg,var(--vio-soft),var(--gold-soft));border-radius:18px;padding:18px}
+.spec-box .ep{font-family:"Literata",serif;font-size:1.3rem;font-weight:600;line-height:1.3}
+.spec-box p{margin-top:8px;line-height:1.6}
+.ability{display:flex;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line);line-height:1.55}
+.ability:last-child{border-bottom:0}
+.ability .dot{width:34px;height:34px;flex:none;border-radius:12px;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;font-weight:800}
+.rel-item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+.rel-item:last-child{border-bottom:0}
+.rel-item .grow{flex:1;min-width:0}
+.rel-kind{font-size:.78rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+.switch-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.switch-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;border:1.5px solid transparent;border-radius:18px;padding:12px 14px;color:var(--ink)}
+.switch-row:hover{background:var(--vio-soft)}
+.switch-row.on{border-color:var(--vio);background:var(--vio-soft)}
+.switch-row .grow{flex:1;min-width:0}
+.switch-row .check{width:28px;height:28px;flex:none;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-weight:800}
+.switch-row .kind{font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--gold-soft);color:var(--gold);vertical-align:2px;margin-left:6px}
+.switch-row .kind.pessoa{background:var(--vio-soft);color:var(--vio)}
+.active-note{display:flex;gap:10px;align-items:center;background:var(--gold-soft);border-radius:16px;padding:12px 16px;font-size:.92rem;margin-bottom:16px;line-height:1.45}
+.mini-cover{height:96px;border-radius:18px;overflow:hidden;position:relative}
+.mini-cover>svg{width:100%;height:100%}
+.profile-mini .av.lg{margin:-42px auto 8px;position:relative;z-index:1}
+.char-row-on{background:var(--vio-soft);border-radius:16px;padding:9px 10px!important;margin:0 -10px}
+.char-side{flex-direction:column;align-items:stretch;gap:9px}
+.char-side .char-btns{display:flex;gap:8px;margin-left:47px;flex-wrap:wrap}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:1080px){.page-grid{grid-template-columns:300px minmax(0,1fr)}}
+@media (max-width:820px){
+  .page-grid,.desc-grid{grid-template-columns:minmax(0,1fr)}
+  .page-cover{height:168px}
+  .page-head{padding:0 18px}
+  .page-head .av.xl{width:104px;height:104px;font-size:2rem;margin-top:-40px}
+  .page-name{font-size:1.55rem}
+  .page-tabs{margin:18px -18px 0;padding:6px 8px 0}
+  .page-tabs button{white-space:nowrap;padding:11px 13px}
+  .edit-grid{grid-template-columns:1fr}
+  .me-chip{display:flex;padding:4px 9px 4px 4px;flex:none}
+  .me-chip .me-name{display:none}
+  .topbar-in{gap:6px;padding:7px 8px 7px 12px}
+  .logo{font-size:1.08rem;gap:8px}
+  .topnav{gap:0}
+  .topnav .iconbtn{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="logo" data-go="feed" aria-label="Mesa Viva, início">
+      <span class="die" id="logoDie"></span><span>Mesa&nbsp;<em>Viva</em></span>
+    </button>
+    <label class="search"><span data-icon="search"></span>
+      <input id="searchInput" type="search" placeholder="Buscar personagem, comunidade, cena, mesa…" aria-label="Buscar">
+    </label>
+    <nav class="topnav" aria-label="Principal">
+      <button class="iconbtn keep" data-go="feed" data-nav="feed" aria-label="Início" title="Início"><span data-icon="home"></span></button>
+      <button class="iconbtn" data-go="comunidades" data-nav="comunidades" aria-label="Comunidades" title="Comunidades"><span data-icon="users"></span></button>
+      <button class="iconbtn" data-go="personagens" data-nav="personagens" aria-label="Personagens" title="Personagens"><span data-icon="mask"></span></button>
+      <button class="iconbtn keep" data-go="mensagens" data-nav="mensagens" aria-label="Mensagens" title="Mensagens"><span data-icon="chat"></span><span class="badge" id="msgBadge">2</span></button>
+      <button class="iconbtn keep" data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações" title="Notificações"><span data-icon="bell"></span><span class="badge" id="notifBadge">3</span></button>
+    </nav>
+    <button class="me-chip" id="switchTrigger" aria-haspopup="dialog" aria-label="Trocar de perfil"><span id="meAv"></span><span class="me-name" id="meName">Alex</span><span class="chev" data-icon="chev"></span></button>
+  </div>
+  <label class="mobile-search"><span data-icon="search"></span>
+    <input id="searchInputM" type="search" placeholder="Buscar personagem, comunidade, cena…" aria-label="Buscar">
+  </label>
+</header>
+
+<div class="layout" id="layout">
+  <!-- coluna esquerda -->
+  <aside class="rail rail-l">
+    <section class="card profile-mini">
+      <div class="mini-cover" id="miniCover"></div>
+      <div id="miniAv"></div>
+      <h3 style="justify-content:center;margin:0" id="miniName">Alex Martins</h3>
+      <p class="muted small" id="miniHandle">@alex.turna · Fortaleza, CE</p>
+      <p class="small" style="margin:10px 6px 4px" id="miniBio">Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.</p>
+      <div class="row" style="justify-content:center;gap:18px;margin-top:12px" id="miniStats"></div>
+      <div class="row" style="justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="miniSwitch">Trocar de perfil</button>
+        <button class="btn sm" data-go="perfil">Ver página</button>
+      </div>
+    </section>
+
+    <nav class="card menu-list" aria-label="Atalhos" style="padding:12px">
+      <button data-go="feed" data-nav="feed"><span data-icon="home"></span> Início</button>
+      <button data-go="comunidades" data-nav="comunidades"><span data-icon="users"></span> Comunidades</button>
+      <button data-go="personagens" data-nav="personagens"><span data-icon="mask"></span> Personagens</button>
+      <button data-go="mesas" data-nav="mesas"><span data-icon="dice"></span> Mesas e sessões <span class="cnt">4 vagas</span></button>
+      <button data-go="mensagens" data-nav="mensagens"><span data-icon="chat"></span> Mensagens <span class="cnt" id="menuMsgCnt">2</span></button>
+      <button data-go="perfil" data-nav="perfil"><span data-icon="book"></span> Minha página de perfil</button>
+      <button data-go="tema" data-nav="tema"><span data-icon="palette"></span> Meu tema (HTML/CSS)</button>
+      <button data-go="privacidade" data-nav="privacidade"><span data-icon="shield"></span> Privacidade e segurança</button>
+    </nav>
+
+    <section class="card">
+      <h3>Meus personagens <span class="sp"></span><button class="chip" id="newCharBtn">+ novo</button></h3>
+      <div id="myChars"></div>
+      <p class="tiny muted" style="margin-top:10px">Cada personagem é uma página própria, com capa, descrição e turnos dele. Use o seletor para agir como ele.</p>
+    </section>
+
+    <section class="card" style="background:linear-gradient(150deg,var(--vio2),var(--vio));color:#fff;border:0">
+      <h3 style="color:var(--gold2)">Frase da sorte</h3>
+      <p class="turno" style="margin:0;font-size:1.02rem" id="sorteTxt">“O dado não decide a história. Ele só escolhe onde ela tropeça.”</p>
+      <button class="btn gold sm" id="sorteBtn" style="margin-top:14px">Sortear outra</button>
+    </section>
+  </aside>
+
+  <!-- centro -->
+  <main id="main">
+    <!-- FEED -->
+    <section class="view on" id="view-feed">
+      <div class="feed-head">
+        <h1>Sua mesa, em ordem</h1>
+        <span class="chip gold" id="feedIdentity">agindo como Alex</span>
+        <span class="chip">cronológico · sem anúncio · sem estranho empurrado</span>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="composer">
+          <span id="composerAv"></span>
+          <textarea id="quickText" rows="2" placeholder="Comece um turno, uma cena, um recado… sem limite de caracteres."></textarea>
+        </div>
+        <div class="composer-actions">
+          <select class="field" id="quickAs" aria-label="Publicar como" style="min-height:40px;padding:7px 12px"></select>
+          <select class="field" id="quickComm" aria-label="Comunidade" style="min-height:40px;padding:7px 12px"></select>
+          <span style="flex:1"></span>
+          <button class="btn line sm" id="openEditor">Turno em foto</button>
+          <button class="btn sm" id="quickPublish">Publicar</button>
+        </div>
+      </div>
+      <div class="filters" id="feedFilters"></div>
+      <div id="feed"></div>
+    </section>
+
+    <!-- BUSCA -->
+    <section class="view" id="view-busca">
+      <h1 class="section-title">Busca</h1>
+      <p class="section-sub" id="searchSub"></p>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- COMUNIDADES -->
+    <section class="view" id="view-comunidades">
+      <h1 class="section-title">Comunidades</h1>
+      <p class="section-sub">O coração da casa, como no Orkut: comunidade para cada estilo de jogo, com tema próprio e moderação de gente conhecida.</p>
+      <div class="filters" id="commFilters"></div>
+      <div class="grid" id="commGrid"></div>
+      <div class="card" style="margin-top:18px">
+        <h3>Criar comunidade</h3>
+        <div class="row" style="flex-wrap:wrap">
+          <input class="field grow" id="newCommName" placeholder="Nome da comunidade" style="flex:1;min-width:200px">
+          <select class="field" id="newCommCat">
+            <option>RPG textual</option><option>Mesa e sistema</option><option>Escrita</option><option>Arte de personagem</option>
+          </select>
+          <button class="btn" id="createComm">Criar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMUNIDADE DETALHE -->
+    <section class="view" id="view-comunidade"></section>
+
+    <!-- PERSONAGENS -->
+    <section class="view" id="view-personagens">
+      <h1 class="section-title">Personagens</h1>
+      <p class="section-sub">Perfil próprio, história longa e turnos assinados. Um jogador, vários personagens, sem misturar as histórias.</p>
+      <div class="filters">
+        <button class="chip on" data-charfilter="todos">Todos</button>
+        <button class="chip" data-charfilter="meus">Meus</button>
+        <button class="chip" data-charfilter="abertos">Abertos para cena</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="newCharBtn2">+ Criar personagem</button>
+      </div>
+      <div class="grid" id="charGrid"></div>
+    </section>
+
+    <!-- PERSONAGEM DETALHE -->
+    <section class="view" id="view-personagem"></section>
+
+    <!-- PERFIL -->
+    <section class="view" id="view-perfil"></section>
+
+    <!-- MESAS E SESSÕES -->
+    <section class="view" id="view-mesas">
+      <h1 class="section-title">Mesas e sessões</h1>
+      <p class="section-sub">Apoio para quem também joga com dado e horário marcado. O centro continua sendo a cena escrita.</p>
+      <div id="invitesBox"></div>
+      <h2 style="margin:22px 4px 12px;font-size:1.2rem">Mesas com vaga</h2>
+      <div class="grid" id="tableGrid"></div>
+      <h2 style="margin:26px 4px 12px;font-size:1.2rem">Próximas sessões</h2>
+      <div class="card" id="eventList"></div>
+    </section>
+
+    <!-- MENSAGENS -->
+    <section class="view" id="view-mensagens">
+      <h1 class="section-title">Mensagens</h1>
+      <p class="section-sub">Conversa privada, com dado embutido para decidir cena sem sair do chat.</p>
+      <div class="card chat-wrap" id="chatWrap">
+        <div class="chat-list" id="chatList"></div>
+        <div class="chat-main">
+          <div class="chat-head" id="chatHead"></div>
+          <div class="chat-msgs" id="chatMsgs"></div>
+          <div class="chat-input">
+            <button class="iconbtn" id="chatDice" aria-label="Rolar d20 no chat" title="Rolar d20" style="background:var(--vio-soft);color:var(--vio)"><span data-icon="dice"></span></button>
+            <textarea id="chatText" rows="1" placeholder="Escreva… pode ser turno longo também"></textarea>
+            <button class="btn" id="chatSend">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTIFICAÇÕES -->
+    <section class="view" id="view-notificacoes">
+      <div class="feed-head"><h1>Notificações</h1><span style="flex:1"></span>
+        <button class="btn ghost sm" id="markAllRead">Marcar tudo como lido</button></div>
+      <div class="card" id="notifList" style="padding:12px"></div>
+    </section>
+
+    <!-- TEMA -->
+    <section class="view" id="view-tema">
+      <h1 class="section-title">Meu tema</h1>
+      <p class="section-sub">HTML e CSS próprios no perfil e nas comunidades, estilo Tumblr. O código é limpo e isolado antes de publicar: script de usuário nunca roda na página dos outros.</p>
+      <div class="card" style="margin-bottom:16px">
+        <h3>Comece por um modelo</h3>
+        <div class="filters" style="margin:0" id="themePresets"></div>
+        <label class="lbl">Cor de destaque do perfil</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+        <div class="card">
+          <h3>HTML do perfil</h3>
+          <textarea class="code" id="themeHtml" spellcheck="false" aria-label="HTML do perfil"></textarea>
+          <label class="lbl">CSS do perfil</label>
+          <textarea class="code" id="themeCss" spellcheck="false" aria-label="CSS do perfil" style="min-height:150px"></textarea>
+          <div class="warn-box" id="themeWarn" style="margin-top:14px"></div>
+          <div class="row" style="margin-top:16px;flex-wrap:wrap">
+            <button class="btn" id="themeApply">Aplicar tema</button>
+            <button class="btn line" id="themeReset">Voltar ao padrão</button>
+          </div>
+          <p class="tiny muted" style="margin-top:12px">Experimente colar um <code>&lt;script&gt;</code> ou um <code>onclick</code> aí dentro e veja ele ser removido na prévia.</p>
+        </div>
+        <div class="card">
+          <h3>Prévia ao vivo <span class="chip gold">isolada</span></h3>
+          <iframe class="preview-frame" id="themePreview" sandbox="" title="Prévia do tema"></iframe>
+          <p class="tiny muted" style="margin-top:10px">A prévia roda numa caixa isolada, sem acesso à sua conta, aos seus dados ou à página de quem visita.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACIDADE -->
+    <section class="view" id="view-privacidade">
+      <h1 class="section-title">Privacidade e segurança</h1>
+      <p class="section-sub">Regra número um da Mesa Viva: coletar só o necessário, nada de vender dado, nada de rastreador.</p>
+      <div class="card" style="margin-bottom:16px">
+        <h3><span data-icon="shield"></span> Quem vê o quê</h3>
+        <div id="privacyRows"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3><span data-icon="lock"></span> Segurança da conta</h3>
+        <div id="securityRows"></div>
+        <label class="lbl">Sessões ativas</label>
+        <div id="sessionList"></div>
+      </div>
+      <div class="card">
+        <h3>Bloquear alguém</h3>
+        <p class="small muted" style="margin-bottom:12px">Quem você bloqueia não vê seu perfil, seus personagens nem suas cenas, e não é avisado.</p>
+        <div class="row" style="flex-wrap:wrap">
+          <input class="field" id="blockInput" placeholder="@usuario" style="flex:1;min-width:180px">
+          <button class="btn line" id="blockBtn">Bloquear</button>
+        </div>
+        <div id="blockList" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- coluna direita -->
+  <aside class="rail rail-r">
+    <section class="card">
+      <h3><span data-icon="dice"></span> Rolador de dados</h3>
+      <div class="dice-grid" id="diceBtns"></div>
+      <div class="row" style="margin-top:14px;gap:8px">
+        <label class="small muted">Qtd <input class="field" id="diceQty" type="number" value="1" min="1" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
+        <label class="small muted">Mod <input class="field" id="diceMod" type="number" value="0" min="-20" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
+        <span style="flex:1"></span>
+        <button class="btn gold" id="rollBtn">Rolar</button>
+      </div>
+      <div class="dice-result" id="diceResult" style="display:none"></div>
+      <div class="dice-hist" id="diceHist"></div>
+      <button class="btn ghost sm" id="dicePublish" style="margin-top:12px;display:none;width:100%">Publicar resultado no feed</button>
+    </section>
+
+    <section class="card">
+      <h3>Próximas sessões <span class="sp"></span><button class="chip" data-go="mesas">ver tudo</button></h3>
+      <div id="sideEvents"></div>
+    </section>
+
+    <section class="card">
+      <h3>Mesas procurando gente</h3>
+      <div id="sideTables"></div>
+    </section>
+
+    <section class="card">
+      <h3>Comunidades em alta</h3>
+      <div id="sideComms"></div>
+    </section>
+  </aside>
+</div>
+
+<nav class="bottomnav" aria-label="Principal">
+  <button data-go="feed" data-nav="feed" aria-label="Início"><span data-icon="home"></span></button>
+  <button data-go="comunidades" data-nav="comunidades" aria-label="Comunidades"><span data-icon="users"></span></button>
+  <button data-go="personagens" data-nav="personagens" aria-label="Personagens"><span data-icon="mask"></span></button>
+  <button data-go="mensagens" data-nav="mensagens" aria-label="Mensagens"><span data-icon="chat"></span><span class="badge" id="msgBadgeM">2</span></button>
+  <button data-go="notificacoes" data-nav="notificacoes" aria-label="Notificações"><span data-icon="bell"></span><span class="badge" id="notifBadgeM">3</span></button>
+  <button data-go="perfil" data-nav="perfil" aria-label="Perfil"><span data-icon="book"></span></button>
+</nav>
+
+<!-- editor de turno -->
+<div class="overlay" id="editorOverlay" role="dialog" aria-modal="true" aria-label="Editor de turno">
+  <div class="modal wide">
+    <div class="modal-head"><h2>Turno em foto</h2><span class="chip gold">sem limite de caracteres</span>
+      <button class="x" data-close aria-label="Fechar">✕</button></div>
+    <p class="small muted">Escolha a foto da cena, escreva o turno inteiro embaixo e publique. Quem lê continua a cena nos comentários, como o próximo turno.</p>
+    <label class="lbl">Foto da cena</label>
+    <div class="scene-pick" id="scenePick"></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px"><label class="lbl">Interpretando</label>
+        <select class="field" id="editorAs" style="width:100%"></select></div>
+      <div style="flex:1;min-width:200px"><label class="lbl">Onde publicar</label>
+        <select class="field" id="editorComm" style="width:100%"></select></div>
+    </div>
+    <label class="lbl">Título da cena (opcional)</label>
+    <input class="field" id="editorTitle" placeholder="Ex.: A carta que não devia ter chegado" style="width:100%">
+    <label class="lbl">Seu turno</label>
+    <textarea class="big-editor" id="editorText" placeholder="Escreva sem pressa. Descreva o lugar, o gesto, a fala…
+
+Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque sozinhas."></textarea>
+    <label class="lbl">Tags</label>
+    <input class="field" id="editorTags" placeholder="#cena-aberta #fantasia #turno-longo" style="width:100%">
+    <div class="row" style="margin-top:20px;flex-wrap:wrap">
+      <span class="small muted" id="editorCount">0 caracteres · pode passar de dez mil, sem problema</span>
+      <span style="flex:1"></span>
+      <button class="btn line" data-close>Cancelar</button>
+      <button class="btn gold" id="editorPublish">Publicar turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- compartilhar -->
+<div class="overlay" id="shareOverlay" role="dialog" aria-modal="true" aria-label="Compartilhar">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><h2>Compartilhar</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
+    <div class="menu-list">
+      <button id="shareRepost"><span data-icon="share"></span> Repostar no meu perfil</button>
+      <button id="shareMsg"><span data-icon="chat"></span> Enviar por mensagem</button>
+      <button id="shareCopy"><span data-icon="link"></span> Copiar link da cena</button>
+    </div>
+  </div>
+</div>
+
+<!-- novo personagem -->
+<div class="overlay" id="charOverlay" role="dialog" aria-modal="true" aria-label="Novo personagem">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head"><h2>Novo personagem</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
+    <label class="lbl">Nome</label>
+    <input class="field" id="ncName" aria-label="Nome do personagem" placeholder="Ex.: Rowan Ash" style="width:100%">
+    <div class="edit-grid">
+      <div><label class="lbl">Título / epíteto</label>
+      <input class="field" id="ncEpithet" aria-label="Título / epíteto" placeholder="Ex.: O Executor Dissonante" style="width:100%"></div>
+      <div><label class="lbl">@ do personagem</label>
+      <input class="field" id="ncHandle" aria-label="@ do personagem" placeholder="Ex.: @rowan.ash" style="width:100%"></div>
+    </div>
+    <label class="lbl">Especialidade</label>
+    <input class="field" id="ncSpecialty" aria-label="Especialidade" placeholder="Ex.: Especialista em combate irregular e quebra de padrões…" style="width:100%">
+    <label class="lbl">Conceito em uma frase</label>
+    <input class="field" id="ncConcept" aria-label="Conceito em uma frase" placeholder="Ex.: bardo aposentado que foge do próprio passado" style="width:100%">
+    <label class="lbl">História (pode ser longa)</label>
+    <textarea class="field" id="ncBio" rows="5" placeholder="De onde veio, o que quer, o que teme…" style="width:100%;resize:vertical"></textarea>
+    <div class="row" style="margin-top:18px"><span style="flex:1"></span>
+      <button class="btn line" data-close>Cancelar</button>
+      <button class="btn" id="ncCreate">Criar personagem</button></div>
+  </div>
+</div>
+
+<!-- seletor de perfil -->
+<div class="overlay" id="switchOverlay" role="dialog" aria-modal="true" aria-label="Trocar de perfil">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><h2>Trocar de perfil</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
+    <p class="small muted">Você e cada personagem têm página própria. Ao trocar, foto, nome, descrição, posts e o jeito de publicar e comentar passam a ser os daquele perfil.</p>
+    <div class="switch-list" id="switchList"></div>
+    <div class="menu-list" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      <button id="switchNew"><span data-icon="mask"></span> Criar novo personagem</button>
+      <button id="switchPage"><span data-icon="book"></span> Ver página do perfil atual</button>
+    </div>
+  </div>
+</div>
+
+<!-- editar perfil / descrição -->
+<div class="overlay" id="editOverlay" role="dialog" aria-modal="true" aria-label="Editar perfil">
+  <div class="modal wide">
+    <div class="modal-head"><h2 id="editTitle">Editar perfil</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
+    <p class="small muted" id="editSub"></p>
+    <div id="editFields"></div>
+    <div class="row" style="margin-top:22px;flex-wrap:wrap;position:sticky;bottom:-26px;background:var(--card);padding:14px 0 22px;border-top:1px solid var(--line)">
+      <span class="small muted" id="editCount"></span><span style="flex:1"></span>
+      <button class="btn line" data-close>Cancelar</button>
+      <button class="btn gold" id="editSave">Salvar descrição</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ================= Mesa Viva — protótipo local =================
+   Dados fictícios, tudo na memória da aba. Nada sai daqui. */
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function initials(n){return n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()}
+
+var ICONS={
+ home:'<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+ users:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4"/>',
+ mask:'<path d="M4 5c5 2 11 2 16 0v6c0 5-3.6 8.4-8 8.4S4 16 4 11z"/><circle cx="8.6" cy="10.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.4" cy="10.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9 15.2c1.8 1.2 4.2 1.2 6 0"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>',
+ bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.6 3H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ dice:'<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.5" fill="currentColor" stroke="none"/>',
+ heart:'<path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11C19.5 15.4 12 20 12 20z"/>',
+ share:'<path d="M13 5.5 19 4l-1.5 6"/><path d="M19 4c-4 4.5-8 6-13 6v9h12v-6"/>',
+ bookmark:'<path d="M7 4h10v16l-5-3.6L7 20z"/>',
+ shield:'<path d="M12 3 5 5.6v5.6c0 4.6 3 7.8 7 9.3 4-1.5 7-4.7 7-9.3V5.6z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/>',
+ lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.4" fill="currentColor" stroke="none"/>',
+ palette:'<path d="M12 4a8 8 0 1 0 0 16c1.4 0 2-1 1.6-2.2-.3-1 .5-1.8 1.7-1.8H17a4.5 4.5 0 0 0 4.5-4.5C21.5 7.6 17.2 4 12 4z"/><circle cx="7.8" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="16.2" cy="10.4" r="1.3" fill="currentColor" stroke="none"/>',
+ book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.7A1.7 1.7 0 0 1 6.7 18H19v3H6.5A1.5 1.5 0 0 1 5 19.7z"/>',
+ link:'<path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 1 0-6-6l-1.4 1.4"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 1 0 6 6l1.4-1.4"/>',
+ pin:'<path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/>',
+ cal:'<rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+ chev:'<path d="m6 9.5 6 6 6-6"/>',
+ edit:'<path d="M4 20h4.5L20 8.5a2.3 2.3 0 0 0-3.2-3.2L5.3 16.8z"/><path d="m14.5 7 3.2 3.2"/>',
+ spark:'<path d="M12 3.5 13.8 10 20 12l-6.2 2L12 20.5 10.2 14 4 12l6.2-2z"/>',
+ heart2:'<path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11C19.5 15.4 12 20 12 20z"/>',
+ dots:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'
+};
+function icon(n,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+"</svg>"}
+$$("[data-icon]").forEach(function(el){el.innerHTML=icon(el.getAttribute("data-icon"))});
+$("#logoDie").innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z" stroke="#f2c94c" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+
+/* ---------- cenas ilustradas (a "foto" do turno) ---------- */
+function sceneSVG(kind,label){
+  var defs={
+   taverna:{sky:["#3b1d5e","#7c3a1e"],body:'<rect y="150" width="800" height="170" fill="#241033"/><rect x="70" y="60" width="660" height="150" rx="14" fill="#4a2410"/><rect x="70" y="60" width="660" height="26" fill="#2e1608"/><g fill="#f2c94c"><circle cx="180" cy="120" r="26" opacity=".9"/><circle cx="400" cy="105" r="32" opacity=".95"/><circle cx="620" cy="120" r="26" opacity=".9"/></g><g fill="#1d0d2e"><rect x="120" y="196" width="150" height="16" rx="8"/><rect x="330" y="196" width="170" height="16" rx="8"/><rect x="560" y="196" width="150" height="16" rx="8"/><circle cx="180" cy="176" r="17"/><path d="M152 212c4-24 52-24 56 0z"/><circle cx="455" cy="172" r="17"/><path d="M427 212c4-26 52-26 56 0z"/></g>'},
+   floresta:{sky:["#160b33","#3d2a7a"],body:'<circle cx="640" cy="78" r="46" fill="#fdf3d7"/><circle cx="622" cy="66" r="40" fill="#2a1a5e" opacity=".55"/><g fill="#fff"><circle cx="90" cy="50" r="2.4"/><circle cx="220" cy="90" r="2"/><circle cx="360" cy="44" r="2.6"/><circle cx="480" cy="96" r="2"/><circle cx="150" cy="140" r="1.8"/></g><path d="M0 320 130 170l60 70 90-120 80 95 95-135 85 110 80-90 180 220z" fill="#1d1140"/><path d="M0 320 200 230l170 55 190-70 240 105z" fill="#120826"/><g fill="#f2c94c"><circle cx="300" cy="272" r="4"/><circle cx="345" cy="288" r="3"/><circle cx="520" cy="262" r="4"/><circle cx="565" cy="282" r="3"/></g>'},
+   cidade:{sky:["#1b0f3d","#5b21b6"],body:'<g fill="#14092c"><rect x="30" y="90" width="110" height="230"/><rect x="160" y="50" width="95" height="270"/><rect x="540" y="70" width="105" height="250"/><rect x="665" y="120" width="105" height="200"/></g><g fill="#f2c94c"><rect x="55" y="120" width="16" height="20"/><rect x="95" y="165" width="16" height="20"/><rect x="185" y="90" width="15" height="19"/><rect x="215" y="140" width="15" height="19"/><rect x="185" y="195" width="15" height="19"/><rect x="570" y="110" width="16" height="20"/><rect x="605" y="160" width="16" height="20"/><rect x="695" y="155" width="15" height="19"/></g><rect x="300" y="185" width="200" height="135" rx="10" fill="#24104d"/><rect x="322" y="205" width="156" height="34" rx="8" fill="#e11d63"/><rect x="345" y="258" width="110" height="62" rx="8" fill="#f2c94c" opacity=".92"/><rect y="308" width="800" height="12" fill="#0d0520"/><g stroke="#c4b5fd" stroke-width="2" opacity=".55"><path d="M90 20l-14 44M210 10l-14 44M420 16l-14 44M640 12l-14 44M740 30l-14 44"/></g>'},
+   castelo:{sky:["#2a1454","#8a4b12"],body:'<circle cx="140" cy="84" r="40" fill="#f2c94c"/><path d="M0 320 220 215h360l220 105z" fill="#1d0d3d"/><g fill="#31205e"><rect x="330" y="95" width="140" height="150"/><rect x="255" y="145" width="70" height="105"/><rect x="475" y="145" width="70" height="105"/></g><g fill="#1d0d3d"><path d="M320 98l80-58 80 58z"/><path d="M248 148l42-42 42 42z"/><path d="M468 148l42-42 42 42z"/></g><path d="M400 40v-26l34 10-34 12" fill="#e11d63"/><g fill="#f2c94c"><rect x="386" y="130" width="28" height="42" rx="13"/><rect x="278" y="180" width="20" height="30" rx="9"/><rect x="502" y="180" width="20" height="30" rx="9"/><path d="M378 320v-52a22 22 0 0 1 44 0v52z"/></g>'},
+   biblioteca:{sky:["#241038","#4c1d95"],body:'<rect y="270" width="800" height="50" fill="#170a2e"/><g><rect x="60" y="60" width="200" height="220" rx="8" fill="#2e1608"/><rect x="540" y="60" width="200" height="220" rx="8" fill="#2e1608"/></g><g><rect x="80" y="86" width="22" height="66" fill="#7c3aed"/><rect x="108" y="80" width="18" height="72" fill="#c9930a"/><rect x="132" y="92" width="24" height="60" fill="#e11d63"/><rect x="162" y="84" width="17" height="68" fill="#0e7490"/><rect x="185" y="90" width="22" height="62" fill="#5b21b6"/><rect x="80" y="176" width="20" height="64" fill="#b45309"/><rect x="106" y="184" width="24" height="56" fill="#4c1d95"/><rect x="136" y="178" width="18" height="62" fill="#be185d"/><rect x="560" y="86" width="22" height="66" fill="#0e7490"/><rect x="588" y="80" width="18" height="72" fill="#7c3aed"/><rect x="612" y="92" width="24" height="60" fill="#c9930a"/><rect x="642" y="84" width="17" height="68" fill="#e11d63"/><rect x="560" y="176" width="20" height="64" fill="#5b21b6"/><rect x="586" y="184" width="24" height="56" fill="#b45309"/><rect x="616" y="178" width="18" height="62" fill="#0e7490"/></g><circle cx="400" cy="150" r="58" fill="#f2c94c" opacity=".9"/><circle cx="400" cy="150" r="86" fill="#f2c94c" opacity=".18"/><path d="M330 292c44-16 96-16 140 0v22c-44-15-96-15-140 0z" fill="#fdf3d7"/><path d="M400 280v30" stroke="#c9930a" stroke-width="4"/>'}
+  };
+  var d=defs[kind]||defs.floresta, id="g"+Math.random().toString(36).slice(2,8);
+  return '<svg viewBox="0 0 800 320" role="img" aria-label="'+esc(label||"Cena")+'" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+d.sky[0]+'"/><stop offset="1" stop-color="'+d.sky[1]+'"/></linearGradient></defs><rect width="800" height="320" fill="url(#'+id+')"/>'+d.body+"</svg>";
+}
+var SCENES=[["taverna","Taverna à noite"],["floresta","Floresta e lua"],["cidade","Cidade na chuva"],["castelo","Castelo ao entardecer"],["biblioteca","Biblioteca proibida"]];
+
+/* ---------- dados fictícios ---------- */
+var ME={name:"Alex Martins",handle:"@alex.turna",color:"#6d28d9",cover:"cidade",city:"Fortaleza, CE",
+ tagline:"Turno longo, café frio e personagem que não obedece.",
+ bio:"Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.\n\nJogo RPG textual há anos e acredito que cena boa precisa de tempo, parágrafo e respeito ao turno do outro. Aqui na Mesa Viva eu interpreto o Rowan Ash e a Lyra Nocturne — histórias separadas, sem misturar.\n\nAceito convite de cena fechada e adoro cena aberta em foto. Só não me peça turno de duas linhas: eu não sei fazer."};
+var PEOPLE={
+ livia:{name:"Lívia Prado",handle:"@livia.escreve",color:"#be185d",cover:"taverna",city:"São Paulo, SP",tagline:"Mestra de mistério lento e cena de taverna."},
+ rafael:{name:"Rafael Nogueira",handle:"@rafa.mestra",color:"#0e7490",cover:"castelo",city:"Curitiba, PR",tagline:"Mestro aos sábados; entre sessões, turno escrito."},
+ marina:{name:"Marina Sales",handle:"@marina.turnos",color:"#b45309",cover:"floresta",city:"Belém, PA",tagline:"Dirigível, tempestade e entrada pelo telhado."},
+ theo:{name:"Theo Almeida",handle:"@theo.d20",color:"#15803d",cover:"cidade",city:"Recife, PE",tagline:"Investigação noir e farol apagado."},
+ bia:{name:"Bia Ferreira",handle:"@bia.cenas",color:"#7c3aed",cover:"biblioteca",city:"Fortaleza, CE",tagline:"Migrando do turno curto para o longo, sem medo."}
+};
+var CHARACTERS=[
+ {id:"rowan",name:"Rowan Ash",owner:"me",concept:"bardo aposentado que foge do próprio passado",color:"#6d28d9",open:true,genre:"Fantasia sombria",
+  handle:"@rowan.ash",cover:"taverna",epithet:"O Bardo que Aposentou a Canção",
+  specialty:"Especialista em sair de encrenca conversando — e em entrar nela do mesmo jeito. Conhece todas as tavernas da costa norte, deve dinheiro em metade delas e nunca deixa um amigo para trás, o que já lhe custou dois dentes e um cavalo.",
+  abilities:["Canção que desarma — uma melodia antiga que faz gente armada baixar a guarda e, às vezes, confessar o que não devia.","Memória de estrada — lembra de cada atalho, estalagem e dívida entre o porto e a fronteira.","Língua solta — fala demais quando está nervoso; mente mal quando importa, e é aí que a cena fica boa."],
+  relations:[{name:"Seraphine Vale",kind:"Conhecida de porto",note:"Reconheceu a capitã exilada numa taverna e cometeu o erro de ficar curioso em voz alta."},{name:"O capitão da guarda",kind:"Passado",note:"Chorou e confessou um crime ouvindo uma canção do Rowan. Os dois evitam se encontrar."},{name:"A carta lacrada",kind:"Pendência",note:"Viaja com ele há anos. Ele nunca teve coragem de entregar."}],
+ 
+  bio:"Rowan tocou em todas as tavernas da costa norte e deve dinheiro em metade delas. Aposentou o alaúde depois da noite em que uma canção sua, cantada sem pensar, fez um capitão da guarda chorar e confessar um crime na frente da tropa inteira.\n\nHoje ele viaja com uma carta lacrada que nunca teve coragem de entregar, um mapa desenhado de memória e a certeza incômoda de que o passado dele aprendeu o caminho de volta. Ele fala demais quando está nervoso, mente mal quando importa e, apesar de tudo, nunca deixa um amigo para trás — o que já lhe custou dois dentes e um cavalo.\n\nProcuro cenas de estrada, taverna e conversa longa. Turnos extensos, sem pressa, com espaço para o outro brilhar.",
+  attrs:{FOR:10,DES:15,CON:12,INT:13,SAB:11,CAR:17},hp:24,hpMax:32,skills:["Atuação +6","Enganação +5","História +4","Furtividade +4"]},
+ {id:"lyra",name:"Lyra Nocturne",owner:"me",concept:"arquivista de sonhos que cataloga o que a cidade esquece",color:"#312e81",open:true,genre:"Urbano fantástico",
+  handle:"@lyra.nocturne",cover:"biblioteca",epithet:"A Arquivista dos Sonhos Esquecidos",
+  specialty:"Especialista em catalogar o que a cidade sonha e esquece ao acordar. Trabalha na ala do Arquivo Municipal que não aparece na planta do prédio, guarda cada sonho numa caixa com data, bairro e uma palavra só — e ela mesma não sonha há sete anos.",
+  abilities:["Catalogação de sonhos — encontra qualquer sonho guardado pela data, pelo bairro ou pela palavra da etiqueta.","Memória de arquivo — sabe o que mudou de prateleira, o que está morno e o que não devia estar ali.","Calma de madrugada — conversa com o escuro como quem já ensaiou a frase para fantasmas piores."],
+  relations:[{name:"Capitão Elias Prado",kind:"Visitante da ala noturna",note:"Assinou o livro, devolveu um sonho de dezenove anos e fez a pergunta que ela evita."},{name:"Caixa nº 4.096",kind:"Mistério",note:"Sonho de voo, etiqueta “telhado”. Apareceu no lugar errado, ainda morna."},{name:"O Arquivo Municipal",kind:"Trabalho",note:"Fecha às dezoito. A ala dela abre às vinte e duas."}],
+ 
+  bio:"Lyra trabalha no turno da noite do Arquivo Municipal, na ala que não aparece na planta do prédio. Lá, ela cataloga sonhos que a cidade inteira sonhou e esqueceu ao acordar: guarda cada um numa caixa de papelão com data, bairro e uma palavra só.\n\nEla mesma não sonha há sete anos. Ou sonha e alguém cataloga por ela. Lyra quer descobrir qual das duas coisas é verdade antes que a caixa com o nome dela apareça na prateleira — porque ontem, pela primeira vez, ela ouviu algo se mexendo lá dentro.\n\nCenas urbanas, mistério lento, conversa em café de madrugada. Aceito turno em foto e turno só de texto.",
+  attrs:{FOR:8,DES:13,CON:11,INT:17,SAB:15,CAR:12},hp:19,hpMax:24,skills:["Investigação +6","Arcanismo +5","Percepção +4","Persuasão +3"]},
+ {id:"seraphine",name:"Seraphine Vale",owner:"livia",concept:"capitã exilada que ainda guarda a chave do porto",color:"#be185d",open:true,genre:"Fantasia sombria",
+  handle:"@seraphine.vale",cover:"taverna",epithet:"A Capitã Exilada do Cais Quebrado",
+  specialty:"Especialista em escolta, comando e leitura de porto: sabe quem manda nas docas, quem finge que manda e onde a chave-mestra abre. Exilada depois do incêndio dos armazéns, procura o nome de quem acendeu o fósforo — dito em voz alta, na frente de testemunhas.",
+  abilities:["Comando de guarda — onze anos à frente da guarda do porto; gente obedece antes de pensar.","Leitura de mesa — costas para a parede, olho na porta, mão livre. Sempre.","A chave-mestra — abre as docas inteiras. Por lei, deveria ter sido derretida."],
+  relations:[{name:"Rowan Ash",kind:"Bardo inconveniente",note:"Brindou ao naufrágio dela no balcão e perguntou da chave. Ela ainda não decidiu se expulsa ou se senta."},{name:"Yuna Hoshino",kind:"Interesse mútuo",note:"Chegou pelo mezanino atrás do mapa que a chave abre. Mentiu dizendo que não era pela chave."}],
+ 
+  bio:"Seraphine comandou a guarda do porto por onze anos, até a noite do incêndio dos armazéns — e até o julgamento que preferiu um culpado rápido a um culpado verdadeiro. Exilada, ela levou consigo uma única coisa: a chave-mestra das docas, que por lei deveria ter sido derretida.\n\nEla não quer vingança. Quer o nome de quem acendeu o fósforo, dito em voz alta, na frente de testemunhas. Enquanto isso, aceita trabalho de escolta, cobra caro e dorme de botas.",
+  attrs:{FOR:16,DES:14,CON:15,INT:12,SAB:13,CAR:14},hp:38,hpMax:42,skills:["Atletismo +6","Intimidação +5","Percepção +4"]},
+ {id:"dante",name:"Dante Corvo",owner:"rafael",concept:"mensageiro que entrega cartas para os mortos",color:"#0e7490",open:false,genre:"Gótico",
+  handle:"@dante.corvo",cover:"cidade",epithet:"O Mensageiro dos Mortos",
+  specialty:"Especialista em entregar o que ninguém mais pode entregar: pedidos de perdão atrasados, segredos guardados tempo demais, despedidas que ficaram na garganta. Não lê nenhuma carta. Essa é a regra — quebrada uma única vez.",
+  abilities:["Travessia — atravessa a cidade por caminhos que só aparecem para quem carrega carta alheia.","Sigilo absoluto — não lê, não comenta, não confirma. Nem sob ameaça.","Sem sombra na chuva — consequência de ter quebrado a regra. Ele não explica."],
+  relations:[{name:"Os mortos da cidade",kind:"Remetentes",note:"Escrevem mais do que os vivos. Dante só entrega."}],
+ 
+  bio:"Dante atravessa a cidade com uma bolsa de couro cheia de cartas que ninguém mais pode entregar: pedidos de perdão atrasados, segredos guardados tempo demais, despedidas que ficaram na garganta. Ele não lê nenhuma. Essa é a regra. A regra já foi quebrada uma vez, e é por isso que ele não tem sombra nos dias de chuva.",
+  attrs:{FOR:11,DES:16,CON:12,INT:14,SAB:15,CAR:10},hp:26,hpMax:28,skills:["Furtividade +6","Intuição +5","Religião +4"]},
+ {id:"yuna",name:"Yuna Hoshino",owner:"marina",concept:"piloto de dirigível e colecionadora de tempestades",color:"#b45309",open:true,genre:"Aventura",
+  handle:"@yuna.hoshino",cover:"castelo",epithet:"A Colecionadora de Tempestades",
+  specialty:"Especialista em atravessar o céu que os outros evitam: pilota o dirigível herdado da avó, anota cada tempestade que cruza, dá nome a ela e guarda um frasco da chuva. Falta uma para completar a coleção — a que volta a cada sete anos.",
+  abilities:["Pilotagem de dirigível — ajusta o leme com o joelho e lê nuvem pela cor.","Caderno de tempestades — rotas impossíveis, nomes e frascos etiquetados esperando chuva.","Entrada pelo lugar errado — mezanino, telhado, janela. É o charme dela."],
+  relations:[{name:"Seraphine Vale",kind:"Negociação em aberto",note:"Quer o mapa que a chave-mestra abre. Aceita a sopa primeiro."},{name:"A avó",kind:"Herança",note:"Deixou o dirigível, o caderno de rotas e uma dívida com o sindicato dos ventos."}],
+ 
+  bio:"Yuna herdou o dirigível da avó junto com um caderno de rotas impossíveis e uma dívida com o sindicato dos ventos. Ela coleciona tempestades: anota cada uma que atravessa, dá nome, guarda um frasco da chuva. Falta uma para completar a coleção — a que afundou a frota do pai dela, e que volta a cada sete anos pelo mesmo corredor do céu.",
+  attrs:{FOR:12,DES:17,CON:13,INT:14,SAB:12,CAR:15},hp:30,hpMax:34,skills:["Acrobacia +6","Natureza +4","Persuasão +5"]},
+ {id:"elias",name:"Capitão Elias Prado",owner:"theo",concept:"investigador aposentado que não consegue largar um caso",color:"#15803d",open:true,genre:"Noir urbano",
+  handle:"@elias.prado",cover:"floresta",epithet:"O Investigador que Não Se Aposenta",
+  specialty:"Especialista em caso frio e pista que ninguém mais segue: aposentou-se três vezes e voltou nas três. O caso do farol apagado continua aberto na cabeça dele há dezenove anos, e cada pista nova merece ser seguida até o fim.",
+  abilities:["Investigação de arquivo — quarenta anos de formulário, letra caprichada e memória de caixa.","Intuição de farol — sonhou com o farol apagado por dezenove anos. Ontem, ele acendeu.","Persistência — a delegacia fez festa de aposentadoria. Ele voltou na segunda-feira."],
+  relations:[{name:"Lyra Nocturne",kind:"Arquivista",note:"Devolveu um sonho a ela e perguntou quem cataloga os sonhos de quem trabalha no arquivo."},{name:"O farol apagado",kind:"Caso aberto",note:"Dezenove anos. Nenhuma pressa de fechar."}],
+ 
+  bio:"Elias se aposentou três vezes. Na terceira, a delegacia fez festa, deu placa, e ele voltou na segunda-feira seguinte com uma caixa de arquivos debaixo do braço. O caso do farol apagado continua aberto na cabeça dele há dezenove anos, e cada pista nova — mesmo as que ele inventa sem querer — merece ser seguida até o fim.",
+  attrs:{FOR:13,DES:11,CON:14,INT:16,SAB:16,CAR:12},hp:33,hpMax:36,skills:["Investigação +7","Intuição +6","História +5"]}
+];
+function charById(id){return CHARACTERS.filter(function(c){return c.id===id})[0]}
+function personOf(owner){return owner==="me"?ME:PEOPLE[owner]}
+
+/* ---------- perfil ativo: seletor tipo Instagram ---------- */
+var activeProfile="me"; /* "me" = a pessoa; senão, id de um personagem meu */
+function activeChar(){return activeProfile==="me"?null:charById(activeProfile)}
+function identityOf(id){
+  if(id==="me")return {id:"me",kind:"pessoa",name:ME.name,handle:ME.handle,color:ME.color,cover:ME.cover||"cidade",
+    headline:ME.tagline||"",sub:(ME.city||"")};
+  var c=charById(id);
+  return {id:c.id,kind:"personagem",name:c.name,handle:c.handle||("@"+c.id),color:c.color,cover:c.cover||"floresta",
+    headline:c.epithet||c.concept,sub:c.genre,char:c};
+}
+function activeIdentity(){return identityOf(activeProfile)}
+function myProfiles(){return ["me"].concat(CHARACTERS.filter(function(c){return c.owner==="me"}).map(function(c){return c.id}))}
+function renderActiveIdentity(){
+  var idn=activeIdentity();
+  $("#meAv").innerHTML=avatar(idn.name,idn.color,"sm");
+  $("#meName").textContent=idn.name.split(" ")[0];
+  $("#switchTrigger").setAttribute("aria-label","Perfil atual: "+idn.name+". Trocar de perfil");
+  $("#miniCover").innerHTML=sceneSVG(idn.cover,"Capa de "+idn.name);
+  $("#miniAv").innerHTML=avatar(idn.name,idn.color,"lg");
+  $("#miniName").textContent=idn.name;
+  $("#miniHandle").textContent=idn.handle+(idn.kind==="pessoa"?" · "+(ME.city||""):" · personagem de "+ME.name);
+  $("#miniBio").textContent=idn.kind==="pessoa"?(ME.tagline||""):(idn.headline+" — "+(idn.char.concept||""));
+  var myPosts=POSTS.filter(function(x){return idn.kind==="pessoa"?x.author==="me"&&!x.charId:x.charId===idn.id}).length;
+  $("#miniStats").innerHTML=idn.kind==="pessoa"
+    ?'<div><strong>128</strong><div class="tiny muted">amigos</div></div><div><strong>'
+      +CHARACTERS.filter(function(c){return c.owner==="me"}).length
+      +'</strong><div class="tiny muted">personagens</div></div><div><strong>14</strong><div class="tiny muted">comunidades</div></div>'
+    :'<div><strong>'+myPosts+'</strong><div class="tiny muted">turnos</div></div><div><strong>'
+      +(idn.char.open?"aberto":"fechado")+'</strong><div class="tiny muted">para cena</div></div><div><strong>'
+      +esc(idn.char.genre.split(" ")[0])+'</strong><div class="tiny muted">gênero</div></div>';
+  $("#composerAv").innerHTML=avatar(idn.name,idn.color);
+  $("#quickText").placeholder=idn.kind==="pessoa"
+    ?"Comece um turno, uma cena, um recado… sem limite de caracteres."
+    :"Escreva como "+idn.name+"… turno longo, sem limite de caracteres.";
+  var fi=$("#feedIdentity"); if(fi)fi.textContent="agindo como "+idn.name+(idn.kind==="pessoa"?" (você)":"");
+  var bn=$('.bottomnav [data-nav="perfil"]');
+  if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm");
+}
+function switchProfile(id,quiet){
+  if(myProfiles().indexOf(id)<0)return;
+  activeProfile=id;
+  renderActiveIdentity(); fillComposerSelects(); renderFeed(); renderMyChars(); renderCharacters();
+  if($("#view-perfil").classList.contains("on"))renderCurrentProfile();
+  $("#switchOverlay").classList.remove("open");
+  if(!quiet){
+    var idn=activeIdentity();
+    toast(idn.kind==="pessoa"
+      ?"Agora você está como "+idn.name+" (você mesmo)."
+      :"Agora você está como "+idn.name+". Publica e comenta como ele(a).");
+  }
+}
+function openSwitcher(){
+  $("#switchList").innerHTML=myProfiles().map(function(id){
+    var idn=identityOf(id), on=id===activeProfile;
+    return '<button class="switch-row'+(on?" on":"")+'" data-switch-to="'+id+'" aria-current="'+on+'">'
+      +avatar(idn.name,idn.color)
+      +'<span class="grow"><strong>'+esc(idn.name)+'</strong><span class="kind'+(idn.kind==="pessoa"?" pessoa":"")+'">'
+      +(idn.kind==="pessoa"?"você":"personagem")+'</span>'
+      +'<span class="small muted" style="display:block;line-height:1.4">'+esc(idn.handle)+" · "+esc(idn.headline)+"</span></span>"
+      +(on?'<span class="check" aria-label="Perfil atual">✓</span>':"")
+      +"</button>";
+  }).join("");
+  $$("[data-switch-to]").forEach(function(b){
+    b.addEventListener("click",function(){switchProfile(b.getAttribute("data-switch-to"))});
+  });
+  $("#switchOverlay").classList.add("open");
+}
+function openActiveProfile(){profileTarget=activeProfile==="me"?{type:"me"}:{type:"char",id:activeProfile};profileTab="publicacoes";renderCurrentProfile()}
+
+var COMMUNITIES=[
+ {id:"c1",name:"Turnos Longos & Café Frio",cat:"RPG textual",members:"12,4 mil",scene:"biblioteca",joined:true,desc:"Para quem escreve cena extensa sem medo: turno em foto, parágrafo generoso e resposta no mesmo capricho. Sem limite de caracteres, nunca."},
+ {id:"c2",name:"Cenas Abertas — Fantasia",cat:"RPG textual",members:"8,1 mil",scene:"floresta",joined:true,desc:"Poste a foto, comece a cena e deixe a porta aberta. Quem chegar, continua. Fantasia sombria, alta fantasia e tudo entre uma e outra."},
+ {id:"c3",name:"RPG Textual Brasil",cat:"RPG textual",members:"21,7 mil",scene:"cidade",joined:false,desc:"A comunidade-mãe do textual em português: procura de parceiro de cena, divulgação de personagens e arquivo de cenas clássicas."},
+ {id:"c4",name:"Mesas com Vaga",cat:"Mesa e sistema",members:"5,9 mil",scene:"taverna",joined:true,desc:"Mestre procurando jogador e jogador procurando mesa, com sistema, dia e horário no título. Sem enrolação."},
+ {id:"c5",name:"Fichas, Mapas e Bastidores",cat:"Mesa e sistema",members:"3,2 mil",scene:"castelo",joined:false,desc:"Ficha bonita, mapa desenhado à mão, trilha da sessão e o que mais acontece fora da cena."},
+ {id:"c6",name:"Arte de Personagem",cat:"Arte de personagem",members:"9,6 mil",scene:"castelo",joined:false,desc:"Retrato, referência visual e encomenda de arte para o seu personagem ganhar rosto."},
+ {id:"c7",name:"Oficina de Escrita de Cena",cat:"Escrita",members:"4,4 mil",scene:"biblioteca",joined:false,desc:"Diálogo que soa gente, descrição sem travar a cena e como escrever turno longo sem cansar quem lê."}
+];
+function commById(id){return COMMUNITIES.filter(function(c){return c.id===id})[0]}
+
+var POSTS=[
+ {id:"p1",author:"livia",charId:"seraphine",comm:"c2",time:"há 38 min",scene:"taverna",sceneCap:"A taverna do Cais Quebrado, depois da meia-noite",
+  title:"A chave que não devia existir",
+  text:"A chuva tinha parado havia uma hora, mas o Cais Quebrado ainda cheirava a madeira molhada e peixe frito. Seraphine escolheu a mesa do fundo, a única de onde se via a porta e a janela ao mesmo tempo, e pediu a sopa que ninguém pede — a da casa, a que o cozinheiro faz para si e finge que não existe no cardápio.\n\nEla comeu devagar, de luvas tiradas e espada encostada na parede, como quem não espera problema. Era mentira, e dos dois tipos: ela esperava problema, e o problema, se tivesse juízo, também estava esperando por ela. No bolso interno do casaco, contra as costelas, a chave-mestra das docas pesava mais do que qualquer chave deveria pesar. Onze anos de porto cabiam naquele pedaço de ferro. Onze anos, um incêndio e um julgamento de vinte minutos.\n\n“Você está no meu lugar.”\n\nA voz veio de cima, educada demais para a hora. Seraphine não levantou os olhos da sopa. Levantou a colher, soprou, provou, e só então respondeu, no mesmo tom de quem comenta o tempo:\n\n“Então sente em outro. A cidade inteira sentou em outro lugar quando foi a minha vez.”\n\nEla finalmente olhou. E o que quer que esperasse encontrar de pé ao lado da mesa — um guarda, um cobrador, um fantasma — não era aquilo. A colher parou no meio do caminho. Pela primeira vez em três anos de exílio, Seraphine Vale ficou sem a próxima frase pronta.\n\n[Cena aberta — pode entrar como quem chegou, como quem observava do balcão ou como quem acabou de reconhecer a capitã exilada. Turno longo, sem pressa.]",
+  tags:["#cena-aberta","#fantasia-sombria","#turno-longo"],likes:84,liked:false,saved:false,shares:6,
+  comments:[
+   {author:"me",charId:"rowan",time:"há 21 min",text:"Rowan estava no balcão havia tempo suficiente para a cerveja esquentar, o que, no Cais Quebrado, era quase um recorde pessoal. Ele tinha reconhecido a capitã no instante em que ela entrou — não pelo rosto, que o exílio tinha afiado, mas pelo jeito de escolher mesa: costas para a parede, olho na porta, mão livre. Gente assim não aposenta. Gente assim só muda de campo de batalha.\n\nEle não pretendia se meter. Pretendia, como sempre, terminar a cerveja morna e sair pela porta dos fundos antes que o passado de alguém resolvesse cobrar entrada. Mas então a voz educada demais falou, a colher parou no ar, e Rowan cometeu o erro que cometia desde os dezesseis anos: ficou curioso em voz alta.\n\n“Capitã.” Ele levantou o copo, só um pouco, como quem brinda a um naufrágio antigo. “Se a senhora veio devolver alguma coisa, cheguei na hora errada. Se veio cobrar, cheguei na hora certa. Posso sentar, ou prefere que eu continue fingindo que não vi a chave?”"},
+   {author:"marina",charId:"yuna",time:"há 9 min",text:"Do mezanino, onde o dono guardava as caixas que oficialmente não existiam, Yuna abaixou o binóculo de latão e sorriu para ninguém. Três anos procurando a chave-mestra das docas, e a chave entrava sozinha numa taverna, pedia sopa e ainda arrumava conversa.\n\nEla desceu as escadas devagar, contando os degraus como quem conta nuvens antes da tempestade, e parou a uma distância educada da mesa do fundo. “Não vim pela chave”, mentiu, com o chapéu nas mãos. “Vim pelo mapa que ela abre. Mas aceito a sopa primeiro, se a capitã não se importar com companhia que chega pelo telhado.”"}
+  ]},
+ {id:"p2",author:"me",charId:"lyra",comm:"c1",time:"há 2 h",scene:"biblioteca",sceneCap:"Arquivo Municipal, ala que não está na planta",
+  title:"Caixa nº 4.096 — sonhadora desconhecida",
+  text:"O Arquivo Municipal fecha às dezoito horas. A ala de Lyra abre às vinte e duas, quando o prédio já esqueceu que tem um andar a mais.\n\nNaquela noite, a caixa 4.096 estava no lugar errado. Lyra sabia porque ela mesma tinha um sistema: sonhos de luto na prateleira de baixo, sonhos de voo perto da janela, sonhos que se repetem com a etiqueta virada para a parede. A 4.096 era de voo — ela lembrava da etiqueta, da palavra única que tinha escrito nela meses atrás: “telhado”. Mas a caixa estava na prateleira dos sonhos que se repetem, com a etiqueta virada para a parede, e ainda morna, como se alguém a tivesse segurado havia pouco.\n\nLyra não abriu. Arquivista que se preza primeiro registra a anomalia. Ela pegou o caderno de ocorrências, escreveu a data, a hora, o número da caixa — e parou com a caneta no ar, porque do outro lado da prateleira, entre um sonho de casamento e um de queda livre, alguém tinha acabado de respirar.\n\n“Arquivo fecha às dezoito”, ela disse para o escuro, com a calma de quem já tinha ensaiado essa frase para fantasmas piores. “Quem fica depois do horário precisa assinar o livro. E deixar um sonho como garantia.”",
+  tags:["#urbano-fantastico","#misterio-lento","#cena-aberta"],likes:57,liked:true,saved:true,shares:3,
+  comments:[
+   {author:"theo",charId:"elias",time:"há 1 h",text:"Elias assinou o livro. Nome, hora, e no campo “motivo da visita” escreveu, com a letra caprichada de quem preencheu formulário por quarenta anos: “devolução”. Depois tirou do bolso um envelope pardo, gasto nas bordas, e colocou sobre o balcão como quem coloca uma arma descarregada.\n\n“Sonhei com um farol apagado durante dezenove anos”, ele disse. “Ontem à noite, pela primeira vez, o farol acendeu. Vim devolver o sonho antes que ele mude de ideia — e perguntar, se a senhorita me permite, quem é que cataloga os sonhos de quem trabalha aqui.”"}
+  ]},
+ {id:"p3",author:"rafael",charId:null,comm:"c4",time:"há 4 h",scene:null,
+  title:"Mesa de fantasia sombria com 2 vagas — sábados, 19h",
+  text:"Pessoal, abriu vaga na minha mesa de sábado. Sistema leve, foco em interpretação e cena escrita entre sessões aqui na comunidade: a gente joga a sessão no sábado e continua os turnos durante a semana, no ritmo de cada um.\n\nProcuramos 2 jogadores. Personagem novo entra no nível do grupo, sem burocracia. Só pedimos constância e respeito ao turno do outro — nada de atropelar cena alheia.\n\nQuem tiver interesse, pede vaga aqui embaixo ou chama na mensagem. A ficha a gente monta junto.",
+  tags:["#mesa-com-vaga","#sabado"],likes:23,liked:false,saved:false,shares:11,comments:[]},
+ {id:"p4",author:"bia",charId:null,comm:"c7",time:"há 6 h",scene:"cidade",sceneCap:"Referência da cena: a rua do neon, sempre chovendo",
+  title:"Como vocês escrevem fala sem travar a cena?",
+  text:"Pergunta sincera de quem está migrando do turno curto para o turno longo: quando a cena pede uma conversa inteira, vocês escrevem todas as falas do personagem de uma vez, ou param no meio e deixam o outro responder?\n\nEu tenho medo de escrever demais e “roubar” a reação do parceiro de cena, mas também tenho medo de escrever de menos e a cena morrer esperando. Nos meus últimos turnos eu comecei a terminar sempre com uma pergunta ou um gesto incompleto — a mão na maçaneta, a frase cortada — e senti que a conversa andou melhor.\n\nComo vocês fazem? Vale exemplo de turno que funcionou.",
+  tags:["#oficina","#dialogo"],likes:41,liked:false,saved:false,shares:2,
+  comments:[
+   {author:"livia",charId:null,time:"há 5 h",text:"Terminar com gesto incompleto é o truque que mais funciona para mim também. Eu penso no turno como uma bola: posso enfeitar o lançamento o quanto quiser, mas a bola precisa sair da minha mão. Se o meu personagem decide, sente e conclui tudo sozinho, o outro vira plateia — e ninguém entra numa cena para ser plateia."}
+  ]},
+ {id:"p5",author:"marina",charId:"yuna",comm:"c2",time:"ontem",scene:"castelo",sceneCap:"A fortaleza de Vesskar, vista do dirigível",
+  title:"A tempestade que volta a cada sete anos",
+  text:"Do convés do dirigível, a fortaleza de Vesskar parecia um dente quebrado na boca da montanha. Yuna ajustou o leme com o joelho, o caderno de tempestades aberto na página que ela relia havia sete anos, e conferiu o céu pela terceira vez em dez minutos.\n\nA nuvem no horizonte tinha a cor errada. Não era cinza de chuva nem roxo de entardecer: era o verde-escuro de garrafa antiga, o verde que o pai dela tinha descrito no último registro do diário de bordo, com a letra já tremendo. “Se um dia você vir esse verde, filha, não coleciona. Corre.”\n\nYuna fechou o caderno, guardou o frasco vazio no bolso — o frasco com a etiqueta já escrita, esperando havia anos — e sorriu para a tripulação de uma pessoa só, que era ela mesma.\n\n“Desculpa, pai”, ela disse para o vento, girando o leme na direção da nuvem. “Colecionar é o que a gente faz.”",
+  tags:["#aventura","#cena-aberta"],likes:66,liked:false,saved:false,shares:4,comments:[]}
+];
+
+var TABLES=[
+ {id:"t1",name:"O Porto Afogado",system:"Sistema leve, foco em interpretação",when:"Sábados, 19h–22h",master:"Rafael Nogueira",filled:3,total:5,tags:["fantasia sombria","turno entre sessões"],applied:false},
+ {id:"t2",name:"Arquivo dos Sonhos",system:"Investigação urbana",when:"Quartas, 20h–22h30",master:"Lívia Prado",filled:4,total:5,tags:["mistério","iniciante bem-vindo"],applied:false},
+ {id:"t3",name:"Céus de Vesskar",system:"Aventura e exploração",when:"Domingos, 15h–18h",master:"Marina Sales",filled:2,total:4,tags:["dirigível","cena escrita"],applied:false},
+ {id:"t4",name:"O Farol Apagado",system:"Noir, um caso por arco",when:"Sextas, 21h–23h",master:"Theo Almeida",filled:5,total:6,tags:["investigação","18+"],applied:false}
+];
+var EVENTS=[
+ {id:"e1",day:"03",mon:"jan",title:"Sessão 12 — O Porto Afogado",where:"Online, voz + cena escrita",when:"sábado, 19h",rsvp:null},
+ {id:"e2",day:"05",mon:"jan",title:"Noite de turno em foto",where:"Comunidade Turnos Longos & Café Frio",when:"segunda, 20h",rsvp:"vou"},
+ {id:"e3",day:"08",mon:"jan",title:"Sessão zero — Céus de Vesskar",where:"Online",when:"quinta, 20h",rsvp:null}
+];
+var INVITES=[
+ {id:"i1",from:"Lívia Prado",text:"convidou você para a mesa Arquivo dos Sonhos (quartas, 20h). Ela disse que a Lyra encaixa perfeito no arco novo."}
+];
+var CHATS=[
+ {id:"ch1",person:"livia",unread:1,msgs:[
+   {me:false,text:"Alex, li o turno da Lyra no arquivo e fiquei pensando na caixa morna o dia inteiro."},
+   {me:true,text:"A caixa 4.096 ainda vai render. O Elias do Theo entrou na cena e devolveu um sonho, acredita?"},
+   {me:false,text:"Acredito e já quero continuação. Topa uma cena fechada, só Seraphine e Rowan, depois do que rolou na taverna?"}]},
+ {id:"ch2",person:"rafael",unread:1,msgs:[
+   {me:false,text:"Abri 2 vagas na mesa de sábado. Se quiser trazer o Rowan, a vaga é sua antes de eu anunciar."},
+   {me:true,text:"Opa. Sábado 19h eu consigo. A ficha a gente adapta do perfil dele?"},
+   {me:false,text:"Adapta sim, ele já está quase pronto. Te mando a ficha hoje à noite."}]},
+ {id:"ch3",person:"marina",unread:0,msgs:[
+   {me:true,text:"A Yuna entrando na cena da taverna pelo mezanino foi perfeita."},
+   {me:false,text:"Ela sempre entra pelo lugar errado. É o charme dela."}]},
+ {id:"ch4",person:"bia",unread:0,msgs:[
+   {me:false,text:"Seu comentário na oficina me ajudou demais, obrigada!"},
+   {me:true,text:"Imagina. Termina o turno com gesto incompleto e a cena anda sozinha."}]}
+];
+var NOTIFS=[
+ {id:"n1",person:"livia",text:"continuou sua cena “Caixa nº 4.096” como Seraphine Vale.",time:"há 12 min",unread:true,go:"feed"},
+ {id:"n2",person:"theo",text:"comentou no seu turno como Capitão Elias Prado.",time:"há 1 h",unread:true,go:"feed"},
+ {id:"n3",person:"rafael",text:"convidou você para a mesa Arquivo dos Sonhos.",time:"há 3 h",unread:true,go:"mesas"},
+ {id:"n4",person:"marina",text:"curtiu seu turno “A chave que não devia existir”.",time:"ontem",unread:false,go:"feed"},
+ {id:"n5",person:"bia",text:"deixou um depoimento no seu perfil.",time:"ontem",unread:false,go:"perfil"}
+];
+var SCRAPS=[
+ {person:"bia",time:"ontem",text:"Passando para deixar recado como nos velhos tempos: seu turno da biblioteca me fez voltar a escrever depois de meses. Obrigada por isso."},
+ {person:"theo",time:"há 2 dias",text:"Elias manda dizer que o arquivo tem uma caixa com o nome dele e ele quer saber o preço. Eu só repasso."},
+ {person:"marina",time:"há 4 dias",text:"Quando a Yuna e o Rowan forem se encontrar de verdade, quero cena em foto. Já escolhi a imagem."}
+];
+var TESTIMONIALS=[
+ {person:"bia",time:"ontem",text:"O Alex é o parceiro de cena que todo mundo procura: turno longo, caprichado, e sempre deixa a bola do seu lado da quadra. Escrever com ele fez minha personagem crescer mais em um mês do que em um ano de turno curto.",approved:true},
+ {person:"rafael",time:"há 1 semana",text:"Mestro para ele há meses e digo sem medo: é o jogador que lê o turno dos outros inteiro, lembra dos detalhes e devolve cena melhor do que recebeu. Mesa com Alex não morre.",approved:true}
+];
+var SORTES=["“O dado não decide a história. Ele só escolhe onde ela tropeça.”",
+ "“Personagem bom é o que te desobedece na hora certa.”",
+ "“Hoje é um bom dia para terminar o turno com uma pergunta.”",
+ "“Quem escreve cena longa não tem pressa de ser entendido.”",
+ "“A melhor entrada de cena é a que ninguém planejou.”"];
+
+/* ---------- peças visuais ---------- */
+function avatar(name,color,cls){return '<span class="av '+(cls||"")+'" style="background:linear-gradient(140deg,'+color+','+color+'bb)" aria-hidden="true">'+esc(initials(name))+"</span>"}
+$("#meAv").innerHTML=avatar(ME.name,ME.color,"sm");
+$("#miniAv").innerHTML=avatar(ME.name,ME.color,"lg");
+$("#composerAv").innerHTML=avatar(ME.name,ME.color);
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}
+function paras(text){
+  return text.split(/\n\s*\n/).map(function(p){
+    var h=esc(p.trim()).replace(/\n/g,"<br>");
+    h=h.replace(/“([^”]+)”/g,'<span class="fala">“$1”</span>');
+    return "<p>"+h+"</p>";
+  }).join("");
+}
+function authorBlock(authorKey,charId,time,commId){
+  var p=personOf(authorKey), ch=charId?charById(charId):null;
+  var name=ch?ch.name:p.name, color=ch?ch.color:p.color;
+  var sub=ch?((ch.epithet?ch.epithet+" · ":"")+"interpretado por "+p.name):p.handle;
+  var comm=commId?commById(commId):null;
+  return '<div class="post-head">'+avatar(name,color)+'<div class="grow" style="flex:1;min-width:0">'
+    +'<div class="who"><button data-open-char="'+(ch?ch.id:"")+'" data-open-person="'+authorKey+'">'+esc(name)+"</button>"
+    +(ch?'<span class="char-badge">personagem</span>':"")+"</div>"
+    +'<div class="small muted" style="line-height:1.45">'+esc(sub)+" · "+esc(time)
+    +(comm?' · em <button data-open-comm="'+comm.id+'" style="background:none;border:0;padding:0;color:var(--vio);font-weight:600;min-height:0">'+esc(comm.name)+"</button>":"")
+    +"</div></div>"
+    +'<button class="iconbtn" data-post-menu aria-label="Opções da publicação">'+icon("dots")+"</button></div>";
+}
+function commentHTML(c){
+  var p=personOf(c.author), ch=c.charId?charById(c.charId):null;
+  var name=ch?ch.name:p.name, color=ch?ch.color:p.color;
+  return '<div class="comment">'+avatar(name,color,"sm")+'<div class="bubble">'
+    +'<div class="row" style="gap:8px;flex-wrap:wrap"><strong>'+esc(name)+"</strong>"
+    +(ch?'<span class="tiny muted">por '+esc(p.name)+"</span>":"")
+    +'<span class="tiny muted">'+esc(c.time)+"</span></div>"
+    +'<div class="turno">'+paras(c.text)+"</div>"
+    +'<div class="comment-actions"><button data-clike>Curtir</button><button data-creply>Continuar daqui</button></div>'
+    +"</div></div>";
+}
+function myCharOptions(sel){
+  if(sel===undefined||sel===null)sel=activeProfile==="me"?"":activeProfile;
+  var opts='<option value=""'+(sel===""?" selected":"")+">Como "+esc(ME.name.split(" ")[0])+" (eu mesmo)</option>";
+  CHARACTERS.filter(function(c){return c.owner==="me"}).forEach(function(c){
+    opts+='<option value="'+c.id+'"'+(sel===c.id?" selected":"")+">Como "+esc(c.name)+"</option>";
+  });
+  return opts;
+}
+function postHTML(post){
+  var scene=post.scene?'<div class="scene">'+sceneSVG(post.scene,post.sceneCap||"Foto da cena")
+    +(post.sceneCap?'<span class="cap">'+esc(post.sceneCap)+"</span>":"")+"</div>":"";
+  var tags=post.tags&&post.tags.length?'<div class="post-tags">'+post.tags.map(function(t){return '<span class="tag">'+esc(t)+"</span>"}).join("")+"</div>":"";
+  return '<article class="card post" data-post="'+post.id+'">'
+    +(post.repostBy?'<div class="repost-note">'+icon("share",17)+" "+esc(post.repostBy)+" repostou</div>":"")
+    +'<div class="post-in">'+authorBlock(post.author,post.charId,post.time,post.comm)
+    +(post.title?'<h2 class="post-title">'+esc(post.title)+"</h2>":"")
+    +scene
+    +'<div class="turno">'+paras(post.text)+"</div>"+tags
+    +'<div class="post-stats"><span data-stat-likes>'+post.likes+" curtidas</span><span>"+post.comments.length+(post.comments.length===1?" continuação de cena":" continuações de cena")+"</span><span>"+post.shares+" compartilhamentos</span></div>"
+    +"</div>"
+    +'<div class="post-actions">'
+    +'<button class="act'+(post.liked?" liked":"")+'" data-like>'+icon("heart",20)+"<span>"+(post.liked?"Curtido":"Curtir")+"</span></button>"
+    +'<button class="act" data-toggle-comments>'+icon("chat",20)+"<span>Continuar cena</span></button>"
+    +'<button class="act" data-share>'+icon("share",20)+"<span>Compartilhar</span></button>"
+    +'<button class="act'+(post.saved?" saved":"")+'" data-save>'+icon("bookmark",20)+"<span>"+(post.saved?"Salvo":"Salvar")+"</span></button>"
+    +"</div>"
+    +'<div class="comments"><p class="small muted" style="margin-bottom:14px"><strong>Continuação da cena</strong> — cada comentário é o próximo turno. Escreva o tamanho que a cena pedir.</p>'
+    +'<div data-comment-list>'+post.comments.map(commentHTML).join("")+"</div>"
+    +'<div class="reply-box">'+avatar(activeIdentity().name,activeIdentity().color,"sm")+'<div class="grow">'
+    +'<textarea data-reply-text placeholder="Continue a cena como ' + esc(activeIdentity().name) + '… turno longo é bem-vindo."></textarea>'
+    +'<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><select class="field" data-reply-as style="min-height:40px;padding:7px 12px">'+myCharOptions()+"</select>"
+    +'<span style="flex:1"></span><button class="btn sm" data-reply-send>Publicar continuação</button></div>'
+    +"</div></div></div></article>";
+}
+function bindPost(el,post){
+  $("[data-like]",el).addEventListener("click",function(){
+    post.liked=!post.liked; post.likes+=post.liked?1:-1;
+    this.classList.toggle("liked",post.liked);
+    this.querySelector("span").textContent=post.liked?"Curtido":"Curtir";
+    $("[data-stat-likes]",el).textContent=post.likes+" curtidas";
+  });
+  $("[data-save]",el).addEventListener("click",function(){
+    post.saved=!post.saved; this.classList.toggle("saved",post.saved);
+    this.querySelector("span").textContent=post.saved?"Salvo":"Salvar";
+    toast(post.saved?"Cena salva na sua coleção.":"Removida dos salvos.");
+  });
+  $("[data-toggle-comments]",el).addEventListener("click",function(){
+    var c=$(".comments",el); c.classList.toggle("open");
+    if(c.classList.contains("open")) $("[data-reply-text]",el).focus();
+  });
+  $("[data-share]",el).addEventListener("click",function(){openShare(post)});
+  var menu=$("[data-post-menu]",el);
+  if(menu)menu.addEventListener("click",function(){toast("Opções: silenciar autor, denunciar, copiar link. Denúncia vai para moderação humana.")});
+  $("[data-reply-send]",el).addEventListener("click",function(){
+    var ta=$("[data-reply-text]",el), txt=ta.value.trim();
+    if(!txt){toast("Escreva a continuação antes de publicar.");ta.focus();return}
+    var as=$("[data-reply-as]",el).value||null;
+    var c={author:"me",charId:as,time:"agora",text:txt};
+    post.comments.push(c);
+    $("[data-comment-list]",el).insertAdjacentHTML("beforeend",commentHTML(c));
+    bindCommentButtons(el);
+    ta.value=""; toast("Continuação publicada. A cena segue viva.");
+  });
+  bindCommentButtons(el);
+  bindOpeners(el);
+}
+function bindCommentButtons(scope){
+  $$("[data-clike]",scope).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){
+      var on=b.textContent.indexOf("Curtido")===0;
+      b.textContent=on?"Curtir":"Curtido · 1"; b.style.color=on?"":"var(--heart)";
+    });
+  });
+  $$("[data-creply]",scope).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){
+      var post=b.closest(".post"); $(".comments",post).classList.add("open");
+      $("[data-reply-text]",post).focus();
+    });
+  });
+}
+function bindOpeners(scope){
+  $$("[data-open-char]",scope).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-open-char");
+      if(id)openCharacter(id); else openProfile(b.getAttribute("data-open-person"));
+    });
+  });
+  $$("[data-open-comm]",scope).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){openCommunity(b.getAttribute("data-open-comm"))});
+  });
+  $$("[data-go]",scope).forEach(function(b){
+    if(b._bound)return; b._bound=true;
+    b.addEventListener("click",function(){
+      if(b.getAttribute("data-go")==="perfil")openActiveProfile();
+      else showView(b.getAttribute("data-go"));
+    });
+  });
+}
+
+/* ---------- feed ---------- */
+var feedFilter="tudo";
+var FEED_FILTERS=[["tudo","Tudo"],["cenas","Só cenas em foto"],["comunidades","Minhas comunidades"],["salvos","Salvos"]];
+function renderFeedFilters(){
+  $("#feedFilters").innerHTML=FEED_FILTERS.map(function(f){
+    return '<button class="chip'+(feedFilter===f[0]?" on":"")+'" data-ff="'+f[0]+'">'+f[1]+"</button>";
+  }).join("");
+  $$("[data-ff]").forEach(function(b){b.addEventListener("click",function(){feedFilter=b.getAttribute("data-ff");renderFeedFilters();renderFeed()})});
+}
+function renderFeed(){
+  var list=POSTS.filter(function(p){
+    if(feedFilter==="cenas")return !!p.scene;
+    if(feedFilter==="salvos")return p.saved;
+    if(feedFilter==="comunidades"){var c=p.comm?commById(p.comm):null;return c&&c.joined}
+    return true;
+  });
+  var box=$("#feed");
+  box.innerHTML=list.length?list.map(postHTML).join("")
+    :'<div class="card empty"><div class="big">✦</div><p>Nada por aqui ainda neste filtro.</p></div>';
+  list.forEach(function(p){bindPost(box.querySelector('[data-post="'+p.id+'"]'),p)});
+}
+function publishPost(data){
+  var post={id:"p"+Date.now(),author:"me",charId:data.charId||null,comm:data.comm||null,time:"agora",
+    scene:data.scene||null,sceneCap:data.sceneCap||"",title:data.title||"",text:data.text,
+    tags:data.tags||[],likes:0,liked:false,saved:false,shares:0,comments:[]};
+  POSTS.unshift(post); feedFilter="tudo"; renderFeedFilters(); renderFeed();
+  showView("feed"); window.scrollTo({top:0,behavior:"smooth"});
+  toast("Publicado. Sem corte, sem limite — do tamanho que você escreveu.");
+  return post;
+}
+
+/* ---------- navegação ---------- */
+var WIDE_VIEWS={comunidades:1,personagens:1,mesas:1,mensagens:1,tema:1,privacidade:1,personagem:1,perfil:1,comunidade:1,busca:1};
+function showView(name){
+  $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+name)});
+  $$("[data-nav]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-nav")===name)});
+  $("#layout").classList.toggle("wide",!!WIDE_VIEWS[name]);
+  window.scrollTo({top:0});
+}
+document.addEventListener("click",function(e){
+  var go=e.target.closest("[data-go]");
+  if(go&&!go._bound){
+    if(go.getAttribute("data-go")==="perfil")openActiveProfile();
+    else showView(go.getAttribute("data-go"));
+  }
+});
+
+/* ---------- laterais ---------- */
+function renderMyChars(){
+  $("#myChars").innerHTML=CHARACTERS.filter(function(c){return c.owner==="me"}).map(function(c){
+    var on=activeProfile===c.id;
+    return '<div class="mini-item char-side'+(on?" char-row-on":"")+'"><div class="row" style="width:100%">'
+      +avatar(c.name,c.color,"sm")
+      +'<div class="grow"><strong>'+esc(c.name)+'</strong><div class="tiny muted" style="line-height:1.45">'
+      +esc(c.epithet||c.concept)+"</div></div></div>"
+      +'<div class="char-btns">'
+      +(on?'<span class="chip gold">perfil ativo ✓</span>'
+          :'<button class="chip" data-use-char="'+c.id+'">usar este perfil</button>')
+      +'<button class="chip line" data-open-char="'+c.id+'">ver página</button></div></div>';
+  }).join("");
+  bindOpeners($("#myChars"));
+  $$("[data-use-char]",$("#myChars")).forEach(function(b){
+    b.addEventListener("click",function(){switchProfile(b.getAttribute("data-use-char"))});
+  });
+}
+function eventHTML(ev,compact){
+  return '<div class="mini-item"><div class="datebox"><span>'+ev.day+"</span><small>"+ev.mon+"</small></div>"
+    +'<div class="grow"><strong>'+esc(ev.title)+'</strong><div class="tiny muted">'+esc(ev.when)+" · "+esc(ev.where)+"</div></div>"
+    +(compact?"":'<div class="row" style="gap:6px"><button class="chip'+(ev.rsvp==="vou"?" on":"")+'" data-rsvp="vou" data-ev="'+ev.id+'">Vou</button>'
+      +'<button class="chip'+(ev.rsvp==="talvez"?" on":"")+'" data-rsvp="talvez" data-ev="'+ev.id+'">Talvez</button></div>')
+    +"</div>";
+}
+function renderSide(){
+  $("#sideEvents").innerHTML=EVENTS.map(function(e){return eventHTML(e,true)}).join("");
+  $("#sideTables").innerHTML=TABLES.slice(0,3).map(function(t){
+    return '<div class="mini-item"><div class="grow"><strong>'+esc(t.name)+'</strong><div class="tiny muted">'
+      +esc(t.when)+" · "+(t.total-t.filled)+" vaga(s)</div></div>"
+      +'<button class="chip gold" data-go="mesas">ver</button></div>';
+  }).join("");
+  $("#sideComms").innerHTML=COMMUNITIES.slice().sort(function(a,b){return parseFloat(b.members)-parseFloat(a.members)}).slice(0,4).map(function(c){
+    return '<div class="mini-item">'+avatar(c.name,"#6d28d9","sm")
+      +'<div class="grow"><strong class="ellipsis" style="display:block">'+esc(c.name)+'</strong><div class="tiny muted">'+c.members+" membros</div></div>"
+      +'<button class="chip" data-open-comm="'+c.id+'">abrir</button></div>';
+  }).join("");
+  bindOpeners(document.querySelector(".rail-r"));
+}
+
+/* ---------- comunidades ---------- */
+var commFilter="todas";
+function renderCommunities(){
+  var cats=["todas","RPG textual","Mesa e sistema","Escrita","Arte de personagem"];
+  $("#commFilters").innerHTML=cats.map(function(c){
+    return '<button class="chip'+(commFilter===c?" on":"")+'" data-cf="'+c+'">'+(c==="todas"?"Todas":c)+"</button>";
+  }).join("");
+  $$("[data-cf]").forEach(function(b){b.addEventListener("click",function(){commFilter=b.getAttribute("data-cf");renderCommunities()})});
+  var list=COMMUNITIES.filter(function(c){return commFilter==="todas"||c.cat===commFilter});
+  $("#commGrid").innerHTML=list.map(function(c){
+    return '<article class="card comm-card"><div class="comm-banner">'+sceneSVG(c.scene,c.name)+"</div>"
+      +'<div class="comm-body"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip">'+esc(c.cat)+'</span><span class="tiny muted">'+c.members+" membros</span></div>"
+      +"<h3 style=\"margin:0\">"+esc(c.name)+"</h3><p class=\"small muted\">"+esc(c.desc)+"</p><div class=\"sp\"></div>"
+      +'<div class="row" style="gap:8px"><button class="btn sm" data-open-comm="'+c.id+'">Entrar e ler</button>'
+      +'<button class="btn sm '+(c.joined?"ghost":"line")+'" data-join="'+c.id+'">'+(c.joined?"Membro ✓":"Participar")+"</button></div>"
+      +"</div></article>";
+  }).join("");
+  bindOpeners($("#commGrid"));
+  $$("[data-join]",$("#commGrid")).forEach(function(b){
+    b.addEventListener("click",function(){
+      var c=commById(b.getAttribute("data-join")); c.joined=!c.joined;
+      toast(c.joined?"Você entrou em “"+c.name+"”.":"Você saiu de “"+c.name+"”.");
+      renderCommunities();
+    });
+  });
+}
+function openCommunity(id){
+  var c=commById(id); if(!c)return;
+  var posts=POSTS.filter(function(p){return p.comm===id});
+  $("#view-comunidade").innerHTML=
+    '<button class="chip" data-go="comunidades">← Comunidades</button>'
+    +'<article class="card" style="padding:0;overflow:hidden;margin:14px 0 18px"><div style="height:190px">'+sceneSVG(c.scene,c.name)+"</div>"
+    +'<div style="padding:22px"><div class="row" style="flex-wrap:wrap;gap:10px"><h1 class="section-title" style="margin:0">'+esc(c.name)+"</h1>"
+    +'<span class="chip">'+esc(c.cat)+'</span><span class="chip gold">'+c.members+' membros</span><span style="flex:1"></span>'
+    +'<button class="btn '+(c.joined?"ghost":"")+'" id="commJoinBtn">'+(c.joined?"Membro ✓":"Participar")+"</button></div>"
+    +'<p class="muted" style="margin-top:10px;max-width:70ch">'+esc(c.desc)+"</p>"
+    +'<p class="small muted" style="margin-top:10px">Regras da casa: turno do outro é sagrado · cena fechada se marca no título · nada de apagar continuação alheia.</p>'
+    +"</div></article>"
+    +'<div class="card" style="margin-bottom:18px"><div class="composer">'+avatar(ME.name,ME.color)
+    +'<textarea id="commQuick" rows="2" placeholder="Comece uma cena em '+esc(c.name)+'… sem limite de caracteres."></textarea></div>'
+    +'<div class="composer-actions"><select class="field" id="commQuickAs" style="min-height:40px;padding:7px 12px">'+myCharOptions("rowan")+"</select>"
+    +'<span style="flex:1"></span><button class="btn line sm" id="commEditor">Turno em foto</button>'
+    +'<button class="btn sm" id="commPublish">Publicar aqui</button></div></div>'
+    +'<div id="commFeed">'+(posts.length?posts.map(postHTML).join("")
+      :'<div class="card empty"><div class="big">✦</div><p>Nenhuma cena aqui ainda. A primeira pode ser a sua.</p></div>')+"</div>";
+  showView("comunidade");
+  bindOpeners($("#view-comunidade"));
+  posts.forEach(function(p){bindPost($("#commFeed").querySelector('[data-post="'+p.id+'"]'),p)});
+  $("#commJoinBtn").addEventListener("click",function(){
+    c.joined=!c.joined; toast(c.joined?"Você entrou na comunidade.":"Você saiu da comunidade.");
+    openCommunity(id); renderCommunities();
+  });
+  $("#commPublish").addEventListener("click",function(){
+    var txt=$("#commQuick").value.trim();
+    if(!txt){toast("Escreva a cena antes de publicar.");return}
+    publishPost({text:txt,charId:$("#commQuickAs").value||null,comm:id});
+  });
+  $("#commEditor").addEventListener("click",function(){openEditor(id)});
+}
+$("#createComm").addEventListener("click",function(){
+  var name=$("#newCommName").value.trim();
+  if(!name){toast("Dê um nome à comunidade.");return}
+  var c={id:"c"+Date.now(),name:name,cat:$("#newCommCat").value,members:"1",scene:"floresta",joined:true,
+    desc:"Comunidade recém-criada por você. Edite a descrição, escolha um tema em HTML/CSS e convide a primeira mesa."};
+  COMMUNITIES.unshift(c); $("#newCommName").value=""; commFilter="todas";
+  renderCommunities(); toast("Comunidade “"+name+"” criada. Você é a moderação.");
+});
+
+/* ---------- personagens ---------- */
+var charFilter="todos";
+function renderCharacters(){
+  $$("[data-charfilter]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-charfilter")===charFilter);
+    if(!b._bound){b._bound=true;b.addEventListener("click",function(){charFilter=b.getAttribute("data-charfilter");renderCharacters()})}
+  });
+  var list=CHARACTERS.filter(function(c){
+    if(charFilter==="meus")return c.owner==="me";
+    if(charFilter==="abertos")return c.open;
+    return true;
+  });
+  $("#charGrid").innerHTML=list.map(function(c){
+    var p=personOf(c.owner);
+    return '<article class="card char-card">'+avatar(c.name,c.color)
+      +"<h3 style=\"margin:0\">"+esc(c.name)+"</h3>"
+      +(c.epithet?'<p class="page-epithet" style="font-size:1rem;margin:0">'+esc(c.epithet)+"</p>":"")
+      +'<p class="small muted">'+esc(c.concept)+"</p>"
+      +'<div class="row" style="gap:7px;flex-wrap:wrap"><span class="chip">'+esc(c.genre)+"</span>"
+      +(c.open?'<span class="chip gold">aberto para cena</span>':'<span class="chip line">cena fechada</span>')+"</div>"
+      +'<p class="tiny muted">interpretado por '+esc(p.name)+" "+esc(p.handle)+"</p>"
+      +'<div class="row" style="margin-top:auto;gap:8px;flex-wrap:wrap"><button class="btn sm" data-open-char="'+c.id+'">Ver página</button>'
+      +(c.owner!=="me"?'<button class="btn sm line" data-invite-scene="'+c.id+'">Convidar para cena</button>'
+        :(activeProfile===c.id?'<span class="chip gold">perfil ativo ✓</span>'
+          :'<button class="btn sm line" data-use-char="'+c.id+'">Usar este perfil</button>'))
+      +"</div></article>";
+  }).join("");
+  bindOpeners($("#charGrid"));
+  $$("[data-use-char]",$("#charGrid")).forEach(function(b){
+    b.addEventListener("click",function(){switchProfile(b.getAttribute("data-use-char"))});
+  });
+  $$("[data-invite-scene]",$("#charGrid")).forEach(function(b){
+    b.addEventListener("click",function(){
+      var c=charById(b.getAttribute("data-invite-scene"));
+      toast("Convite de cena enviado para "+personOf(c.owner).name+" ("+c.name+").");
+    });
+  });
+}
+function mod(v){var m=Math.floor((v-10)/2);return (m>=0?"+":"")+m}
+/* ---------- página de perfil (pessoa e personagem) ----------
+   Estilo página: capa, foto, nome, abas e apresentação ao lado dos posts.
+   A descrição do personagem tem campos próprios — título/epíteto,
+   especialidade, história, habilidades e relações. Nada de reaproveitar
+   campo de cargo, hobby, música ou programa de TV. */
+var profileTarget={type:"me"};
+var profileTab="publicacoes";
+function openCharacter(id){
+  if(!charById(id))return;
+  profileTarget={type:"char",id:id}; profileTab="publicacoes"; renderCurrentProfile();
+}
+function openProfile(personKey){
+  profileTarget=(!personKey||personKey==="me")?{type:"me"}:{type:"person",id:personKey};
+  profileTab="publicacoes"; renderCurrentProfile();
+}
+function renderMyProfile(){renderCurrentProfile()}
+function targetInfo(){
+  var t=profileTarget;
+  if(t.type==="char"){
+    var c=charById(t.id), p=personOf(c.owner);
+    return {kind:"char",char:c,person:p,ownerMe:c.owner==="me",profileId:c.owner==="me"?c.id:null,
+      name:c.name,handle:c.handle||("@"+c.id),color:c.color,cover:c.cover||"floresta",
+      epithet:c.epithet||"",posts:POSTS.filter(function(x){return x.charId===c.id})};
+  }
+  if(t.type==="person"){
+    var pp=PEOPLE[t.id];
+    return {kind:"person",person:pp,ownerMe:false,profileId:null,name:pp.name,handle:pp.handle,
+      color:pp.color,cover:pp.cover||"floresta",epithet:pp.tagline||"",
+      posts:POSTS.filter(function(x){return x.author===t.id})};
+  }
+  return {kind:"me",person:ME,ownerMe:true,profileId:"me",name:ME.name,handle:ME.handle,
+    color:ME.color,cover:ME.cover||"cidade",epithet:ME.tagline||"",
+    posts:POSTS.filter(function(x){return x.author==="me"})};
+}
+function tabsFor(info){
+  if(info.kind==="char")return [["publicacoes","Publicações"],["descricao","Descrição"],["ficha","Ficha"],["relacoes","Relações"]];
+  if(info.kind==="person")return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"]];
+  return [["publicacoes","Publicações"],["descricao","Sobre"],["personagens","Personagens"],["recados","Recados"],["depoimentos","Depoimentos"]];
+}
+function introLine(ic,label,value){
+  return '<div class="intro-line"><span class="ic">'+icon(ic,17)+'</span><div><small>'+esc(label)+"</small>"+value+"</div></div>";
+}
+function abilitiesHTML(c,limit){
+  var list=(c.abilities||[]).slice(0,limit||99);
+  if(!list.length)return '<p class="muted small">Nenhuma habilidade escrita ainda. '+(c.owner==="me"?"Edite a descrição e conte o que ele(a) faz como ninguém.":"")+"</p>";
+  return list.map(function(a,i){
+    var parts=String(a).split(/\s+—\s+/);
+    return '<div class="ability"><span class="dot">'+(i+1)+'</span><div>'
+      +(parts.length>1?"<strong>"+esc(parts[0])+"</strong> — "+esc(parts.slice(1).join(" — ")):esc(a))
+      +"</div></div>";
+  }).join("");
+}
+function relationsHTML(c,limit){
+  var list=(c.relations||[]).slice(0,limit||99);
+  if(!list.length)return '<p class="muted small">Nenhuma relação registrada ainda.</p>';
+  return list.map(function(r){
+    return '<div class="rel-item">'+avatar(r.name,"#6d28d9","sm")
+      +'<div class="grow"><div class="rel-kind">'+esc(r.kind||"Relação")+'</div><strong>'+esc(r.name)+"</strong>"
+      +(r.note?'<p class="small muted" style="line-height:1.55">'+esc(r.note)+"</p>":"")+"</div></div>";
+  }).join("");
+}
+function fichaHTML(c){
+  var hpPct=Math.max(0,Math.round(c.hp/c.hpMax*100));
+  return '<div class="row" style="margin-bottom:8px"><strong>Pontos de vida</strong><span style="flex:1"></span>'
+    +(c.owner==="me"?'<button class="chip" id="hpMinus" aria-label="Tirar 1 de vida">−1</button>':"")
+    +'<strong id="hpTxt">'+c.hp+" / "+c.hpMax+"</strong>"
+    +(c.owner==="me"?'<button class="chip" id="hpPlus" aria-label="Curar 1 de vida">+1</button>':"")+"</div>"
+    +'<div class="hpbar'+(hpPct<=30?" low":"")+'" id="hpBar"><i style="width:'+hpPct+'%"></i></div>'
+    +'<div class="attrs" style="margin-top:16px">'
+    +Object.keys(c.attrs).map(function(k){
+        return '<div class="attr"><div class="tiny muted" style="font-weight:700;letter-spacing:.06em">'+k+'</div><div class="v">'+c.attrs[k]
+          +'</div><div class="mod">'+mod(c.attrs[k])+'</div><button class="chip" style="margin-top:8px" data-attr-roll="'+k+'">rolar</button></div>';
+      }).join("")
+    +'</div><label class="lbl">Perícias</label><div class="row" style="flex-wrap:wrap;gap:7px">'
+    +c.skills.map(function(s){return '<span class="chip">'+esc(s)+"</span>"}).join("")
+    +'</div><p class="tiny muted" style="margin-top:12px">A ficha é apoio: quem manda na cena é o texto. Rolar atributo usa d20 + modificador.</p>';
+}
+function charMiniCard(c){
+  return '<article class="card char-card">'+avatar(c.name,c.color)
+    +'<h3 style="margin:0">'+esc(c.name)+"</h3>"
+    +(c.epithet?'<p class="page-epithet" style="font-size:1rem;margin:0">'+esc(c.epithet)+"</p>":"")
+    +'<p class="small muted">'+esc(c.concept)+"</p>"
+    +'<div class="row" style="gap:7px;flex-wrap:wrap"><span class="chip">'+esc(c.genre)+"</span>"
+    +(c.open?'<span class="chip gold">aberto para cena</span>':'<span class="chip line">cena fechada</span>')+"</div>"
+    +'<div class="row" style="margin-top:auto;gap:8px;flex-wrap:wrap"><button class="btn sm" data-open-char="'+c.id+'">Ver página</button>'
+    +(c.owner==="me"?(activeProfile===c.id?'<span class="chip gold">perfil ativo ✓</span>'
+      :'<button class="btn sm line" data-use-char="'+c.id+'">Usar este perfil</button>'):"")
+    +"</div></article>";
+}
+function introColumn(info){
+  var h="";
+  if(info.kind==="char"){
+    var c=info.char;
+    h+='<section class="card intro-card"><h3>Apresentação</h3>'
+      +'<div class="spec-box"><div class="ep">'+esc(c.epithet||c.name)+"</div>"
+      +"<p>"+esc(c.specialty||c.concept)+"</p></div>"
+      +introLine("mask","Conceito",esc(c.concept))
+      +introLine("book","Gênero",esc(c.genre))
+      +introLine("spark","Cenas",c.open?"Aberto para cena nova":"Fechado para cena nova no momento")
+      +introLine("users","Interpretado por","<strong>"+esc(info.person.name)+"</strong> "+esc(info.person.handle))
+      +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:14px;width:100%">Ver descrição completa</button></section>'
+      +'<section class="card intro-card"><h3>Habilidades</h3>'+abilitiesHTML(c,3)
+      +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:12px">Todas as habilidades</button></section>'
+      +'<section class="card intro-card"><h3>Relações</h3>'+relationsHTML(c,3)
+      +'<button class="btn ghost sm" data-ptab-jump="relacoes" style="margin-top:12px">Todas as relações</button></section>';
+  }else{
+    var p=info.person, ownerKey=info.kind==="me"?"me":profileTarget.id;
+    var chars=CHARACTERS.filter(function(x){return x.owner===ownerKey});
+    h+='<section class="card intro-card"><h3>Apresentação</h3>'
+      +'<div class="spec-box"><div class="ep">'+esc(p.tagline||p.name)+"</div>"
+      +(info.kind==="me"?"<p>"+esc((ME.bio||"").split(/\n\s*\n/)[0])+"</p>":"")+"</div>"
+      +introLine("pin","Cidade",esc(p.city||"—"))
+      +introLine("mask","Personagens",chars.length?chars.map(function(x){return esc(x.name)}).join(" · "):"Nenhum personagem público")
+      +introLine("users","Comunidades",info.kind==="me"?"14 comunidades":"Comunidades em comum com você")
+      +'<button class="btn ghost sm" data-ptab-jump="descricao" style="margin-top:14px;width:100%">Ver sobre completo</button></section>'
+      +'<section class="card intro-card"><h3>Personagens</h3>'
+      +(chars.length?chars.map(function(x){
+          return '<div class="mini-item">'+avatar(x.name,x.color,"sm")
+            +'<div class="grow"><strong>'+esc(x.name)+'</strong><div class="tiny muted" style="line-height:1.4">'
+            +esc(x.epithet||x.concept)+'</div></div><button class="chip" data-open-char="'+x.id+'">página</button></div>';
+        }).join(""):'<p class="muted small">Nenhum personagem por aqui ainda.</p>')
+      +"</section>";
+    if(info.kind==="me"){
+      h+='<section class="card intro-card"><h3>Recados recentes</h3>'
+        +SCRAPS.slice(0,2).map(function(sc){var sp=PEOPLE[sc.person];
+          return '<div class="scrap">'+avatar(sp.name,sp.color,"sm")+'<div class="grow"><strong>'+esc(sp.name)
+            +'</strong> <span class="tiny muted">'+esc(sc.time)+'</span><p class="small" style="margin-top:3px;line-height:1.55">'+esc(sc.text)+"</p></div></div>";
+        }).join("")
+        +'<button class="btn ghost sm" data-ptab-jump="recados" style="margin-top:10px">Mural de recados</button></section>';
+    }
+  }
+  return h;
+}
+function descricaoHTML(info){
+  if(info.kind==="char"){
+    var c=info.char;
+    return '<div class="page-grid desc-grid">'
+      +'<div class="page-col">'
+      +'<section class="card desc-card"><h3>Título e especialidade</h3>'
+      +'<div class="spec-box"><div class="ep">'+esc(c.epithet||c.name)+"</div><p>"+esc(c.specialty||"")+"</p></div>"
+      +introLine("mask","Conceito",esc(c.concept))+introLine("book","Gênero",esc(c.genre))
+      +introLine("spark","Cenas",c.open?"Aberto para cena nova":"Fechado para cena nova no momento")
+      +"</section>"
+      +'<section class="card desc-card"><h3>História</h3><div class="turno" style="margin:0">'+paras(c.bio)+"</div>"
+      +'<p class="tiny muted" style="margin-top:14px">História sem limite de caracteres, do tamanho que o personagem pedir.</p></section>'
+      +"</div>"
+      +'<div class="page-col">'
+      +'<section class="card desc-card"><h3>Habilidades</h3>'+abilitiesHTML(c)+"</section>"
+      +'<section class="card desc-card"><h3>Relações</h3>'+relationsHTML(c)
+      +'<button class="btn ghost sm" data-ptab-jump="relacoes" style="margin-top:12px">Abrir aba de relações</button></section>'
+      +'<section class="card desc-card"><h3>Ficha rápida</h3>'+fichaHTML(c)
+      +'<button class="btn ghost sm" data-ptab-jump="ficha" style="margin-top:12px">Abrir ficha completa</button></section>'
+      +"</div></div>";
+  }
+  var p=info.person, ownerKey=info.kind==="me"?"me":profileTarget.id;
+  var chars=CHARACTERS.filter(function(x){return x.owner===ownerKey});
+  var bio=info.kind==="me"?ME.bio:(p.tagline+"\n\nJogador(a) de RPG textual. Cada personagem abaixo tem página, descrição e história próprias — sem misturar uma com a outra.");
+  return '<div class="page-grid desc-grid">'
+    +'<div class="page-col"><section class="card desc-card"><h3>Sobre</h3>'
+    +'<div class="spec-box" style="margin-bottom:16px"><div class="ep">'+esc(p.tagline||p.name)+"</div></div>"
+    +'<div class="turno" style="margin:0">'+paras(bio)+"</div>"
+    +introLine("pin","Cidade",esc(p.city||"—"))+introLine("users","Perfil",esc(p.handle))
+    +(info.kind==="me"?'<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:16px"><span class="chip">turno longo</span><span class="chip">fantasia sombria</span><span class="chip">urbano fantástico</span><span class="chip gold">mestre ocasional</span></div>':"")
+    +"</section></div>"
+    +'<div class="page-col"><section class="card desc-card"><h3>Personagens</h3>'
+    +(chars.length?chars.map(function(x){
+        return '<div class="rel-item">'+avatar(x.name,x.color,"sm")
+          +'<div class="grow"><strong>'+esc(x.name)+'</strong><div class="small muted" style="line-height:1.5">'
+          +esc(x.epithet||x.concept)+'</div></div><button class="chip" data-open-char="'+x.id+'">página</button></div>';
+      }).join(""):'<p class="muted small">Nenhum personagem público.</p>')
+    +"</section></div></div>";
+}
+function renderCurrentProfile(){
+  var info=targetInfo();
+  var tabs=tabsFor(info);
+  if(!tabs.some(function(t){return t[0]===profileTab}))profileTab="publicacoes";
+  var isActivePage=info.profileId&&info.profileId===activeProfile;
+  var comments=info.posts.reduce(function(n,x){return n+x.comments.length},0);
+  var stats=info.kind==="char"
+    ?"<div><strong>"+info.posts.length+"</strong> turnos publicados</div><div><strong>"+comments+"</strong> continuações de cena</div><div><strong>"
+      +((info.char.relations||[]).length)+"</strong> relações</div>"
+    :"<div><strong>"+(info.kind==="me"?"128":"—")+"</strong> amigos</div><div><strong>"
+      +CHARACTERS.filter(function(x){return x.owner===(info.kind==="me"?"me":profileTarget.id)}).length
+      +"</strong> personagens</div><div><strong>"+info.posts.length+"</strong> publicações</div>";
+  var actions="";
+  if(info.kind==="me"){
+    actions='<button class="btn" id="pfEdit">'+icon("edit",17)+" Editar perfil</button>"
+      +'<button class="btn gold" id="pfSwitch">Trocar de perfil</button>'
+      +'<button class="btn line" id="pfTurn">Escrever turno</button>'
+      +'<button class="btn line" data-go="tema">Tema</button>';
+  }else if(info.kind==="char"&&info.ownerMe){
+    actions=(isActivePage?'<span class="chip gold" style="min-height:40px;padding:9px 16px">Você está neste perfil ✓</span>'
+        :'<button class="btn gold" id="pfUse">Usar este perfil</button>')
+      +'<button class="btn" id="pfEdit">'+icon("edit",17)+" Editar descrição</button>"
+      +'<button class="btn line" id="pfTurn">Escrever turno como '+esc(info.name.split(" ")[0])+"</button>"
+      +'<button class="btn line" id="pfToggleOpen">'+(info.char.open?"Fechar para cena":"Abrir para cena")+"</button>";
+  }else if(info.kind==="char"){
+    actions='<button class="btn" id="pfInvite">Convidar para cena</button>'
+      +'<button class="btn line" data-go="mensagens">Mensagem</button>'
+      +'<button class="btn line" id="pfOwner">Ver jogador(a)</button>';
+  }else{
+    actions='<button class="btn" id="pfFriend">Adicionar amigo</button>'
+      +'<button class="btn line" data-go="mensagens">Mensagem</button>';
+  }
+  var nameHTML=info.profileId
+    ?'<button class="page-name" id="pfNameSwitch" aria-haspopup="dialog" title="Trocar de perfil">'+esc(info.name)
+      +'<span class="chev">'+icon("chev",17)+"</span></button>"
+    :'<h1 class="page-name">'+esc(info.name)+"</h1>";
+  var body="";
+  if(profileTab==="publicacoes"){
+    var composer=info.ownerMe
+      ?'<div class="card" style="margin-bottom:18px"><div class="composer">'+avatar(info.name,info.color)
+        +'<textarea id="pageQuick" rows="2" placeholder="Publicar como '+esc(info.name)+'… sem limite de caracteres."></textarea></div>'
+        +'<div class="composer-actions"><span class="small muted">Publicando na página de <strong>'+esc(info.name)+"</strong></span>"
+        +'<span style="flex:1"></span><button class="btn line sm" id="pageTurnBtn">Turno em foto</button>'
+        +'<button class="btn sm" id="pageQuickBtn">Publicar</button></div></div>'
+      :"";
+    body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
+      +'<div class="page-col" style="gap:0">'+composer
+      +'<div id="pfPosts">'+(info.posts.length?info.posts.map(postHTML).join("")
+        :'<div class="card empty"><div class="big">✦</div><p>Nenhum turno publicado nesta página ainda.</p></div>')
+      +"</div></div></div>";
+  }else if(profileTab==="descricao"){
+    body=descricaoHTML(info);
+  }else if(profileTab==="ficha"&&info.kind==="char"){
+    body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
+      +'<div class="page-col"><section class="card desc-card"><h3>Ficha de '+esc(info.name)+"</h3>"
+      +'<div class="spec-box" style="margin-bottom:16px"><div class="ep">'+esc(info.char.epithet||info.name)+"</div><p>"+esc(info.char.specialty||"")+"</p></div>"
+      +fichaHTML(info.char)+"</section></div></div>";
+  }else if(profileTab==="relacoes"&&info.kind==="char"){
+    body='<div class="page-grid"><div class="page-col">'+introColumn(info)+"</div>"
+      +'<div class="page-col"><section class="card desc-card"><h3>Relações de '+esc(info.name)+"</h3>"
+      +'<p class="small muted" style="margin-bottom:8px">Quem importa na história dele(a), e por quê. Relação boa é convite de cena.</p>'
+      +relationsHTML(info.char)
+      +(info.ownerMe?'<button class="btn ghost sm" id="relEdit" style="margin-top:14px">Editar relações na descrição</button>':"")
+      +"</section></div></div>";
+  }else if(profileTab==="personagens"){
+    var ownerKey=info.kind==="me"?"me":profileTarget.id;
+    var chars=CHARACTERS.filter(function(x){return x.owner===ownerKey});
+    body='<div class="grid" style="margin-top:18px">'+(chars.length?chars.map(charMiniCard).join("")
+      :'<div class="card empty"><p>Nenhum personagem por aqui ainda.</p></div>')+"</div>"
+      +(info.kind==="me"?'<div class="row" style="margin-top:16px"><button class="btn" id="pfNewChar">+ Criar personagem</button></div>':"");
+  }else if(profileTab==="recados"){
+    body='<section class="card" style="margin-top:18px"><h3>Recados</h3><p class="small muted">O mural de recados, como no Orkut: curto, público e com carinho.</p>'
+      +SCRAPS.map(function(sc){var sp=PEOPLE[sc.person];
+        return '<div class="scrap">'+avatar(sp.name,sp.color,"sm")+'<div class="grow"><strong>'+esc(sp.name)
+          +'</strong> <span class="tiny muted">'+esc(sc.time)+'</span><p style="margin-top:4px;line-height:1.6">'+esc(sc.text)+"</p></div></div>";
+      }).join("")
+      +'<label class="lbl">Deixar recado no perfil de alguém</label><div class="row" style="flex-wrap:wrap;gap:8px">'
+      +'<select class="field" id="scrapTo">'+Object.keys(PEOPLE).map(function(k){return '<option value="'+k+'">'+esc(PEOPLE[k].name)+"</option>"}).join("")+"</select>"
+      +'<input class="field" id="scrapText" placeholder="Seu recado…" style="flex:1;min-width:200px">'
+      +'<button class="btn" id="scrapSend">Enviar recado</button></div></section>';
+  }else if(profileTab==="depoimentos"){
+    body='<section class="card" style="margin-top:18px"><h3>Depoimentos</h3><p class="small muted" style="margin-bottom:16px">Quem jogou com você conta como foi. Depoimento novo só aparece depois da sua aprovação.</p>'
+      +TESTIMONIALS.map(function(t,i){var tp=PEOPLE[t.person];
+        return '<div class="testi"><div class="row">'+avatar(tp.name,tp.color,"sm")+'<div class="grow"><strong>'+esc(tp.name)
+          +'</strong><div class="tiny muted">'+esc(t.time)+(t.approved?"":" · aguardando sua aprovação")+"</div></div>"
+          +(t.approved?"":'<button class="btn sm" data-approve="'+i+'">Aprovar</button><button class="btn sm line" data-reject="'+i+'">Recusar</button>')
+          +'</div><div class="turno">'+paras(t.text)+"</div></div>";
+      }).join("")
+      +'<label class="lbl">Escrever depoimento para alguém</label><div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-start">'
+      +'<select class="field" id="testiTo">'+Object.keys(PEOPLE).map(function(k){return '<option value="'+k+'">'+esc(PEOPLE[k].name)+"</option>"}).join("")+"</select>"
+      +'<textarea class="field" id="testiText" rows="3" placeholder="Conte como é jogar com essa pessoa…" style="flex:1;min-width:220px;resize:vertical"></textarea>'
+      +'<button class="btn" id="testiSend">Enviar</button></div></section>';
+  }
+  $("#view-perfil").innerHTML=
+    (info.kind==="char"?'<button class="chip" data-go="personagens" style="margin-bottom:12px">← Personagens</button>':"")
+    +(info.profileId&&!isActivePage
+      ?'<div class="active-note"><span>'+icon("mask",20)+'</span><span class="grow" style="flex:1">Você está <strong>vendo</strong> a página de <strong>'
+        +esc(info.name)+"</strong>, mas agindo como <strong>"+esc(activeIdentity().name)
+        +'</strong>.</span><button class="btn gold sm" id="pfUseNote">Usar este perfil</button></div>'
+      :"")
+    +'<article class="card page-hero"><div class="page-cover">'+sceneSVG(info.cover,"Capa de "+info.name)
+    +(info.ownerMe?'<button class="cover-btn" id="pfCover">Trocar capa</button>':"")
+    +'</div><div class="page-head">'+avatar(info.name,info.color,"xl")
+    +'<div class="page-name-row"><div style="flex:1;min-width:220px">'+nameHTML
+    +(info.epithet?'<p class="page-epithet">'+esc(info.epithet)+"</p>":"")
+    +'<p class="muted small" style="margin-top:5px">'+esc(info.handle)
+    +(info.kind==="char"?" · personagem de "+esc(info.person.name)+" · "+esc(info.char.genre)
+      :" · "+esc(info.person.city||""))
+    +(info.kind==="char"?(info.char.open?' · <span class="tag">aberto para cena</span>':' · cena fechada'):"")
+    +"</p></div></div>"
+    +'<div class="page-stats">'+stats+"</div>"
+    +'<div class="page-actions">'+actions+"</div>"
+    +'<nav class="page-tabs" aria-label="Abas do perfil">'+tabs.map(function(t){
+        return '<button class="'+(profileTab===t[0]?"on":"")+'" data-ptab="'+t[0]+'">'+t[1]+"</button>";
+      }).join("")+"</nav>"
+    +"</div></article>"+body;
+  showView("perfil");
+  bindOpeners($("#view-perfil"));
+  $$("[data-ptab]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){profileTab=b.getAttribute("data-ptab");renderCurrentProfile()});
+  });
+  $$("[data-ptab-jump]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){profileTab=b.getAttribute("data-ptab-jump");renderCurrentProfile();window.scrollTo({top:0})});
+  });
+  $$("[data-use-char]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){switchProfile(b.getAttribute("data-use-char"))});
+  });
+  if(profileTab==="publicacoes"&&$("#pfPosts")){
+    info.posts.forEach(function(x){
+      var el=$("#pfPosts").querySelector('[data-post="'+x.id+'"]');
+      if(el)bindPost(el,x);
+    });
+  }
+  function on(id,fn){var el=$(id);if(el)el.addEventListener("click",fn)}
+  on("#pfNameSwitch",openSwitcher);
+  on("#pfSwitch",openSwitcher);
+  on("#pfUse",function(){switchProfile(info.profileId)});
+  on("#pfUseNote",function(){switchProfile(info.profileId)});
+  on("#pfEdit",openEditProfile);
+  on("#relEdit",openEditProfile);
+  on("#pfNewChar",openCharModal);
+  on("#pfTurn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
+  on("#pageTurnBtn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
+  on("#pfCover",function(){
+    var cur=info.kind==="char"?info.char.cover:ME.cover;
+    var idx=SCENES.map(function(s){return s[0]}).indexOf(cur);
+    var next=SCENES[(idx+1)%SCENES.length];
+    if(info.kind==="char")info.char.cover=next[0];else ME.cover=next[0];
+    renderActiveIdentity(); renderCurrentProfile();
+    toast("Capa trocada: "+next[1]+".");
+  });
+  on("#pfToggleOpen",function(){
+    info.char.open=!info.char.open;
+    toast(info.name+(info.char.open?" agora está aberto para cena.":" fechou para novas cenas."));
+    renderCurrentProfile(); renderCharacters(); renderMyChars();
+  });
+  on("#pfInvite",function(){toast("Convite de cena enviado para "+info.person.name+" ("+info.name+").")});
+  on("#pfOwner",function(){openProfile(info.char.owner)});
+  on("#pfFriend",function(){
+    this.textContent="Pedido enviado ✓"; this.disabled=true;
+    toast("Pedido de amizade enviado para "+info.name+".");
+  });
+  on("#pageQuickBtn",function(){
+    var txt=$("#pageQuick").value.trim();
+    if(!txt){toast("Escreva alguma coisa antes de publicar — pode ser longa, sem medo.");$("#pageQuick").focus();return}
+    POSTS.unshift({id:"p"+Date.now(),author:"me",charId:info.kind==="char"?info.char.id:null,comm:null,
+      time:"agora",scene:null,sceneCap:"",title:"",text:txt,tags:[],likes:0,liked:false,saved:false,shares:0,comments:[]});
+    renderFeed(); renderActiveIdentity(); renderCurrentProfile();
+    toast("Publicado na página de "+info.name+".");
+  });
+  /* ficha */
+  if(info.kind==="char"&&$("#hpTxt")){
+    var c=info.char;
+    function hpUI(){
+      $("#hpTxt").textContent=c.hp+" / "+c.hpMax;
+      var pct=Math.max(0,Math.round(c.hp/c.hpMax*100));
+      $("#hpBar").classList.toggle("low",pct<=30);
+      $("#hpBar i").style.width=pct+"%";
+    }
+    on("#hpMinus",function(){c.hp=Math.max(0,c.hp-1);hpUI();if(c.hp===0)toast(c.name+" caiu. Hora da cena de resgate.")});
+    on("#hpPlus",function(){c.hp=Math.min(c.hpMax,c.hp+1);hpUI()});
+    $$("[data-attr-roll]",$("#view-perfil")).forEach(function(b){
+      b.addEventListener("click",function(){
+        var k=b.getAttribute("data-attr-roll"), roll=1+Math.floor(Math.random()*20);
+        var total=roll+Math.floor((c.attrs[k]-10)/2);
+        toast(c.name+" rolou "+k+": d20 = "+roll+" "+mod(c.attrs[k])+" → "+total+(roll===20?" · crítico!":roll===1?" · falha crítica":""));
+      });
+    });
+  }
+  /* recados e depoimentos */
+  on("#scrapSend",function(){
+    var txt=$("#scrapText").value.trim(); if(!txt){toast("Escreva o recado primeiro.");return}
+    toast("Recado deixado no perfil de "+PEOPLE[$("#scrapTo").value].name+"."); $("#scrapText").value="";
+  });
+  on("#testiSend",function(){
+    var txt=$("#testiText").value.trim(); if(!txt){toast("Escreva o depoimento primeiro.");return}
+    toast("Depoimento enviado. Ele aparece quando "+PEOPLE[$("#testiTo").value].name.split(" ")[0]+" aprovar.");
+    $("#testiText").value="";
+  });
+  $$("[data-approve]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){TESTIMONIALS[+b.getAttribute("data-approve")].approved=true;toast("Depoimento aprovado e publicado.");renderCurrentProfile()});
+  });
+  $$("[data-reject]",$("#view-perfil")).forEach(function(b){
+    b.addEventListener("click",function(){TESTIMONIALS.splice(+b.getAttribute("data-reject"),1);toast("Depoimento recusado. A pessoa não é avisada.");renderCurrentProfile()});
+  });
+}
+
+/* ---------- editar perfil / descrição (campos próprios) ---------- */
+function editField(label,id,value,opts){
+  opts=opts||{};
+  var input=opts.area
+    ?'<textarea class="field" id="'+id+'" aria-label="'+esc(label)+'" rows="'+(opts.rows||4)+'" placeholder="'+esc(opts.ph||"")+'" style="width:100%;resize:vertical;line-height:1.6">'+esc(value||"")+"</textarea>"
+    :'<input class="field" id="'+id+'" aria-label="'+esc(label)+'" value="'+esc(value||"")+'" placeholder="'+esc(opts.ph||"")+'" style="width:100%">';
+  return "<div"+(opts.half?"":"")+'><label class="lbl">'+esc(label)+"</label>"+input
+    +(opts.hint?'<p class="tiny muted" style="margin-top:5px">'+esc(opts.hint)+"</p>":"")+"</div>";
+}
+function coverSelect(id,cur){
+  return '<div><label class="lbl">Capa da página</label><select class="field" id="'+id+'" style="width:100%">'
+    +SCENES.map(function(s){return '<option value="'+s[0]+'"'+(cur===s[0]?" selected":"")+">"+esc(s[1])+"</option>"}).join("")
+    +"</select></div>";
+}
+function colorPick(cur){
+  var colors=["#6d28d9","#312e81","#be185d","#0e7490","#b45309","#15803d","#7c3aed","#c9930a"];
+  return '<div><label class="lbl">Cor da foto</label><div class="swatches" id="edColors">'
+    +colors.map(function(col){
+      return '<button type="button" class="swatch'+(cur===col?" on":"")+'" data-ed-color="'+col+'" style="background:'+col+'" aria-label="Cor '+col+'"></button>';
+    }).join("")+'</div><input type="hidden" id="edColor" value="'+esc(cur)+'"></div>';
+}
+function openEditProfile(){
+  var info=targetInfo();
+  if(!info.ownerMe)return;
+  var f="";
+  if(info.kind==="char"){
+    var c=info.char;
+    $("#editTitle").textContent="Descrição de "+c.name;
+    $("#editSub").textContent="Campos próprios do personagem: título, especialidade, história, habilidades e relações. Nada de esconder descrição em cargo, hobby, música ou programa de TV.";
+    f='<div class="edit-grid">'
+      +editField("Nome do personagem","edName",c.name)
+      +editField("@ do personagem","edHandle",c.handle,{ph:"@personagem"})
+      +editField("Título / epíteto","edEpithet",c.epithet,{ph:"Ex.: O Executor Dissonante",hint:"O nome pelo qual o mundo conhece ele(a)."})
+      +editField("Gênero","edGenre",c.genre,{ph:"Ex.: Fantasia sombria"})
+      +"</div>"
+      +editField("Especialidade","edSpecialty",c.specialty,{area:true,rows:3,
+        ph:"Ex.: Especialista em combate irregular e quebra de padrões. Frequentemente contratado para lidar com entidades antigas…",
+        hint:"O que ele(a) faz como ninguém — é a primeira coisa que quem visita a página lê."})
+      +editField("Conceito em uma frase","edConcept",c.concept)
+      +editField("História completa","edBio",c.bio,{area:true,rows:10,hint:"Sem limite de caracteres. Separe os parágrafos com uma linha em branco."})
+      +editField("Habilidades (uma por linha)","edAbilities",(c.abilities||[]).join("\n"),{area:true,rows:4,
+        ph:"Nome da habilidade — o que ela faz na cena",hint:"Formato: Nome — descrição curta."})
+      +editField("Relações (uma por linha)","edRelations",
+        (c.relations||[]).map(function(r){return r.name+" | "+(r.kind||"")+" | "+(r.note||"")}).join("\n"),
+        {area:true,rows:4,ph:"Nome | tipo de relação | nota",hint:"Formato: Nome | relação | nota. Ex.: Seraphine Vale | conhecida de porto | …"})
+      +'<div class="edit-grid"><div><label class="lbl">Cenas</label><select class="field" id="edOpen" style="width:100%">'
+      +'<option value="1"'+(c.open?" selected":"")+'>Aberto para cena nova</option>'
+      +'<option value="0"'+(!c.open?" selected":"")+'>Fechado para cena nova</option></select></div>'
+      +coverSelect("edCover",c.cover)+"</div>"
+      +colorPick(c.color);
+  }else{
+    $("#editTitle").textContent="Editar meu perfil";
+    $("#editSub").textContent="Sua página de pessoa: nome, frase de apresentação e sobre. Os personagens têm descrição própria, na página de cada um.";
+    f='<div class="edit-grid">'
+      +editField("Nome","edName",ME.name)
+      +editField("@","edHandle",ME.handle)
+      +editField("Cidade","edCity",ME.city)
+      +coverSelect("edCover",ME.cover)
+      +"</div>"
+      +editField("Frase de apresentação","edTagline",ME.tagline,{ph:"Uma frase que diz quem você é na mesa"})
+      +editField("Sobre você","edBio",ME.bio,{area:true,rows:8,hint:"Sem limite de caracteres."})
+      +colorPick(ME.color);
+  }
+  $("#editFields").innerHTML=f;
+  $$("[data-ed-color]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $("#edColor").value=b.getAttribute("data-ed-color");
+      $$("[data-ed-color]").forEach(function(x){x.classList.toggle("on",x===b)});
+    });
+  });
+  function count(){
+    var bio=$("#edBio");
+    $("#editCount").textContent=bio?bio.value.length.toLocaleString("pt-BR")+" caracteres na história · sem limite":"";
+  }
+  if($("#edBio"))$("#edBio").addEventListener("input",count);
+  count();
+  $("#editOverlay").classList.add("open");
+}
+$("#editSave").addEventListener("click",function(){
+  var info=targetInfo();
+  if(!info.ownerMe)return;
+  var name=$("#edName").value.trim();
+  if(!name){toast("O nome não pode ficar vazio.");$("#edName").focus();return}
+  if(info.kind==="char"){
+    var c=info.char;
+    c.name=name;
+    c.handle=$("#edHandle").value.trim()||c.handle;
+    c.epithet=$("#edEpithet").value.trim();
+    c.genre=$("#edGenre").value.trim()||c.genre;
+    c.specialty=$("#edSpecialty").value.trim();
+    c.concept=$("#edConcept").value.trim()||c.concept;
+    c.bio=$("#edBio").value.trim()||c.bio;
+    c.abilities=$("#edAbilities").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+    c.relations=$("#edRelations").value.split("\n").map(function(line){
+      var parts=line.split("|").map(function(x){return x.trim()});
+      return parts[0]?{name:parts[0],kind:parts[1]||"Relação",note:parts[2]||""}:null;
+    }).filter(Boolean);
+    c.open=$("#edOpen").value==="1";
+    c.cover=$("#edCover").value;
+    c.color=$("#edColor").value;
+  }else{
+    ME.name=name;
+    ME.handle=$("#edHandle").value.trim()||ME.handle;
+    ME.city=$("#edCity").value.trim();
+    ME.tagline=$("#edTagline").value.trim();
+    ME.bio=$("#edBio").value.trim()||ME.bio;
+    ME.cover=$("#edCover").value;
+    ME.color=$("#edColor").value;
+  }
+  $("#editOverlay").classList.remove("open");
+  renderActiveIdentity(); renderMyChars(); renderCharacters(); fillComposerSelects(); renderFeed();
+  profileTab="descricao"; renderCurrentProfile();
+  toast("Descrição salva na página de "+name+".");
+});
+
+/* ---------- mesas e sessões ---------- */
+function renderTables(){
+  $("#invitesBox").innerHTML=INVITES.map(function(inv,i){
+    return '<div class="card" style="margin-bottom:14px;background:var(--gold-soft);border-color:transparent">'
+      +'<div class="row" style="flex-wrap:wrap;gap:12px">'+avatar(inv.from,"#be185d")
+      +'<p class="grow" style="flex:1;min-width:220px"><strong>'+esc(inv.from)+"</strong> "+esc(inv.text)+"</p>"
+      +'<button class="btn sm" data-inv-accept="'+i+'">Aceitar convite</button>'
+      +'<button class="btn sm line" data-inv-decline="'+i+'">Recusar</button></div></div>';
+  }).join("");
+  $$("[data-inv-accept]").forEach(function(b){b.addEventListener("click",function(){
+    INVITES.splice(+b.getAttribute("data-inv-accept"),1); toast("Convite aceito. Bem-vindo(a) à mesa!"); renderTables();
+  })});
+  $$("[data-inv-decline]").forEach(function(b){b.addEventListener("click",function(){
+    INVITES.splice(+b.getAttribute("data-inv-decline"),1); toast("Convite recusado, sem constrangimento."); renderTables();
+  })});
+  $("#tableGrid").innerHTML=TABLES.map(function(t){
+    var dots=""; for(var i=0;i<t.total;i++)dots+='<i class="'+(i<t.filled?"full":"open")+'"></i>';
+    var vagas=t.total-t.filled;
+    return '<article class="card char-card"><h3 style="margin:0">'+esc(t.name)+"</h3>"
+      +'<p class="small muted">'+esc(t.system)+"</p>"
+      +'<p class="small">'+icon("cal",16)+' '+esc(t.when)+"</p>"
+      +'<p class="small muted">mestre: '+esc(t.master)+"</p>"
+      +'<div class="row" style="gap:7px;flex-wrap:wrap">'+t.tags.map(function(x){return '<span class="chip">'+esc(x)+"</span>"}).join("")+"</div>"
+      +'<div class="row" style="margin-top:auto;gap:10px"><span class="vagas" aria-label="'+t.filled+" de "+t.total+' vagas ocupadas">'+dots+"</span>"
+      +'<span class="small muted">'+vagas+" vaga(s)</span><span style=\"flex:1\"></span>"
+      +'<button class="btn sm '+(t.applied?"ghost":"")+'" data-apply="'+t.id+'"'+(t.applied?" disabled":"")+">"
+      +(t.applied?"Pedido enviado ✓":"Pedir vaga")+"</button></div></article>";
+  }).join("");
+  $$("[data-apply]").forEach(function(b){b.addEventListener("click",function(){
+    var t=TABLES.filter(function(x){return x.id===b.getAttribute("data-apply")})[0];
+    t.applied=true; toast("Pedido de vaga enviado para "+t.master+" ("+t.name+")."); renderTables();
+  })});
+  $("#eventList").innerHTML=EVENTS.map(function(e){return eventHTML(e,false)}).join("");
+  $$("[data-rsvp]").forEach(function(b){b.addEventListener("click",function(){
+    var ev=EVENTS.filter(function(x){return x.id===b.getAttribute("data-ev")})[0];
+    ev.rsvp=b.getAttribute("data-rsvp");
+    toast(ev.rsvp==="vou"?"Presença confirmada: "+ev.title:"Marcado como talvez. A mesa fica sabendo.");
+    renderTables(); renderSide();
+  })});
+}
+
+/* ---------- mensagens ---------- */
+var activeChat="ch1";
+function renderChats(){
+  $("#chatList").innerHTML=CHATS.map(function(ch){
+    var p=PEOPLE[ch.person], last=ch.msgs[ch.msgs.length-1];
+    return '<button class="chat-item'+(ch.id===activeChat?" on":"")+'" data-chat="'+ch.id+'">'
+      +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
+      +'<span class="grow" style="flex:1;min-width:0"><strong style="display:block" class="ellipsis">'+esc(p.name)+"</strong>"
+      +'<span class="small muted ellipsis" style="display:block">'+esc(last.text)+"</span></span>"
+      +(ch.unread?'<span class="chip" style="background:var(--heart);color:#fff">'+ch.unread+"</span>":"")
+      +"</button>";
+  }).join("");
+  $$("[data-chat]").forEach(function(b){b.addEventListener("click",function(){
+    activeChat=b.getAttribute("data-chat");
+    var ch=CHATS.filter(function(x){return x.id===activeChat})[0];
+    ch.unread=0; updateBadges(); renderChats();
+    $("#chatWrap").classList.add("talking");
+  })});
+  var ch=CHATS.filter(function(x){return x.id===activeChat})[0], p=PEOPLE[ch.person];
+  $("#chatHead").innerHTML='<button class="iconbtn" id="chatBack" aria-label="Voltar para conversas" style="background:var(--vio-soft);color:var(--vio)">←</button>'
+    +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
+    +'<div class="grow" style="flex:1"><strong>'+esc(p.name)+'</strong><div class="tiny muted">online agora · '+esc(p.handle)+"</div></div>"
+    +'<button class="chip" id="chatScene">propor cena</button>';
+  $("#chatMsgs").innerHTML=ch.msgs.map(function(m){
+    return '<div class="msg'+(m.me?" me":"")+'">'+(m.turno?'<div class="turno">'+paras(m.text)+"</div>":esc(m.text))+"</div>";
+  }).join("");
+  $("#chatMsgs").scrollTop=$("#chatMsgs").scrollHeight;
+  $("#chatBack").addEventListener("click",function(){$("#chatWrap").classList.remove("talking")});
+  $("#chatScene").addEventListener("click",function(){toast("Proposta de cena enviada para "+p.name+".")});
+}
+function sendChat(text,turno){
+  var ch=CHATS.filter(function(x){return x.id===activeChat})[0];
+  ch.msgs.push({me:true,text:text,turno:!!turno}); renderChats();
+  var replies=["Isso rende cena. Continua daí que eu entro no próximo turno.",
+    "Li duas vezes. O detalhe do gesto no final foi perfeito.",
+    "Fechado. Amanhã eu respondo com turno longo, prometo.",
+    "Adorei. Quer abrir essa cena na comunidade ou deixar fechada entre a gente?"];
+  setTimeout(function(){
+    ch.msgs.push({me:false,text:replies[Math.floor(Math.random()*replies.length)]});
+    renderChats();
+  },1100);
+}
+$("#chatSend").addEventListener("click",function(){
+  var ta=$("#chatText"), txt=ta.value.trim(); if(!txt)return;
+  ta.value=""; sendChat(txt,txt.length>220);
+});
+$("#chatText").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#chatSend").click()}
+});
+$("#chatDice").addEventListener("click",function(){
+  var roll=1+Math.floor(Math.random()*20);
+  sendChat("🎲 Rolou d20: "+roll+(roll===20?" — crítico!":roll===1?" — falha crítica…":""));
+});
+
+/* ---------- notificações ---------- */
+function updateBadges(){
+  var n=NOTIFS.filter(function(x){return x.unread}).length;
+  var m=CHATS.reduce(function(a,c){return a+c.unread},0);
+  [["#notifBadge",n],["#notifBadgeM",n],["#msgBadge",m],["#msgBadgeM",m]].forEach(function(pair){
+    var el=$(pair[0]); if(el){el.textContent=pair[1];el.style.display=pair[1]?"grid":"none"}
+  });
+  var menu=$("#menuMsgCnt"); if(menu){menu.textContent=m;menu.style.display=m?"":"none"}
+}
+function renderNotifs(){
+  $("#notifList").innerHTML=NOTIFS.length?NOTIFS.map(function(n){
+    var p=PEOPLE[n.person];
+    return '<div class="notif'+(n.unread?" unread":"")+'">'+avatar(p.name,p.color)
+      +'<p class="grow" style="flex:1"><strong>'+esc(p.name)+"</strong> "+esc(n.text)
+      +'<span class="tiny muted" style="display:block;margin-top:3px">'+esc(n.time)+"</span></p>"
+      +'<button class="chip" data-notif-go="'+n.id+'">ver</button></div>';
+  }).join(""):'<div class="empty"><div class="big">✦</div><p>Tudo lido. Silêncio bom, de mesa vazia esperando cena.</p></div>';
+  $$("[data-notif-go]").forEach(function(b){b.addEventListener("click",function(){
+    var n=NOTIFS.filter(function(x){return x.id===b.getAttribute("data-notif-go")})[0];
+    n.unread=false; updateBadges(); renderNotifs();
+    if(n.go==="perfil"){openProfile("me");profileTab="depoimentos";renderCurrentProfile()}else showView(n.go);
+  })});
+}
+$("#markAllRead").addEventListener("click",function(){
+  NOTIFS.forEach(function(n){n.unread=false}); updateBadges(); renderNotifs();
+  toast("Tudo marcado como lido.");
+});
+
+/* ---------- busca ---------- */
+function runSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){showView("feed");return}
+  function hit(s){return s.toLowerCase().indexOf(q)>-1}
+  var chars=CHARACTERS.filter(function(c){return hit(c.name)||hit(c.concept)||hit(c.genre)||hit(c.epithet||"")||hit(c.specialty||"")});
+  var comms=COMMUNITIES.filter(function(c){return hit(c.name)||hit(c.desc)||hit(c.cat)});
+  var posts=POSTS.filter(function(p){return hit(p.title||"")||hit(p.text)});
+  var people=Object.keys(PEOPLE).filter(function(k){return hit(PEOPLE[k].name)||hit(PEOPLE[k].handle)});
+  $("#searchSub").textContent='Resultados para “'+q+'” — personagem, comunidade, gente e cena, tudo junto.';
+  var html="";
+  if(chars.length)html+='<h2 style="margin:6px 4px 12px;font-size:1.15rem">Personagens</h2><div class="grid" style="margin-bottom:20px">'
+    +chars.map(function(c){return '<article class="card char-card">'+avatar(c.name,c.color)+'<h3 style="margin:0">'+esc(c.name)
+      +'</h3><p class="small muted">'+esc(c.concept)+'</p><div class="row" style="margin-top:auto"><button class="btn sm" data-open-char="'+c.id+'">Ver perfil</button></div></article>'}).join("")+"</div>";
+  if(comms.length)html+='<h2 style="margin:6px 4px 12px;font-size:1.15rem">Comunidades</h2><div class="grid" style="margin-bottom:20px">'
+    +comms.map(function(c){return '<article class="card char-card"><h3 style="margin:0">'+esc(c.name)
+      +'</h3><p class="small muted">'+esc(c.desc)+'</p><div class="row" style="margin-top:auto"><button class="btn sm" data-open-comm="'+c.id+'">Abrir</button></div></article>'}).join("")+"</div>";
+  if(people.length)html+='<h2 style="margin:6px 4px 12px;font-size:1.15rem">Pessoas</h2><div class="card" style="margin-bottom:20px">'
+    +people.map(function(k){var p=PEOPLE[k];
+      return '<div class="mini-item">'+avatar(p.name,p.color,"sm")+'<div class="grow"><strong>'+esc(p.name)
+        +'</strong><div class="tiny muted">'+esc(p.handle)+'</div></div><button class="chip" data-open-person-btn="'+k+'">perfil</button></div>'}).join("")+"</div>";
+  if(posts.length)html+='<h2 style="margin:6px 4px 12px;font-size:1.15rem">Cenas e publicações</h2><div id="searchPosts">'
+    +posts.map(postHTML).join("")+"</div>";
+  $("#searchResults").innerHTML=html||'<div class="card empty"><div class="big">✦</div><p>Nada encontrado para “'+esc(q)+'”. Tente “cena”, “taverna” ou o nome de um personagem.</p></div>';
+  showView("busca"); bindOpeners($("#searchResults"));
+  $$("[data-open-person-btn]",$("#searchResults")).forEach(function(b){
+    b.addEventListener("click",function(){openProfile(b.getAttribute("data-open-person-btn"))});
+  });
+  if(posts.length)posts.forEach(function(p){bindPost($("#searchPosts").querySelector('[data-post="'+p.id+'"]'),p)});
+}
+var searchTimer=null;
+$("#searchInput").addEventListener("input",function(){
+  clearTimeout(searchTimer); var v=this.value;
+  searchTimer=setTimeout(function(){runSearch(v)},350);
+});
+$("#searchInputM").addEventListener("input",function(){
+  clearTimeout(searchTimer); var v=this.value;
+  searchTimer=setTimeout(function(){runSearch(v)},350);
+});
+
+/* ---------- dados ---------- */
+var diceSides=20, lastRoll=null;
+function renderDiceBtns(){
+  $("#diceBtns").innerHTML=[4,6,8,10,12,20,100].map(function(s){
+    return '<button class="die-btn'+(diceSides===s?" on":"")+'" data-die="'+s+'">d'+s+"</button>";
+  }).join("");
+  $$("[data-die]").forEach(function(b){b.addEventListener("click",function(){
+    diceSides=+b.getAttribute("data-die"); renderDiceBtns();
+  })});
+}
+$("#rollBtn").addEventListener("click",function(){
+  var qty=Math.max(1,Math.min(20,+$("#diceQty").value||1));
+  var modv=Math.max(-20,Math.min(20,+$("#diceMod").value||0));
+  var rolls=[],total=modv;
+  for(var i=0;i<qty;i++){var r=1+Math.floor(Math.random()*diceSides);rolls.push(r);total+=r}
+  var crit=diceSides===20&&qty===1&&rolls[0]===20, fail=diceSides===20&&qty===1&&rolls[0]===1;
+  lastRoll={label:qty+"d"+diceSides+(modv?(modv>0?"+"+modv:modv):""),rolls:rolls,total:total};
+  var box=$("#diceResult");
+  box.style.display="block";
+  box.className="dice-result shaking"+(crit?" crit":fail?" fail":"");
+  box.innerHTML='<div class="big">'+total+"</div><div class=\"small muted\">"+lastRoll.label+" → ["+rolls.join(", ")+"]"
+    +(crit?" · <strong>crítico!</strong>":fail?" · <strong>falha crítica</strong>":"")+"</div>";
+  setTimeout(function(){box.classList.remove("shaking")},500);
+  var hist=$("#diceHist");
+  hist.insertAdjacentHTML("afterbegin",'<div class="row"><span>'+icon("dice",16)+"</span><span class=\"grow\" style=\"flex:1\">"
+    +lastRoll.label+" = <strong>"+total+"</strong></span><span class=\"tiny\">agora</span></div>");
+  while(hist.children.length>5)hist.removeChild(hist.lastChild);
+  $("#dicePublish").style.display="block";
+});
+$("#dicePublish").addEventListener("click",function(){
+  if(!lastRoll)return;
+  publishPost({charId:activeProfile==="me"?null:activeProfile,text:"Rolagem pública: "+lastRoll.label+" → ["+lastRoll.rolls.join(", ")+"] = "+lastRoll.total+".\n\nQue o resultado vire cena, não desculpa.",
+    tags:["#rolagem"]});
+});
+
+/* ---------- publicar: rápido + editor de turno ---------- */
+function fillComposerSelects(){
+  var qc=$("#quickComm").value, ec=$("#editorComm").value;
+  $("#quickAs").innerHTML=myCharOptions();
+  $("#editorAs").innerHTML=myCharOptions();
+  var commOpts='<option value="">Meu perfil</option>'+COMMUNITIES.filter(function(c){return c.joined})
+    .map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+"</option>"}).join("");
+  $("#quickComm").innerHTML=commOpts;
+  $("#editorComm").innerHTML=commOpts;
+  if(qc)$("#quickComm").value=qc;
+  if(ec)$("#editorComm").value=ec;
+}
+$("#quickPublish").addEventListener("click",function(){
+  var txt=$("#quickText").value.trim();
+  if(!txt){toast("Escreva alguma coisa antes de publicar — pode ser longa, sem medo.");$("#quickText").focus();return}
+  publishPost({text:txt,charId:$("#quickAs").value||null,comm:$("#quickComm").value||null});
+  $("#quickText").value="";
+});
+var editorScene="taverna";
+function renderScenePick(){
+  $("#scenePick").innerHTML=SCENES.map(function(s){
+    return '<button type="button" class="'+(editorScene===s[0]?"on":"")+'" data-scene="'+s[0]+'" aria-label="'+esc(s[1])+'">'
+      +sceneSVG(s[0],s[1])+"</button>";
+  }).join("")+'<button type="button" class="'+(editorScene===""?"on":"")+'" data-scene="" style="min-height:64px;background:var(--vio-soft);color:var(--vio);font-weight:700;border-radius:16px">Sem foto</button>';
+  $$("[data-scene]").forEach(function(b){b.addEventListener("click",function(){
+    editorScene=b.getAttribute("data-scene"); renderScenePick();
+  })});
+}
+function openEditor(commId,charId){
+  fillComposerSelects(); renderScenePick();
+  if(commId)$("#editorComm").value=commId;
+  $("#editorAs").value=charId||(activeProfile==="me"?"":activeProfile);
+  $("#editorOverlay").classList.add("open");
+  setTimeout(function(){$("#editorText").focus()},60);
+}
+$("#openEditor").addEventListener("click",function(){openEditor()});
+$("#editorText").addEventListener("input",function(){
+  $("#editorCount").textContent=this.value.length.toLocaleString("pt-BR")+" caracteres · pode passar de dez mil, sem problema";
+});
+$("#editorPublish").addEventListener("click",function(){
+  var txt=$("#editorText").value.trim();
+  if(!txt){toast("O turno está vazio. Escreva a cena primeiro.");$("#editorText").focus();return}
+  var cap=SCENES.filter(function(s){return s[0]===editorScene})[0];
+  var tags=$("#editorTags").value.trim().split(/\s+/).filter(Boolean)
+    .map(function(t){return t[0]==="#"?t:"#"+t});
+  publishPost({text:txt,title:$("#editorTitle").value.trim(),charId:$("#editorAs").value||null,
+    comm:$("#editorComm").value||null,scene:editorScene||null,sceneCap:cap?cap[1]:"",tags:tags});
+  $("#editorOverlay").classList.remove("open");
+  $("#editorText").value="";$("#editorTitle").value="";$("#editorTags").value="";
+  $("#editorCount").textContent="0 caracteres · pode passar de dez mil, sem problema";
+});
+
+/* ---------- compartilhar ---------- */
+var shareTarget=null;
+function openShare(post){shareTarget=post;$("#shareOverlay").classList.add("open")}
+$("#shareRepost").addEventListener("click",function(){
+  if(!shareTarget)return;
+  var copy=JSON.parse(JSON.stringify(shareTarget));
+  copy.id="p"+Date.now(); copy.repostBy=activeIdentity().name; copy.time="agora";
+  POSTS.unshift(copy); feedFilter="tudo"; renderFeedFilters(); renderFeed(); showView("feed");
+  $("#shareOverlay").classList.remove("open");
+  toast("Repostado no seu perfil, com crédito de quem escreveu.");
+});
+$("#shareMsg").addEventListener("click",function(){
+  $("#shareOverlay").classList.remove("open"); showView("mensagens");
+  toast("Escolha a conversa para enviar a cena.");
+});
+$("#shareCopy").addEventListener("click",function(){
+  $("#shareOverlay").classList.remove("open");
+  var link="mesaviva.exemplo/cena/"+(shareTarget?shareTarget.id:"");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(function(){toast("Link copiado: "+link)},
+      function(){toast("Link da cena: "+link)});
+  }else toast("Link da cena: "+link);
+});
+
+/* ---------- novo personagem ---------- */
+function openCharModal(){$("#charOverlay").classList.add("open");setTimeout(function(){$("#ncName").focus()},60)}
+$("#newCharBtn").addEventListener("click",openCharModal);
+$("#newCharBtn2").addEventListener("click",openCharModal);
+$("#ncCreate").addEventListener("click",function(){
+  var name=$("#ncName").value.trim();
+  if(!name){toast("Dê um nome ao personagem.");return}
+  var colors=["#6d28d9","#be185d","#0e7490","#b45309","#15803d","#312e81"];
+  var c={id:"c"+Date.now(),name:name,owner:"me",
+    epithet:$("#ncEpithet").value.trim()||"Personagem novo",
+    specialty:$("#ncSpecialty").value.trim()||"Especialidade ainda por escrever — edite a descrição na página dele(a) e conte o que ele(a) faz como ninguém.",
+    handle:$("#ncHandle").value.trim()||("@"+name.toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.|\.$/g,"")),
+    cover:"floresta",abilities:[],relations:[],
+    concept:$("#ncConcept").value.trim()||"personagem novo, história por escrever",
+    color:colors[CHARACTERS.length%colors.length],open:true,genre:"A definir",
+    bio:$("#ncBio").value.trim()||"História ainda em branco — o que, para um personagem, é só outra forma de dizer que tudo pode acontecer.",
+    attrs:{FOR:10,DES:10,CON:10,INT:10,SAB:10,CAR:10},hp:20,hpMax:20,skills:["A definir"]};
+  CHARACTERS.unshift(c);
+  $("#ncName").value="";$("#ncConcept").value="";$("#ncBio").value="";
+  $("#ncEpithet").value="";$("#ncSpecialty").value="";$("#ncHandle").value="";
+  $("#charOverlay").classList.remove("open");
+  renderMyChars(); renderCharacters(); fillComposerSelects();
+  switchProfile(c.id,true);
+  toast(name+" ganhou página própria — e você já está nela como ele(a).");
+  openCharacter(c.id);
+});
+
+/* ---------- tema HTML/CSS isolado ---------- */
+var THEME_PRESETS=[
+ {name:"Roxo & dourado",accent:"#6d28d9",
+  html:'<div class="perfil">\n  <h1>Alex Martins</h1>\n  <p class="sub">@alex.turna · Fortaleza, CE</p>\n  <p>Turno longo, café frio e personagem que não obedece. Interpreto Rowan Ash e Lyra Nocturne.</p>\n  <div class="tags"><span>turno longo</span><span>fantasia sombria</span><span>cena aberta</span></div>\n</div>',
+  css:'body{font-family:Georgia,serif;background:#f3eefc;margin:0;padding:28px}\n.perfil{background:#fff;border-radius:24px;padding:28px;box-shadow:0 12px 30px rgba(76,29,149,.15)}\nh1{color:#4c1d95;margin:0 0 4px}\n.sub{color:#c9930a;font-weight:bold}\n.tags span{background:#ede4fd;color:#6d28d9;border-radius:999px;padding:5px 12px;margin-right:6px;font-size:13px}'},
+ {name:"Taverna escura",accent:"#b45309",
+  html:'<div class="perfil">\n  <h1>⚔ Alex Martins</h1>\n  <p class="sub">mesa do fundo, costas para a parede</p>\n  <p>Se chegou até aqui, senta. A primeira cena é por minha conta — mas o turno é longo.</p>\n</div>',
+  css:'body{font-family:Georgia,serif;background:#1d0d2e;margin:0;padding:28px;color:#f5e9d3}\n.perfil{border:2px solid #c9930a;border-radius:18px;padding:28px;background:#2a1608}\nh1{color:#f2c94c;margin:0 0 4px}\n.sub{color:#d8b98a;font-style:italic}'},
+ {name:"Arquivo da noite",accent:"#312e81",
+  html:'<div class="perfil">\n  <p class="ficha">FICHA Nº 4.096 · ALA NOTURNA</p>\n  <h1>Alex Martins</h1>\n  <p>Arquivista de cenas. Catalogo turnos que a cidade esqueceu de terminar.</p>\n  <p class="sub">horário de atendimento: depois da meia-noite</p>\n</div>',
+  css:'body{font-family:"Courier New",monospace;background:#e8e4f5;margin:0;padding:28px}\n.perfil{background:#fffdf4;border:1px dashed #312e81;border-radius:6px;padding:28px}\n.ficha{letter-spacing:2px;font-size:12px;color:#312e81}\nh1{margin:6px 0}\n.sub{color:#6d5b8f}'}
+];
+var themeAccent="#6d28d9";
+function sanitizeTheme(html,css){
+  var removed=[];
+  var cleanHtml=html
+    .replace(/<script[\s\S]*?<\/script\s*>/gi,function(){removed.push("script");return ""})
+    .replace(/<iframe[\s\S]*?<\/iframe\s*>/gi,function(){removed.push("iframe");return ""})
+    .replace(/<object[\s\S]*?<\/object\s*>/gi,function(){removed.push("object");return ""})
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,function(){removed.push("atributo de evento (onclick e afins)");return ""})
+    .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,function(){removed.push("link javascript:");return ""});
+  var cleanCss=css
+    .replace(/expression\s*\([^)]*\)/gi,function(){removed.push("expression() no CSS");return ""})
+    .replace(/url\s*\(\s*["']?\s*javascript:[^)]*\)/gi,function(){removed.push("url javascript: no CSS");return ""})
+    .replace(/@import[^;]+;/gi,function(){removed.push("@import no CSS");return ""});
+  return {html:cleanHtml,css:cleanCss,removed:removed};
+}
+function renderThemePreview(){
+  var res=sanitizeTheme($("#themeHtml").value,$("#themeCss").value);
+  var doc="<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><style>"+res.css
+    +"\n.perfil{border-top:6px solid "+themeAccent+"}</style></head><body>"+res.html+"</body></html>";
+  $("#themePreview").srcdoc=doc;
+  var warn=$("#themeWarn");
+  if(res.removed.length){
+    warn.className="warn-box show";
+    warn.innerHTML="<strong>Removido por segurança:</strong> "+esc(res.removed.join(", "))
+      +". O resto do seu tema continua valendo — liberdade visual sem abrir buraco na conta dos outros.";
+  }else{warn.className="warn-box";warn.innerHTML=""}
+  return res;
+}
+function loadPreset(i){
+  var p=THEME_PRESETS[i];
+  $("#themeHtml").value=p.html; $("#themeCss").value=p.css; themeAccent=p.accent;
+  renderSwatches(); renderThemePreview();
+}
+function renderSwatches(){
+  var colors=["#6d28d9","#be185d","#b45309","#0e7490","#15803d","#312e81","#c9930a"];
+  $("#swatches").innerHTML=colors.map(function(c){
+    return '<button class="swatch'+(themeAccent===c?" on":"")+'" data-swatch="'+c+'" style="background:'+c+'" aria-label="Cor '+c+'"></button>';
+  }).join("");
+  $$("[data-swatch]").forEach(function(b){b.addEventListener("click",function(){
+    themeAccent=b.getAttribute("data-swatch"); renderSwatches(); renderThemePreview();
+  })});
+}
+$("#themePresets").innerHTML=THEME_PRESETS.map(function(p,i){
+  return '<button class="chip" data-preset="'+i+'">'+esc(p.name)+"</button>";
+}).join("");
+$$("[data-preset]").forEach(function(b){b.addEventListener("click",function(){loadPreset(+b.getAttribute("data-preset"))})});
+$("#themeHtml").addEventListener("input",renderThemePreview);
+$("#themeCss").addEventListener("input",renderThemePreview);
+$("#themeApply").addEventListener("click",function(){
+  renderThemePreview();
+  toast("Tema aplicado ao seu perfil. Código limpo, isolado e publicado.");
+});
+$("#themeReset").addEventListener("click",function(){loadPreset(0);toast("Tema padrão restaurado.")});
+
+/* ---------- privacidade e segurança ---------- */
+var SETTINGS=[
+ {group:"privacy",title:"Perfil público",desc:"Quem não é seu amigo vê seu nome, foto e personagens abertos.",on:true},
+ {group:"privacy",title:"Personagens visíveis para todos",desc:"Desligado, só amigos veem a lista completa dos seus personagens.",on:true},
+ {group:"privacy",title:"Aceitar convites de cena de desconhecidos",desc:"Convite de quem você não conhece vai para uma caixa separada, sem notificação.",on:false},
+ {group:"privacy",title:"Mostrar quando estou online",desc:"Amigos veem o pontinho verde no seu nome.",on:true},
+ {group:"privacy",title:"Recados só de amigos",desc:"Quem não é amigo não escreve no seu mural de recados.",on:false},
+ {group:"privacy",title:"Depoimentos precisam da minha aprovação",desc:"Nada aparece no seu perfil sem você aprovar antes.",on:true},
+ {group:"security",title:"Verificação em duas etapas",desc:"Além da senha, um código do seu celular para entrar em aparelho novo.",on:true},
+ {group:"security",title:"Avisar de login em aparelho novo",desc:"Você recebe aviso na hora, com cidade e aparelho, e pode encerrar a sessão.",on:true},
+ {group:"security",title:"Alertar sobre link suspeito em mensagem",desc:"A Mesa Viva marca link estranho antes de você clicar, sem ler suas conversas.",on:true}
+];
+function settingRow(s,i){
+  return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+'</strong><p class="small muted">'+esc(s.desc)+"</p></div>"
+    +'<button class="switch" role="switch" aria-checked="'+s.on+'" aria-label="'+esc(s.title)+'" data-setting="'+i+'"></button></div>';
+}
+function renderSettings(){
+  $("#privacyRows").innerHTML=SETTINGS.map(function(s,i){return s.group==="privacy"?settingRow(s,i):""}).join("");
+  $("#securityRows").innerHTML=SETTINGS.map(function(s,i){return s.group==="security"?settingRow(s,i):""}).join("");
+  $$("[data-setting]").forEach(function(b){b.addEventListener("click",function(){
+    var s=SETTINGS[+b.getAttribute("data-setting")];
+    s.on=!s.on; b.setAttribute("aria-checked",s.on);
+    toast(s.title+": "+(s.on?"ligado":"desligado")+".");
+  })});
+  $("#sessionList").innerHTML=[
+    ["Este aparelho","navegador · agora",true],
+    ["Celular","Android · há 2 h",false],
+    ["Computador de casa","navegador · ontem",false]
+  ].map(function(s,i){
+    return '<div class="mini-item"><div class="grow"><strong>'+s[0]+'</strong><div class="tiny muted">'+s[1]+"</div></div>"
+      +(s[2]?'<span class="chip gold">sessão atual</span>':'<button class="chip" data-kill-session="'+i+'">encerrar</button>')+"</div>";
+  }).join("");
+  $$("[data-kill-session]").forEach(function(b){b.addEventListener("click",function(){
+    b.closest(".mini-item").remove(); toast("Sessão encerrada naquele aparelho.");
+  })});
+}
+var blocked=[];
+$("#blockBtn").addEventListener("click",function(){
+  var v=$("#blockInput").value.trim();
+  if(!v){toast("Digite o @ de quem você quer bloquear.");return}
+  blocked.push(v); $("#blockInput").value="";
+  $("#blockList").innerHTML=blocked.map(function(b){return '<span class="chip line">'+esc(b)+" · bloqueado</span>"}).join("");
+  toast(v+" bloqueado. A pessoa não é avisada.");
+});
+
+/* ---------- miudezas ---------- */
+var sorteIdx=0;
+$("#sorteBtn").addEventListener("click",function(){
+  sorteIdx=(sorteIdx+1)%SORTES.length;
+  $("#sorteTxt").textContent=SORTES[sorteIdx];
+});
+$$("[data-close]").forEach(function(b){b.addEventListener("click",function(){
+  b.closest(".overlay").classList.remove("open");
+})});
+$$(".overlay").forEach(function(o){o.addEventListener("click",function(e){
+  if(e.target===o)o.classList.remove("open");
+})});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")$$(".overlay.open").forEach(function(o){o.classList.remove("open")});
+});
+
+/* ---------- seletor de perfil: ligações ---------- */
+$("#switchTrigger").addEventListener("click",openSwitcher);
+$("#miniSwitch").addEventListener("click",openSwitcher);
+$("#switchNew").addEventListener("click",function(){
+  $("#switchOverlay").classList.remove("open"); openCharModal();
+});
+$("#switchPage").addEventListener("click",function(){
+  $("#switchOverlay").classList.remove("open"); openActiveProfile();
+});
+
+/* ---------- início ---------- */
+renderActiveIdentity();
+fillComposerSelects();
+renderFeedFilters(); renderFeed();
+renderMyChars(); renderSide();
+renderCommunities(); renderCharacters(); renderTables();
+renderChats(); renderNotifs(); updateBadges();
+renderDiceBtns(); renderSettings(); loadPreset(0);
+showView("feed");
+</script>
+</body>
+</html>
