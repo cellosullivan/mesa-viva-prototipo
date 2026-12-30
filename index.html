@@ -274,6 +274,28 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .dice-roll-big .die-wrap{width:180px;height:180px;font-size:16px}
 .dice-roll-label{color:#fff;font-weight:700;font-size:1.05rem;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .dice-roll-label .die-face-num{font-size:2.6rem;font-weight:800;line-height:1;color:#fff}
+/* Veredito da rolagem (padrão de Tormenta e D&D): crítico, passou, falhou. */
+.dice-verdict{font-weight:800;font-size:1.15rem;letter-spacing:.02em}
+.dice-verdict.crit{color:var(--gold)}
+.dice-verdict.pass{color:#16a34a}
+.dice-verdict.fail,.dice-verdict.critfail{color:var(--bad)}
+.dice-result.pass .big{color:#16a34a}
+.dice-result.critfail .big{color:var(--bad)}
+/* Animação de crítico no meio da tela: ouro explode, o dado brilha e
+   pula; na falha crítica o fundo escurece de vermelho e o dado treme.
+   Passou/falhou só tingem o fundo de verde/vermelho. */
+.dice-roll-overlay.crit{background:radial-gradient(circle at 50% 45%,rgba(250,204,21,.55),rgba(20,9,43,.78) 70%)}
+.dice-roll-overlay.critfail{background:radial-gradient(circle at 50% 45%,rgba(220,38,38,.5),rgba(20,9,43,.85) 75%)}
+.dice-roll-overlay.pass{background:radial-gradient(circle at 50% 45%,rgba(34,197,94,.35),rgba(20,9,43,.75) 70%)}
+.dice-roll-overlay.fail{background:radial-gradient(circle at 50% 45%,rgba(220,38,38,.3),rgba(20,9,43,.8) 75%)}
+.dice-roll-overlay.crit #diceRollBig .die-wrap{filter:drop-shadow(0 0 26px rgba(250,204,21,.95));animation:critPop .6s ease-in-out}
+.dice-roll-overlay.critfail #diceRollBig .die-wrap{filter:drop-shadow(0 0 20px rgba(220,38,38,.85));animation:critShake .5s ease-in-out}
+@keyframes critPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes critShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.dice-roll-label .dice-verdict{font-size:1.4rem;margin-top:6px}
+.dice-roll-label .dice-verdict.crit{color:#fde047}
+.dice-roll-label .dice-verdict.pass{color:#4ade80}
+.dice-roll-label .dice-verdict.fail,.dice-roll-label .dice-verdict.critfail{color:#fca5a5}
 .dice-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .dice-pick label{flex:1;min-width:120px}
 .dice-pick select{width:100%;margin-top:4px}
@@ -1302,6 +1324,7 @@ button.page-name:hover{color:var(--vio)}
       <div class="row" style="margin-top:14px;gap:8px">
         <label class="small muted">Qtd <input class="field" id="diceQty" type="number" value="1" min="1" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
         <label class="small muted">Mod <input class="field" id="diceMod" type="number" value="0" min="-20" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
+        <label class="small muted" title="Classe de Dificuldade do teste — padrão de Tormenta e D&D: 15 (médio)">CD <input class="field" id="diceDc" type="number" value="15" min="1" max="40" style="width:64px;padding:7px 10px;min-height:38px"></label>
         <span style="flex:1"></span>
         <button class="btn gold" id="rollBtn">Rolar</button>
       </div>
@@ -1342,6 +1365,7 @@ button.page-name:hover{color:var(--vio)}
     <div class="row" style="margin-top:14px;gap:8px;align-items:flex-end;flex-wrap:wrap">
       <label class="small muted">Qtd <input class="field" id="diceSheetQty" type="number" value="1" min="1" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
       <label class="small muted">Mod <input class="field" id="diceSheetMod" type="number" value="0" min="-20" max="20" style="width:64px;padding:7px 10px;min-height:38px"></label>
+      <label class="small muted" title="Classe de Dificuldade do teste — padrão de Tormenta e D&D: 15 (médio)">CD <input class="field" id="diceSheetDc" type="number" value="15" min="1" max="40" style="width:64px;padding:7px 10px;min-height:38px"></label>
       <span style="flex:1"></span>
       <button class="btn gold" id="diceSheetRoll">Rolar</button>
     </div>
@@ -4104,7 +4128,7 @@ function rollDiceCore(sides,qty,mod){
 }
 function renderDiceHist(){
   var html=DICE_HISTORY.slice(0,8).map(function(r){
-    return '<div class="row"><span>'+icon("dice",16)+'</span><span class="grow" style="flex:1">'+esc(r.who)+" · "+r.qty+"d"+r.sides+(r.mod?(r.mod>0?"+"+r.mod:r.mod):"")+" = <strong>"+r.total+"</strong></span><span class=\"tiny\">"+timeAgo(r.time)+"</span></div>";
+    return '<div class="row"><span>'+icon("dice",16)+'</span><span class="grow" style="flex:1">'+esc(r.who)+" · "+r.qty+"d"+r.sides+(r.mod?(r.mod>0?"+"+r.mod:r.mod):"")+" = <strong>"+r.total+"</strong> "+(r.verdict?'<span class="dice-verdict '+(r.vcls||"")+'" style="font-size:.8rem">'+esc(r.verdict)+'</span>':"")+"</span><span class=\"tiny\">"+timeAgo(r.time)+"</span></div>";
   }).join("");
   var h1=$("#diceHist"); if(h1)h1.innerHTML=html;
   var h2=$("#diceSheetHist"); if(h2)h2.innerHTML=html;
@@ -4112,7 +4136,7 @@ function renderDiceHist(){
 function recordDiceRoll(roll,opts){
   var who=activeIdentity().name;
   var before=diceUnlockedThemes();
-  DICE_HISTORY.unshift({who:who,sides:roll.sides,qty:roll.qty,mod:roll.mod,rolls:roll.rolls,total:roll.total,time:Date.now()});
+  DICE_HISTORY.unshift({who:who,sides:roll.sides,qty:roll.qty,mod:roll.mod,rolls:roll.rolls,total:roll.total,time:Date.now(),verdict:roll.verdict,vcls:roll.verdictClass});
   while(DICE_HISTORY.length>50)DICE_HISTORY.pop();
   saveDiceHistory();
   renderDiceHist(); /* P21: a rolagem não reconstrói os selects de dados */
@@ -4190,14 +4214,32 @@ function animateBigDiceRoll(sides,theme,roll,done){
   anim.onfinish=function(){
     finished=true; clearInterval(iv);
     diceRollBig.innerHTML=dieSVG(sides,roll.rolls[0],theme);
-    diceRollLabel.innerHTML='<span class="die-face-num">'+roll.total+'</span>';
-    setTimeout(function(){diceRollOverlay.hidden=true;done();},900);
+    /* Veredito no meio da tela: a classe pinta o fundo (ouro no
+       crítico, vermelho na falha crítica, verde/vermelho no
+       passou/falhou) e anima o dado (pula no crítico, treme na
+       falha crítica). Crítico fica mais tempo na tela. */
+    diceRollOverlay.classList.add(roll.verdictClass||"");
+    diceRollLabel.innerHTML='<span class="die-face-num">'+roll.total+'</span><div class="dice-verdict '+(roll.verdictClass||"")+'">'+(roll.verdict||"")+'</div>';
+    var hold=(roll.verdictClass==="crit"||roll.verdictClass==="critfail")?1600:900;
+    setTimeout(function(){diceRollOverlay.hidden=true;diceRollOverlay.className="dice-roll-overlay";done();},hold);
   };
 }
-function doDiceRoll(qtyEl,modEl,resultEl,stageEl,btnEl){
+function doDiceRoll(qtyEl,modEl,dcEl,resultEl,stageEl,btnEl){
   var qty=Math.max(1,Math.min(20,+qtyEl.value||1));
   var modv=Math.max(-20,Math.min(20,+modEl.value||0));
+  var dc=Math.max(1,Math.min(40,+(dcEl&&dcEl.value)||15));
   var roll=rollDiceCore(diceSides,qty,modv);
+  /* Veredito (padrão de Tormenta e D&D): 20 natural num d20 é acerto
+     crítico e 1 natural é falha crítica — sempre, não importa o
+     modificador. Fora isso, o total (dado + mod) contra a CD do
+     teste: >= CD passou, < CD falhou. A CD é o mestre quem define;
+     o padrão 15 é o "médio" dos dois sistemas. */
+  var verdict, vcls;
+  if(roll.crit){verdict="ACERTO CRÍTICO!";vcls="crit";}
+  else if(roll.fail){verdict="FALHA CRÍTICA!";vcls="critfail";}
+  else if(roll.total>=dc){verdict="PASSOU";vcls="pass";}
+  else{verdict="FALHOU";vcls="fail";}
+  roll.verdict=verdict; roll.verdictClass=vcls; roll.dc=dc;
   if(btnEl)btnEl.disabled=true;
   var box=resultEl;
   box.style.display="block"; box.className="dice-result";
@@ -4209,16 +4251,24 @@ function doDiceRoll(qtyEl,modEl,resultEl,stageEl,btnEl){
     var fin=dieSVG(diceSides,roll.rolls[0],diceTheme)+'<div class="small muted">d'+diceSides+' · '+t.name+'</div>';
     var a=$("#diceStage"); if(a)a.innerHTML=fin;
     var b=$("#diceSheetStage"); if(b)b.innerHTML=fin;
-    box.className="dice-result"+(roll.crit?" crit":roll.fail?" fail":"");
-    box.innerHTML='<div class="big">'+roll.total+'</div><div class="small muted">'+roll.label+" → ["+roll.rolls.join(", ")+"]"
-      +(roll.crit?" · <strong>crítico!</strong>":roll.fail?" · <strong>falha crítica</strong>":"")+"</div>";
+    box.className="dice-result "+vcls;
+    box.innerHTML='<div class="dice-verdict '+vcls+'">'+verdict+'</div><div class="big">'+roll.total+'</div><div class="small muted">'+roll.label+" → ["+roll.rolls.join(", ")+"] · CD "+dc+"</div>";
     if(btnEl)btnEl.disabled=false;
     recordDiceRoll(roll);
   });
 }
 $("#rollBtn").addEventListener("click",function(){
-  doDiceRoll($("#diceQty"),$("#diceMod"),$("#diceResult"),$("#diceStage"),this);
+  doDiceRoll($("#diceQty"),$("#diceMod"),$("#diceDc"),$("#diceResult"),$("#diceStage"),this);
 });
+/* A CD é a mesma nos dois roladores (painel e folha): mudar num
+   lugar muda no outro, pra não rolar com a CD errada. */
+(function(){
+  var d1=$("#diceDc"), d2=$("#diceSheetDc");
+  if(d1&&d2){
+    d1.addEventListener("change",function(){d2.value=d1.value});
+    d2.addEventListener("change",function(){d1.value=d2.value});
+  }
+})();
 function bindDiceSelect(selSides,selTheme){
   var s=$(selSides), th=$(selTheme);
   if(s)s.addEventListener("change",function(){
@@ -4257,7 +4307,7 @@ $("#diceFab").addEventListener("click",function(){closeMoreSheet();openDiceSheet
 $("#diceSheetClose").addEventListener("click",closeDiceSheet);
 if(diceSheet)diceSheet.addEventListener("click",function(e){if(e.target===diceSheet)closeDiceSheet()});
 $("#diceSheetRoll").addEventListener("click",function(){
-  doDiceRoll($("#diceSheetQty"),$("#diceSheetMod"),$("#diceSheetResult"),$("#diceSheetStage"),this);
+  doDiceRoll($("#diceSheetQty"),$("#diceSheetMod"),$("#diceSheetDc"),$("#diceSheetResult"),$("#diceSheetStage"),this);
 });
 
 /* ---------- publicar: rápido + editor de turno ---------- */
