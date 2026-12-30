@@ -3980,29 +3980,166 @@ var THEME_PRESETS=[
   css:'body{font-family:Georgia,serif;background:#efe7fa;margin:0;padding:0}\n.capa{height:120px;background:linear-gradient(120deg,#3b0f7a,#5b21b6 60%,#7c3aed)}\n.perfil{background:#fffdf8;max-width:640px;margin:-40px auto 28px;border-radius:24px;padding:28px;box-shadow:0 12px 30px rgba(76,29,149,.18)}\n.avatar{width:76px;height:76px;border-radius:50%;background:#6d28d9;color:#fff;font-size:34px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin-top:-66px;border:4px solid #fffdf8}\nh1{color:#4c1d95;margin:12px 0 4px}\nh2{color:#4c1d95;font-size:18px;margin:20px 0 6px}\n.sub{color:#c9930a;font-weight:bold;margin:0 0 12px}\n.tags span{background:#ede4fd;color:#6d28d9;border-radius:999px;padding:5px 12px;margin:0 6px 6px 0;display:inline-block;font-size:13px}'}
 ];
 var themeAccent="#6d28d9";
-/* Sanitizador do tema customizado (demo): regex de emergência, nunca
-   confiar só nele. BACKEND: quando API_BASE ligar, o tema vai para o
-   servidor e o sanitizador de verdade roda lá (ex.: DOMPurify no
-   servidor, lista de tags/atributos permitidos) — o front só renderiza
-   o que o servidor devolveu limpo. O HTML customizado NUNCA entra na
-   página principal: só dentro de iframe com sandbox="", sem scripts. */
+/* S9: sanitizador do tema por tokenizador, não regex. O antigo era regex
+   puro e furável: <style> fora da lista, tag sem fechamento passava, on*
+   e javascript: com entidades passavam, </style> no CSS escapava do
+   <style>. O BACKEND roda o mesmo código (worker, sanitizeTemaHtml/Css)
+   no PUT do tema — o front só renderiza o que o servidor devolveu limpo,
+   e a prévia usa este mesmo sanitizador. O HTML customizado NUNCA entra
+   na página principal: só dentro de iframe com sandbox="", sem scripts.
+   Testes: backend/test-s9-sanitize.js. */
+// S9-START — sanitizador de tema (mesmo código no Worker).
+var TEMA_ALLOWED_TAGS={a:1,b:1,i:1,em:1,strong:1,u:1,span:1,div:1,p:1,br:1,ul:1,ol:1,li:1,blockquote:1,code:1,pre:1,h1:1,h2:1,h3:1,img:1};
+// Tags cujo CONTEÚDO é código ou ativo: somem junto com o conteúdo.
+// As demais fora da allowlist perdem só a tag e o texto continua.
+var TEMA_DROP_CONTENT_TAGS={script:1,style:1,iframe:1,object:1,embed:1,applet:1,noscript:1,template:1,svg:1,math:1,title:1,xmp:1,noembed:1,noframes:1,frame:1,frameset:1,listing:1,plaintext:1};
+var TEMA_NAMED_ENTITIES={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",colon:":",Tab:"\t",NewLine:"\n",nbsp:" "};
+// Decodifica entidades ANTES de qualquer validação: é o que impede
+// &#x6f;nclick=, javascript&#58; e java<TAB>script: de passarem.
+function decodeTemaEntities(s){
+  return String(s).replace(/&(#x[0-9a-fA-F]+|#X[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g,function(m,body){
+    if(body[0]==="#"){
+      var code=(body[1]==="x"||body[1]==="X")?parseInt(body.slice(2),16):parseInt(body.slice(1),10);
+      if(!isFinite(code)||code<=0||code>0x10FFFF)return m;
+      try{return String.fromCodePoint(code)}catch(e){return m}
+    }
+    return Object.prototype.hasOwnProperty.call(TEMA_NAMED_ENTITIES,body)?TEMA_NAMED_ENTITIES[body]:m;
+  });
+}
+// URL segura: decodifica, tira whitespace/controle (o navegador tira
+// na hora de navegar) e só aceita http(s) — https só para <img>.
+function temaSafeUrl(val,httpsOnly){
+  var v=decodeTemaEntities(val).replace(/[\x00-\x20\x7F]+/g,"");
+  return httpsOnly?/^https:\/\//i.test(v):/^https?:\/\//i.test(v);
+}
+function sanitizeTemaHtml(html,report){
+  var s=String(html||"");
+  var out="",i=0,n=s.length;
+  function rep(label){if(report)report(label)}
+  while(i<n){
+    var lt=s.indexOf("<",i);
+    if(lt===-1){out+=s.slice(i);break}
+    if(lt>i)out+=s.slice(i,lt);
+    if(s.indexOf("<!--",lt)===lt){
+      var end=s.indexOf("-->",lt+4);
+      i=end===-1?n:end+3;
+      rep("comentário");
+      continue;
+    }
+    if(s.indexOf("<!",lt)===lt||s.indexOf("<?",lt)===lt){
+      var end2=s.indexOf(">",lt+2);
+      i=end2===-1?n:end2+1;
+      rep("declaração");
+      continue;
+    }
+    if(s[lt+1]==="/"){
+      var m=/^<\/([a-zA-Z][a-zA-Z0-9]*)\s*>/.exec(s.slice(lt));
+      if(m){
+        var tag=m[1].toLowerCase();
+        if(TEMA_ALLOWED_TAGS[tag])out+="</"+tag+">";
+        else rep("</"+tag+">");
+        i=lt+m[0].length;
+      }else{
+        out+="&lt;";
+        i=lt+1;
+      }
+      continue;
+    }
+    var m2=/^<([a-zA-Z][a-zA-Z0-9]*)/.exec(s.slice(lt));
+    if(!m2){out+="&lt;";i=lt+1;continue}
+    var tag2=m2[1].toLowerCase();
+    var j=lt+m2[0].length;
+    var attrs=[];
+    var closed=false;
+    while(j<n){
+      while(j<n&&/\s/.test(s[j]))j++;
+      if(j>=n)break;
+      if(s[j]===">"){closed=true;j++;break}
+      if(s[j]==="/"&&s[j+1]===">"){closed=true;j+=2;break}
+      if(s[j]==="/"){j++;continue}
+      var am=/^[^\s=\/>]+/.exec(s.slice(j));
+      if(!am){j++;continue}
+      var rawName=am[0];
+      j+=am[0].length;
+      while(j<n&&/\s/.test(s[j]))j++;
+      var rawVal="";
+      if(s[j]==="="){
+        j++;
+        while(j<n&&/\s/.test(s[j]))j++;
+        var q=s[j];
+        if(q==='"'||q==="'"){
+          var end3=s.indexOf(q,j+1);
+          if(end3===-1){rawVal=s.slice(j+1);j=n}
+          else{rawVal=s.slice(j+1,end3);j=end3+1}
+        }else{
+          var vm=/^[^\s>]*/.exec(s.slice(j));
+          rawVal=vm?vm[0]:"";
+          j+=rawVal.length;
+        }
+      }
+      attrs.push([rawName,rawVal]);
+    }
+    if(!closed){rep("<"+tag2+">");i=n;break}
+    if(TEMA_DROP_CONTENT_TAGS[tag2]){
+      var cm=new RegExp("</"+tag2+"\\s*>","i").exec(s.slice(j));
+      // Sem fechamento: some só a tag de abertura; o resto é texto
+      // inerte e continua valendo (não comer o conteúdo legítimo).
+      i=cm?j+cm.index+cm[0].length:j;
+      rep("<"+tag2+">");
+      continue;
+    }
+    if(!TEMA_ALLOWED_TAGS[tag2]){rep("<"+tag2+">");i=j;continue}
+    if(tag2==="br"){out+="<br>";i=j;continue}
+    var outAttrs="";
+    for(var a=0;a<attrs.length;a++){
+      var name=decodeTemaEntities(attrs[a][0]).toLowerCase().replace(/[^a-z0-9-]/g,"");
+      var val=decodeTemaEntities(attrs[a][1]);
+      if(!name||name.indexOf("on")===0||name==="style"){rep(name?"atributo "+name:"atributo");continue}
+      if(name==="href"&&tag2==="a"){
+        if(!temaSafeUrl(val,false)){rep("link");continue}
+        outAttrs+=' href="'+esc(val)+'"';
+      }else if(name==="src"&&tag2==="img"){
+        if(!temaSafeUrl(val,true)){rep("imagem");continue}
+        outAttrs+=' src="'+esc(val)+'"';
+      }else if(name==="alt"||name==="title"){
+        outAttrs+=' '+name+'="'+esc(val)+'"';
+      }else if(name==="class"){
+        if(!/^[a-zA-Z0-9 _-]+$/.test(val)){rep("classe");continue}
+        outAttrs+=' class="'+esc(val)+'"';
+      }else{
+        rep("atributo "+name);
+      }
+    }
+    out+="<"+tag2+outAttrs+">";
+    i=j;
+  }
+  return out.slice(0,20000);
+}
+function sanitizeTemaCss(css,report){
+  var s=String(css||"");
+  function rep(label){if(report)report(label)}
+  // Qualquer <...> some: é o que fecha o </style> e injeta markup.
+  if(s.indexOf("<")!==-1){s=s.replace(/<[^>]*>?/g,"");rep("tag no CSS")}
+  if(/@import/i.test(s)){s=s.replace(/@import[^;]*;?/gi,"");rep("@import")}
+  if(/expression/i.test(s)){s=s.replace(/expression\s*\(/gi,"");rep("expression()")}
+  if(/behavior/i.test(s)){s=s.replace(/behavior\s*:/gi,"");rep("behavior:")}
+  if(/javascript\s*:/i.test(s)){s=s.replace(/javascript\s*:/gi,"");rep("javascript:")}
+  if(/vbscript\s*:/i.test(s)){s=s.replace(/vbscript\s*:/gi,"");rep("vbscript:")}
+  // url(): só http(s) e data:image/ passam; o resto vira url().
+  s=s.replace(/url\s*\(\s*(['"]?)([^)]*)\1\s*\)/gi,function(m,q,inner){
+    var v=String(inner).replace(/\\[0-9a-fA-F]{1,6}\s?/g,"").replace(/\\/g,"").replace(/[\x00-\x20\x7F]+/g,"").replace(/^['"]|['"]$/g,"");
+    if(/^(https?:\/\/|data:image\/)/i.test(v))return m;
+    rep("url()");
+    return "url()";
+  });
+  return s.slice(0,5000);
+}
+// S9-END
 function sanitizeTheme(html,css){
   var removed=[];
-  function dropTag(s,tag){return s.replace(new RegExp("<"+tag+"[\\s\\S]*?</"+tag+"\\s*>","gi"),function(){removed.push(tag);return ""})}
-  function dropVoid(s,tag){return s.replace(new RegExp("<"+tag+"(?:\\s[^>]*)?\\/?>","gi"),function(){removed.push(tag);return ""})}
-  var cleanHtml=html;
-  ["script","iframe","object","embed","applet","form","audio","video","title"].forEach(function(t){cleanHtml=dropTag(cleanHtml,t)});
-  ["meta","link","base","source","track"].forEach(function(t){cleanHtml=dropVoid(cleanHtml,t)});
-  cleanHtml=cleanHtml
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,function(){removed.push("atributo de evento (onclick e afins)");return ""})
-    .replace(/(href|src|srcset|action|formaction)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,function(){removed.push("link javascript:");return ""})
-    .replace(/style\s*=\s*(["'])[^"']*(?:javascript:|expression\s*\()[^"']*\1/gi,function(){removed.push("estilo com javascript:");return ""});
-  var cleanCss=css
-    .replace(/behavior\s*:/gi,function(){removed.push("behavior: no CSS");return ""})
-    .replace(/expression\s*\([^)]*\)/gi,function(){removed.push("expression() no CSS");return ""})
-    .replace(/url\s*\(\s*["']?\s*javascript:[^)]*\)/gi,function(){removed.push("url javascript: no CSS");return ""})
-    .replace(/@import[^;]+;/gi,function(){removed.push("@import no CSS");return ""});
-  return {html:cleanHtml,css:cleanCss,removed:removed};
+  var seen={};
+  function rep(label){if(!seen[label]){seen[label]=1;removed.push(label)}}
+  return {html:sanitizeTemaHtml(html,rep),css:sanitizeTemaCss(css,rep),removed:removed};
 }
 /* Documento completo do tema (prévia e página do perfil usam o mesmo). */
 function themeDocFor(html,css,accent){
