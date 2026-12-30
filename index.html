@@ -251,8 +251,11 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 /* O dado ROLA de verdade quando rola: gira 2 voltas, quica para os
    lados e para cima, como um dado quicando na mesa — não é só um
    balanço. A rolagem dura ~3s (animateDiceRoll) e o giro repete
-   enquanto ela dura; no fim a classe sai e o dado para no valor. */
-.die-rolling svg{animation:dieSpin .7s ease-in-out infinite}
+   enquanto ela dura; no fim a classe sai e o dado para no valor.
+   A animação vive no STAGE (não no svg): o svg é recriado a cada
+   troca de face (120ms), então uma animação nele nunca passava
+   dos 120ms e só balançava. No stage ela gira sem interrupção. */
+.die-rolling{animation:dieSpin .7s ease-in-out infinite}
 @keyframes dieSpin{0%{transform:translate(0,0) rotate(0deg) scale(1)}20%{transform:translate(-16px,-20px) rotate(-140deg) scale(1.05)}40%{transform:translate(14px,2px) rotate(-290deg) scale(.96)}60%{transform:translate(-10px,-14px) rotate(-450deg) scale(1.06)}80%{transform:translate(8px,0) rotate(-600deg) scale(.98)}100%{transform:translate(0,0) rotate(-720deg) scale(1)}}
 .dice-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .dice-pick label{flex:1;min-width:120px}
@@ -3888,21 +3891,19 @@ function shadeHex(hex,amt){
 function dieTexture(themeId, fill, fill2, ink){
   switch(themeId){
     case "padrao":
-      /* Mármore de dado de verdade (como nas fotos de referência):
-         nuvens largas e MARCANTES nas cores do próprio dado — a
-         versão suave quase não aparecia ("os dados não estão com
-         textura"), então as faixas agora têm opacidade alta e
-         contraste de verdade. O número continua legível por cima:
-         é grosso e com contorno. */
-      var lt=shadeHex(fill,50), dk=shadeHex(fill,-32);
+      /* Mármore com contraste de verdade no prata: veio claro é
+         branco puro e o escuro é cinza bem escuro, não tons
+         derivados do prata (que sumiam no prata e o dado parecia
+         chapado). */
+      var lt="#ffffff", dk="#3f3f46";
       return '<g fill="none" stroke-linecap="round">'
-        +'<path d="M4 34 C 26 20, 50 38, 74 24 C 84 18, 90 22, 96 20" stroke="'+lt+'" stroke-width="16" opacity=".38"/>'
-        +'<path d="M6 48 C 28 38, 50 54, 72 44 C 82 39, 90 42, 96 40" stroke="'+lt+'" stroke-width="13" opacity=".30"/>'
-        +'<path d="M2 62 C 24 50, 46 68, 68 56 C 82 49, 90 54, 96 52" stroke="'+lt+'" stroke-width="14" opacity=".34"/>'
-        +'<path d="M8 84 C 30 72, 54 88, 76 78 C 86 73, 92 76, 96 74" stroke="'+lt+'" stroke-width="12" opacity=".32"/>'
-        +'<path d="M28 6 C 34 26, 26 46, 34 66 C 38 78, 34 86, 38 94" stroke="'+dk+'" stroke-width="11" opacity=".30"/>'
-        +'<path d="M72 6 C 66 26, 76 44, 68 64 C 64 76, 68 86, 64 94" stroke="'+dk+'" stroke-width="10" opacity=".28"/>'
-        +'<path d="M12 44 C 30 38, 48 48, 66 42" stroke="'+lt+'" stroke-width="3" opacity=".55"/>'
+        +'<path d="M4 34 C 26 20, 50 38, 74 24 C 84 18, 90 22, 96 20" stroke="'+lt+'" stroke-width="16" opacity=".45"/>'
+        +'<path d="M6 48 C 28 38, 50 54, 72 44 C 82 39, 90 42, 96 40" stroke="'+lt+'" stroke-width="13" opacity=".38"/>'
+        +'<path d="M2 62 C 24 50, 46 68, 68 56 C 82 49, 90 54, 96 52" stroke="'+lt+'" stroke-width="14" opacity=".42"/>'
+        +'<path d="M8 84 C 30 72, 54 88, 76 78 C 86 73, 92 76, 96 74" stroke="'+lt+'" stroke-width="12" opacity=".40"/>'
+        +'<path d="M28 6 C 34 26, 26 46, 34 66 C 38 78, 34 86, 38 94" stroke="'+dk+'" stroke-width="11" opacity=".40"/>'
+        +'<path d="M72 6 C 66 26, 76 44, 68 64 C 64 76, 68 86, 64 94" stroke="'+dk+'" stroke-width="10" opacity=".38"/>'
+        +'<path d="M12 44 C 30 38, 48 48, 66 42" stroke="'+lt+'" stroke-width="3" opacity=".65"/>'
         +'</g>'
         +'<ellipse cx="32" cy="24" rx="30" ry="17" fill="#ffffff" opacity=".32"/>'
         +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".22"/>';
