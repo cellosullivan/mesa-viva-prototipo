@@ -3885,13 +3885,17 @@ function dieShape(sides){
    referência (mármore com faces). O d6 usa os cantos do quadrado; o
    recorte do formato aparando as pontas fica por conta do clipPath. */
 function dieFacets(sides){
-  /* Facetas removidas por pedido dele (30 dez 2026): os triângulos
-     alternados claro/escuro formavam linhas retas do centro aos
-     vértices, parecendo uma "sombra de linhas retas sobreposta" na
-     face do dado. O dado das fotos de referência é liso — o 3D vem
-     do mármore, do brilho e da sombra — então a face agora é só
-     base + textura + brilho/sombra, sem linha nenhuma. */
-  return '';
+  /* Sombreamento 3D das facetas — só tonalidade, sem traço: triângulos
+     do centro a cada aresta, alternando claro/escuro com opacidade
+     bem baixa. Sem stroke, então não aparece linha nenhuma (as
+     linhas eram o problema antes). Dá volume de gema ao dado. */
+  var v=dieVerts(sides), out="";
+  for(var i=0;i<v.length;i++){
+    var a=v[i], b=v[(i+1)%v.length];
+    var light=i%2===0;
+    out+='<polygon points="50,50 '+a[0]+','+a[1]+' '+b[0]+','+b[1]+'" fill="'+(light?"#ffffff":"#000000")+'" opacity="'+(light?".05":".06")+'"/>';
+  }
+  return out;
 }
 /* Textura de cada conjunto de dados: não é só a cor que muda — cada
    tema tem um material próprio, desenhado à mão em curvas orgânicas
@@ -3922,9 +3926,7 @@ function dieTexture(themeId, fill, fill2, ink){
         +'<path d="M16 30 C 32 42, 46 56, 58 70 C 66 78, 72 84, 78 90" stroke="'+dk+'" stroke-width="10" opacity=".38"/>'
         +'<path d="M52 8 C 62 20, 70 32, 78 46 C 84 56, 88 64, 92 72" stroke="'+dk+'" stroke-width="9" opacity=".34"/>'
         +'<path d="M10 60 C 26 54, 42 64, 58 58 C 70 54, 82 56, 92 54" stroke="'+lt+'" stroke-width="2.5" opacity=".55"/>'
-        +'</g>'
-        +'<ellipse cx="32" cy="24" rx="30" ry="17" fill="#ffffff" opacity=".32"/>'
-        +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".22"/>';
+        +'</g>';
     case "natureza":
       return '<g fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round" opacity=".78">'
         +'<path d="M12 90 C 24 78, 16 66, 28 56 C 36 49, 32 42, 38 36"/>'
@@ -4041,9 +4043,18 @@ function dieSVG(sides,value,themeId){
      porque os raios continuaram lá. Dado liso, como nas fotos. */
   var tex=dieTexture(themeId, fill, fill2, ink);
   var numStroke=(t.id==="dourado"||t.id==="padrao")?"#ffffff":"#000000";
+  /* 3D marmorizado: base + mármore + facetas (só tonalidade, sem
+     linha) + brilho forte em cima e sombra embaixo + borda chanfrada
+     (um filete escuro por dentro da aresta — o recorte do svg corta
+     a metade de fora, então só fica o chanfro de dentro). */
+  var rim=shadeHex(fill,-35);
+  var rimPts=dieVerts(sides).map(function(p){return p[0]+','+p[1]}).join(' ');
   return '<div class="die-wrap die-fx-'+themeId+'"><svg viewBox="0 0 100 100" aria-hidden="true" style="clip-path:polygon('+clipPts+')"><defs><clipPath id="clip'+sides+themeId+uid+'">'+dieShape(sides)+'</clipPath></defs>'
     +'<g fill="'+fill+'" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'
-    +'<g clip-path="url(#clip'+sides+themeId+uid+')">'+dieFacets(sides)+tex+'</g>'
+    +'<g clip-path="url(#clip'+sides+themeId+uid+')">'+tex+dieFacets(sides)
+    +'<ellipse cx="32" cy="22" rx="28" ry="15" fill="#ffffff" opacity=".5"/>'
+    +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".3"/></g>'
+    +'<polygon points="'+rimPts+'" fill="none" stroke="'+rim+'" stroke-width="5" opacity=".5" stroke-linejoin="round"/>'
     +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'" stroke="'+numStroke+'" stroke-width="2.5" stroke-opacity=".35" paint-order="stroke">'+value+'</text></svg>'
     +dieOrbitHTML(themeId)+'</div>';
 }
