@@ -571,7 +571,7 @@ body.in-chat .dice-fab{display:none}
   .topnav .nav-label{display:none}
   .search{max-width:260px}
   .me-chip .me-name{display:none}
-  .dice-fab{position:fixed;right:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
+  .dice-fab{position:fixed;left:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
     bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
     display:grid;place-items:center;cursor:pointer}
@@ -584,7 +584,7 @@ body.in-chat .dice-fab{display:none}
    há botão de dado — o dado some. Em aparelho de toque o botão
    flutuante e o sheet existem em qualquer largura, como no modo móvel. */
 @media (pointer:coarse){
-  .dice-fab{position:fixed;right:16px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer}
+  .dice-fab{position:fixed;left:16px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer}
   .dice-sheet{position:fixed;inset:0;z-index:var(--z-dicesheet);background:rgba(20,10,40,.5);display:none;align-items:flex-end}
   .dice-sheet.open{display:flex}
   .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
@@ -615,7 +615,7 @@ body.in-chat .dice-fab{display:none}
   .more-sheet .cnt{margin-left:auto;color:var(--ink2);font-size:.82rem;font-weight:600}
   /* botão de dado flutuante: o rolador some com a coluna direita até
      1080px, então no celular o dado vive aqui (item 1 da revisão). */
-  .dice-fab{position:fixed;right:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
+  .dice-fab{position:fixed;left:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
     bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
     display:grid;place-items:center;cursor:pointer}
