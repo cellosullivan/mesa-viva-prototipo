@@ -257,11 +257,11 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 @keyframes dieOrbit{from{transform:scaleY(.82) rotate(0deg)}to{transform:scaleY(.82) rotate(360deg)}}
 .die-orbit i{position:absolute;display:block;animation:dieTwinkle 1.6s ease-in-out infinite}
 @keyframes dieTwinkle{0%,100%{opacity:.5;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
-.die-fx-fogo .die-orbit{animation-duration:4s}
-.die-fx-gelo .die-orbit{animation-duration:8s}
-.die-fx-dourado .die-orbit{animation-duration:5s}
-.die-fx-sombra .die-orbit{animation-duration:9s}
-.die-fx-natureza .die-orbit{animation-duration:6s}
+.die-fx-fogo .die-orbit{animation-duration:2.5s}
+.die-fx-gelo .die-orbit{animation-duration:4s}
+.die-fx-dourado .die-orbit{animation-duration:3s}
+.die-fx-sombra .die-orbit{animation-duration:5s}
+.die-fx-natureza .die-orbit{animation-duration:3.5s}
 /* Rolagem no meio da tela: o dado grande rola solto, sem controle,
    como um dado de verdade, e sempre para no centro, em pé. */
 .dice-roll-overlay{position:fixed;inset:0;z-index:var(--z-diceroll);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(20,9,43,.62)}
@@ -3980,35 +3980,35 @@ var dieSvgUid=0; /* Sufixo único por renderização para o id do recorte
    (a moldura define: 8px no rolador, 16px no dado grande). */
 function dieOrbitHTML(themeId){
   var spec={
-    fogo:{dur:"4s",parts:[
+    fogo:{dur:"2.5s",parts:[
       {x:94,y:50,s:1,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"0s"},
       {x:72,y:11,s:.8,c:"#fde047",g:"rgba(253,224,71,.8)",d:".3s"},
       {x:28,y:11,s:.9,c:"#f97316",g:"rgba(249,115,22,.8)",d:".6s"},
       {x:6,y:50,s:.7,c:"#fde047",g:"rgba(253,224,71,.8)",d:".9s"},
       {x:28,y:89,s:1,c:"#ef4444",g:"rgba(239,68,68,.8)",d:"1.2s"},
       {x:72,y:89,s:.8,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"1.5s"}]},
-    gelo:{dur:"8s",parts:[
+    gelo:{dur:"4s",parts:[
       {x:94,y:50,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s"},
       {x:72,y:11,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".4s"},
       {x:28,y:11,s:.8,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:".8s"},
       {x:6,y:50,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.2s"},
       {x:28,y:89,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"1.6s"},
       {x:72,y:89,s:.7,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2s"}]},
-    dourado:{dur:"5s",parts:[
+    dourado:{dur:"3s",parts:[
       {x:94,y:50,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s"},
       {x:72,y:11,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".3s"},
       {x:28,y:11,s:.8,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".6s"},
       {x:6,y:50,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".9s"},
       {x:28,y:89,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.2s"},
       {x:72,y:89,s:.7,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"1.5s"}]},
-    sombra:{dur:"9s",parts:[
+    sombra:{dur:"5s",parts:[
       {x:94,y:50,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s"},
       {x:72,y:11,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".5s"},
       {x:28,y:11,s:1.1,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1s"},
       {x:6,y:50,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.5s"},
       {x:28,y:89,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2s"},
       {x:72,y:89,s:1,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"2.5s"}]},
-    natureza:{dur:"6s",parts:[
+    natureza:{dur:"3.5s",parts:[
       {x:94,y:50,s:1,c:"#4ade80",g:"rgba(74,222,128,.7)",d:"0s"},
       {x:72,y:11,s:.8,c:"#22c55e",g:"rgba(34,197,94,.7)",d:".3s"},
       {x:28,y:11,s:.9,c:"#a3e635",g:"rgba(163,230,53,.7)",d:".6s"},
@@ -4153,8 +4153,12 @@ var diceAnimIv=null; /* P14: dá para cancelar a animação ao desmontar */
 var diceRollOverlay=$("#diceRollOverlay"), diceRollBig=$("#diceRollBig"), diceRollLabel=$("#diceRollLabel");
 function animateBigDiceRoll(sides,theme,roll,done){
   if(!diceRollOverlay||!diceRollBig||!diceRollBig.animate)return done();
-  var maxX=Math.max(30,Math.min(200,window.innerWidth/2-110));
-  var maxY=Math.max(30,Math.min(140,window.innerHeight/2-140));
+  /* Rolagem mais lenta e com freio gradual: 5s (no máximo 6s), o dado
+     começa rápido e vai diminuindo até parar no centro. Os offsets
+     seguem p^1.6 — os primeiros quadros passam rápido e os últimos
+     demoram, então o giro e os pulos desaceleram junto. */
+  var maxX=Math.max(30,Math.min(260,window.innerWidth/2-95));
+  var maxY=Math.max(30,Math.min(180,window.innerHeight/2-150));
   var finished=false, start=Date.now();
   diceRollOverlay.hidden=false;
   diceRollLabel.textContent="Rolando "+roll.label+"…";
@@ -4162,23 +4166,23 @@ function animateBigDiceRoll(sides,theme,roll,done){
     if(finished)return;
     var face=1+Math.floor(Math.random()*sides);
     diceRollBig.innerHTML=dieSVG(sides,face,theme);
-    if(Date.now()-start>=3000)clearInterval(iv);
+    if(Date.now()-start>=5000)clearInterval(iv);
   },120);
   /* Começa no centro (na mão), viaja solto no meio da rolagem e
      assenta no centro: o alcance cresce até o meio e fecha no fim. */
   var keys=[], rot=0, n=14;
   for(var i=0;i<=n;i++){
     var p=i/n;
-    if(i===0){keys.push({transform:"translate(0px,0px) rotate(0deg) scale(1)"});continue;}
-    if(i===n){keys.push({transform:"translate(0px,0px) rotate("+(Math.round(rot/360)*360)+"deg) scale(1)"});continue;}
+    if(i===0){keys.push({transform:"translate(0px,0px) rotate(0deg) scale(1)",offset:0});continue;}
+    if(i===n){keys.push({transform:"translate(0px,0px) rotate("+(Math.round(rot/360)*360)+"deg) scale(1)",offset:1});continue;}
     var spread=Math.sin(Math.PI*p);
     rot+=120+Math.random()*300;
     var x=(Math.random()*2-1)*maxX*spread;
     var y=(Math.random()*2-1)*maxY*spread*.8-spread*25;
     var s=.95+Math.random()*.12;
-    keys.push({transform:"translate("+x.toFixed(0)+"px,"+y.toFixed(0)+"px) rotate("+Math.round(rot)+"deg) scale("+s.toFixed(2)+")"});
+    keys.push({transform:"translate("+x.toFixed(0)+"px,"+y.toFixed(0)+"px) rotate("+Math.round(rot)+"deg) scale("+s.toFixed(2)+")",offset:Math.pow(p,1.6)});
   }
-  var anim=diceRollBig.animate(keys,{duration:3000,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
+  var anim=diceRollBig.animate(keys,{duration:5000,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
   anim.onfinish=function(){
     finished=true; clearInterval(iv);
     diceRollBig.innerHTML=dieSVG(sides,roll.rolls[0],theme);
