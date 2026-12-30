@@ -3855,14 +3855,13 @@ function dieShape(sides){
    referência (mármore com faces). O d6 usa os cantos do quadrado; o
    recorte do formato aparando as pontas fica por conta do clipPath. */
 function dieFacets(sides){
-  var v=dieVerts(sides);
-  var c=sides===4?[50,62]:[50,50];
-  var out="";
-  for(var i=0;i<v.length;i++){
-    var a=v[i], b=v[(i+1)%v.length];
-    out+='<polygon points="'+c[0]+","+c[1]+" "+a[0]+","+a[1]+" "+b[0]+","+b[1]+'" fill="'+(i%2===0?"#000000":"#ffffff")+'" opacity="'+(i%2===0?".09":".08")+'"/>';
-  }
-  return out;
+  /* Facetas removidas por pedido dele (30 dez 2026): os triângulos
+     alternados claro/escuro formavam linhas retas do centro aos
+     vértices, parecendo uma "sombra de linhas retas sobreposta" na
+     face do dado. O dado das fotos de referência é liso — o 3D vem
+     do mármore, do brilho e da sombra — então a face agora é só
+     base + textura + brilho/sombra, sem linha nenhuma. */
+  return '';
 }
 /* Textura de cada conjunto de dados: não é só a cor que muda — cada
    tema tem um material próprio, desenhado à mão em curvas orgânicas
