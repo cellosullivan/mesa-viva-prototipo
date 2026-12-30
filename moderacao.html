@@ -115,7 +115,7 @@
 /* URL do Worker quando o backend estiver no ar. Vazio = console
    desligado (mostra o aviso e não deixa entrar). No deploy, recebe
    a mesma URL que o API_BASE do index.html. */
-var API_BASE = "";
+var API_BASE = "https://mesa-viva-api.mesa-viva-rpg.workers.dev";
 
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -126,6 +126,7 @@ var ME = null;            // usuário logado (de GET /api/auth/me), com role
 var currentStatus = "open";
 var nextCursor = null;
 var twoFactorChallenge = null;
+var twoFactorMethod = null; // A-04: o verify do Worker exige o method
 
 function showMsg(text, kind){
   var el = $("#statusLine");
@@ -157,6 +158,7 @@ function setLoggedOut(){
   $("#loginPass").value = "";
   $("#twoFactorCode").value = "";
   twoFactorChallenge = null;
+  twoFactorMethod = null;
 }
 
 async function afterLogin(){
@@ -186,6 +188,7 @@ $("#loginBtn").addEventListener("click", async function(){
     var data = await api("/api/auth/login", "POST", { email: email, password: pass });
     if (data.needs_2fa) {
       twoFactorChallenge = data.challenge;
+      twoFactorMethod = data.method || null; // A-04: guardar o method do login
       $("#twoFactorBox").classList.remove("hidden");
       $("#twoFactorHint").textContent = data.method === "email"
         ? "O código de 6 dígitos foi enviado para o seu e-mail."
@@ -204,7 +207,7 @@ $("#twoFactorBtn").addEventListener("click", async function(){
   if (!code) { showMsg("Digite o código.", "err"); return; }
   showMsg("Confirmando…");
   try {
-    await api("/api/auth/2fa/verify", "POST", { challenge: twoFactorChallenge, code: code });
+    await api("/api/auth/2fa/verify", "POST", { challenge: twoFactorChallenge, method: twoFactorMethod, code: code });
     await afterLogin();
   } catch (e) { showMsg(e.message, "err"); }
 });
@@ -220,6 +223,7 @@ $("#twoFactorEmailBtn").addEventListener("click", async function(){
 $("#twoFactorBackBtn").addEventListener("click", function(){
   $("#twoFactorBox").classList.add("hidden");
   twoFactorChallenge = null;
+  twoFactorMethod = null;
   showMsg("");
 });
 
