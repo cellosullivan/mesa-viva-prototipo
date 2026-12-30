@@ -3929,6 +3929,11 @@ function saveDiceHistory(){saveBlob(DICE_HISTORY_KEY,DICE_HISTORY)}
 var DICE_HISTORY=loadDiceHistory();
 function diceUnlockedThemes(){
   var out={padrao:true};
+  /* Na demonstração todos os conjuntos são livres: o desbloqueio por
+     rolagens é por aparelho aqui (o progresso vive no navegador) e não
+     acompanha a conta. Quando o backend ligar (API_BASE), volta a
+     valer a progressão — o desbloqueio passa a seguir a conta. */
+  if(!API_BASE){DICE_THEMES.forEach(function(t){out[t.id]=true;});return out;}
   var n=DICE_HISTORY.length, sidesUsed={}, nat20=false;
   DICE_HISTORY.forEach(function(r){sidesUsed[r.sides]=true;if(r.sides===20&&r.rolls.indexOf(20)>=0)nat20=true;});
   var allSides=DICE_SIDES.every(function(s){return sidesUsed[s]});
