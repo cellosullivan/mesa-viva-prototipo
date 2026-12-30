@@ -861,7 +861,7 @@ button.page-name:hover{color:var(--vio)}
           <select class="field" id="quickComm" aria-label="Comunidade" style="min-height:40px;padding:7px 12px"></select>
           <span style="flex:1"></span>
           <label class="btn line sm" for="quickPhotoFile" title="Anexar foto ou GIF ao turno">📷 Foto ou GIF</label>
-          <input type="file" id="quickPhotoFile" accept="image/*" hidden>
+          <input type="file" id="quickPhotoFile" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
           <button class="btn line sm" id="openEditor">Editor completo</button>
           <button class="btn sm" id="quickPublish">Publicar</button>
         </div>
@@ -968,7 +968,7 @@ button.page-name:hover{color:var(--vio)}
           <div class="chat-input">
             <button class="iconbtn" id="chatDice" aria-label="Rolar d20 no chat" title="Rolar d20" style="background:var(--vio-soft);color:var(--vio)"><span data-icon="dice"></span></button>
             <label class="iconbtn" for="chatPhotoFile" aria-label="Anexar foto ou GIF" title="Anexar foto ou GIF" style="background:var(--vio-soft);color:var(--vio);cursor:pointer">📷</label>
-            <input type="file" id="chatPhotoFile" accept="image/*" hidden>
+            <input type="file" id="chatPhotoFile" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
             <div id="chatText" class="editable" contenteditable="true" data-placeholder="Escreva… pode ser turno longo também" role="textbox" aria-label="Escrever mensagem"></div>
             <button class="btn" id="chatSend">Enviar</button>
           </div>
@@ -998,7 +998,7 @@ button.page-name:hover{color:var(--vio)}
         <p class="small muted" style="margin-bottom:12px">Use um tema pronto com uma foto de fundo sua: o tema inteiro se adequa às cores da foto, sempre com contraste para o texto não ficar ilegível. Quem visitar seu perfil vê a foto e as cores adaptadas.</p>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
           <label class="btn line sm" for="bgPhotoFile">📷 Escolher foto de fundo</label>
-          <input type="file" id="bgPhotoFile" accept="image/*" hidden>
+          <input type="file" id="bgPhotoFile" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
           <button class="btn ghost sm" id="bgPhotoRemove" style="display:none">Remover foto</button>
         </div>
         <div class="mt12" id="bgPhotoPreview"></div>
@@ -1274,7 +1274,7 @@ button.page-name:hover{color:var(--vio)}
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
       <span class="small muted">Anexe uma foto ou GIF seu (opcional) — aparece abaixo do texto do turno.</span>
       <label class="btn line sm" for="editorPhotoFile">📷 Foto ou GIF</label>
-      <input type="file" id="editorPhotoFile" accept="image/*" hidden>
+      <input type="file" id="editorPhotoFile" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
     </div>
     <div class="photo-preview" id="editorPhotoPreview"></div>
     <p class="tiny muted mt8">Vídeo: suba no YouTube como “não listado”, no Vimeo ou no PeerTube e cole o link na postagem — o vídeo aparece embutido, mas nunca vai para o servidor do Mesa Viva.</p>
@@ -1418,7 +1418,7 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
     <div class="story-preview" id="storyPreview"><p class="muted small">Escolha uma foto, ou escreva um texto.</p></div>
     <div class="row" style="flex-wrap:wrap;gap:8px;margin:14px 0">
       <label class="btn line sm" for="storyFile">Escolher foto</label>
-      <input type="file" id="storyFile" accept="image/*" hidden>
+      <input type="file" id="storyFile" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
       <span class="small muted">A prévia é só local; nada é enviado. Foto até 5 MB.</span>
     </div>
     <label class="lbl" for="storyText">Texto do story</label>
@@ -1438,7 +1438,7 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
 
 <!-- janelinhas de chat (PC) -->
 <div class="chat-dock" id="chatDock" aria-label="Conversas abertas"></div>
-<input type="file" id="dockPhotoFile" accept="image/*" hidden>
+<input type="file" id="dockPhotoFile" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
 <!-- pop-up de mensagem recebida (janelinha fechada ou outra conversa) -->
 <div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden></div>
 
@@ -2134,9 +2134,9 @@ function handleEditablePaste(e,cb){
     if(it.type&&it.type.indexOf("image/")===0){
       e.preventDefault();
       var f=it.getAsFile(); if(!f)continue;
-      var r=new FileReader();
-      r.onload=function(){if(typeof r.result==="string")cb(r.result)};
-      r.readAsDataURL(f);
+      var err=imageFileError(f,null);
+      if(err){imageErrorToast(err,"Essa imagem colada não pôde ser aproveitada.");return}
+      readImageDataURL(f,function(data){if(typeof data==="string")cb(data)},function(kind){imageErrorToast(kind)});
       return;
     }
   }
@@ -3822,30 +3822,87 @@ $("#quickPublish").addEventListener("click",function(){
 var quickPhoto=null, editorPhoto=null;
 /* Anexar foto ou GIF (o GIF usa o mesmo fluxo da foto; em demo fica
    local — o upload real via R2 presign entra quando o backend ligar). */
-function readPhotoFile(input,cb){
-  var f=input.files&&input.files[0]; if(!f)return;
-  var isImage=f.type&&f.type.indexOf("image/")===0;
-  if(!isImage){toast("Escolha uma foto ou GIF.");input.value="";return}
-  if(f.size>5*1024*1024){toast((f.type==="image/gif"?"Esse GIF é grande demais":"Essa foto é grande demais")+" (máximo 5 MB).");input.value="";return}
+/* S11: checagem de imagem em duas camadas. O MIME declarado não basta:
+   renomear .svg para .png troca o type, e o teste indexOf("image/")===0
+   deixava o SVG passar. Agora o front confere o MIME contra a mesma
+   allowlist do backend (PNG, JPG, GIF, WebP, AVIF) e os magic bytes do
+   conteúdo — SVG nunca passa, nem renomeado. Testes:
+   backend/test-s11-svg.js. */
+var IMAGE_UPLOAD_TYPES={"image/png":1,"image/jpeg":1,"image/gif":1,"image/webp":1,"image/avif":1};
+// Erro de validação síncrona (MIME/tamanho) ou null. maxBytes null = sem teto.
+function imageFileError(f,maxBytes){
+  if(!f.type||!IMAGE_UPLOAD_TYPES[f.type])return f.type==="image/svg+xml"?"svg":"type";
+  if(maxBytes&&f.size>maxBytes)return "size";
+  return null;
+}
+// Fareja os primeiros bytes: devolve "svg", o MIME raster detectado, ou null.
+function sniffImageHead(buf){
+  var b=new Uint8Array(buf);
+  if(b.length>=4&&b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return "image/png";
+  if(b.length>=3&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff)return "image/jpeg";
+  if(b.length>=4&&b[0]===0x47&&b[1]===0x49&&b[2]===0x46&&b[3]===0x38)return "image/gif";
+  if(b.length>=12&&b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50)return "image/webp";
+  if(b.length>=12&&b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70&&b[8]===0x61&&b[9]===0x76&&b[10]===0x69&&(b[11]===0x66||b[11]===0x73))return "image/avif";
+  var t="";
+  try{t=new TextDecoder().decode(buf)}catch(e){t=""}
+  t=t.replace(/^\uFEFF/,"").replace(/^\s+/,"");
+  if(/^<\?xml/i.test(t)||/^<svg[\s>]/i.test(t))return "svg";
+  return null;
+}
+// Lê o arquivo como data URL só depois de farejar os bytes.
+// badCb recebe "svg" | "invalid" | "read".
+function readImageDataURL(f,okCb,badCb){
   var r=new FileReader();
   r.onload=function(){
-    if(typeof r.result!=="string")return;
-    if(isImage&&r.result.indexOf("data:image/")===0)cb(r.result);
-    input.value="";
+    var kind=null;
+    try{kind=sniffImageHead(r.result)}catch(e){kind=null}
+    if(kind==="svg"){badCb("svg");return}
+    if(!kind){badCb("invalid");return}
+    // O farejado tem que bater com o declarado (igual ao backend):
+    // PNG com MIME de JPEG, ou vice-versa, não passa.
+    if(f.type&&kind!==f.type.toLowerCase()){badCb("invalid");return}
+    var r2=new FileReader();
+    r2.onload=function(){if(typeof r2.result==="string")okCb(r2.result)};
+    r2.onerror=function(){badCb("read")};
+    r2.readAsDataURL(f);
   };
-  r.onerror=function(){toast("Não deu para ler o arquivo. Tenta de novo.");input.value=""};
-  r.readAsDataURL(f);
+  r.onerror=function(){badCb("read")};
+  r.readAsArrayBuffer(f.slice(0,2048));
+}
+// Mensagens de erro da checagem de imagem, por motivo.
+function imageErrorToast(kind,fallback){
+  if(kind==="svg")toast("SVG não é aceito como imagem.");
+  else if(kind==="invalid")toast("Esse arquivo não é uma imagem válida (PNG, JPG, GIF, WebP ou AVIF).");
+  else if(kind==="read")toast("Não deu para ler o arquivo. Tenta de novo.");
+  else if(fallback)toast(fallback);
+}
+function readPhotoFile(input,cb){
+  var f=input.files&&input.files[0]; if(!f)return;
+  var err=imageFileError(f,5*1024*1024);
+  if(err){
+    if(err==="size")toast((f.type==="image/gif"?"Esse GIF é grande demais":"Essa foto é grande demais")+" (máximo 5 MB).");
+    else imageErrorToast(err,"Escolha uma foto ou GIF.");
+    input.value="";return;
+  }
+  readImageDataURL(f,function(data){
+    if(data.indexOf("data:image/")===0)cb(data);
+    input.value="";
+  },function(kind){imageErrorToast(kind);input.value=""});
 }
 /* Ler imagem para a foto de fundo: sem o teto de 5 MB do anexo de
    turno, porque a foto é reduzida para 1200px antes de salvar. */
 function readImageFile(input,cb){
   var f=input.files&&input.files[0]; if(!f)return;
-  if(!(f.type&&f.type.indexOf("image/")===0)){toast("Escolha uma imagem.");input.value="";return}
-  if(f.size>20*1024*1024){toast("Essa foto é grande demais (máximo 20 MB).");input.value="";return}
-  var r=new FileReader();
-  r.onload=function(){if(typeof r.result==="string"&&r.result.indexOf("data:image/")===0)cb(r.result);input.value=""};
-  r.onerror=function(){toast("Não deu para ler o arquivo. Tenta de novo.");input.value=""};
-  r.readAsDataURL(f);
+  var err=imageFileError(f,20*1024*1024);
+  if(err){
+    if(err==="size")toast("Essa foto é grande demais (máximo 20 MB).");
+    else imageErrorToast(err,"Escolha uma imagem.");
+    input.value="";return;
+  }
+  readImageDataURL(f,function(data){
+    if(data.indexOf("data:image/")===0)cb(data);
+    input.value="";
+  },function(kind){imageErrorToast(kind);input.value=""});
 }
 function photoPreviewInner(photo){
   return '<img src="'+photo+'" alt="Prévia do anexo (foto ou GIF)">'
@@ -5103,18 +5160,19 @@ function publishStory(){
 }
 $("#storyFile").addEventListener("change",function(){
   var f=this.files&&this.files[0]; if(!f)return;
-  var isImage=f.type&&f.type.indexOf("image/")===0;
-  if(!isImage){toast("Escolha uma foto.");this.value="";return}
-  if(f.size>5*1024*1024){toast("Essa foto é grande demais para a prévia (máximo 5 MB).");this.value="";return}
-  var r=new FileReader();
-  r.onload=function(){
+  var self=this;
+  var err=imageFileError(f,5*1024*1024);
+  if(err){
+    if(err==="size")toast("Essa foto é grande demais para a prévia (máximo 5 MB).");
+    else imageErrorToast(err,"Escolha uma foto.");
+    self.value="";return;
+  }
+  readImageDataURL(f,function(data){
     /* a prévia é só local: o dataURL vive na memória da aba e não é
        guardado em lugar nenhum. O upload de verdade (R2 presign,
        com expiração em 24h) entra quando o backend ligar. */
-    if(typeof r.result!=="string")return;
-    if(isImage&&r.result.indexOf("data:image/")===0){storyDraft.img=r.result;storyPreview();}
-  };
-  r.readAsDataURL(f);
+    if(typeof data==="string"&&data.indexOf("data:image/")===0){storyDraft.img=data;storyPreview();}
+  },function(kind){imageErrorToast(kind);self.value=""});
 });
 $("#storyText").addEventListener("input",storyPreview);
 $$("#storyGrads .swatch").forEach(function(b){
