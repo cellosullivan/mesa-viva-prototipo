@@ -84,8 +84,9 @@ img,svg{display:block;max-width:100%}
 .demo-banner{max-width:1280px;margin:12px auto 0;padding:10px 16px;display:flex;gap:10px;align-items:center;
   background:var(--vio-soft);border:1.5px solid var(--line);border-radius:16px;font-size:.9rem}
 .demo-banner button{margin-left:auto;flex:none}
-/* menu "⋯" do post: copiar link funciona; silenciar e denunciar vão
-   para a moderação quando o backend ligar (item 10 da revisão) */
+/* menu "⋯" do post: copiar link funciona; denunciar envia para a
+   fila de moderação (S20) e silenciar vai para a moderação quando o
+   backend ligar (item 10 da revisão) */
 .post-menu{position:fixed;z-index:var(--z-postmenu);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;min-width:230px}
 .post-menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
 .post-menu button:hover{background:var(--vio-soft)}
@@ -1264,7 +1265,7 @@ button.page-name:hover{color:var(--vio)}
 <div class="post-menu" id="postMenu" role="menu" aria-label="Opções da publicação" hidden>
   <button data-pm="copy" role="menuitem">Copiar link</button>
   <button data-pm="mute" role="menuitem">Silenciar autor <span class="chip gold">em breve</span></button>
-  <button data-pm="report" role="menuitem">Denunciar <span class="chip gold">em breve</span></button>
+  <button data-pm="report" role="menuitem">Denunciar</button>
 </div>
 <div class="overlay" id="editorOverlay" role="dialog" aria-modal="true" aria-label="Editor de turno">
   <div class="modal wide">
@@ -2208,9 +2209,9 @@ function bindPost(el,post){
   bindOpeners(el);
 }
 /* Menu "⋯" do post (item 10 da revisão): copiar link funciona de
-   verdade; silenciar e denunciar mostram "em breve" até a moderação
-   existir (BACKEND: POST /api/posts/:id/denunciar e
-   POST /api/me/silenciados). */
+   verdade; denunciar envia para a fila de moderação (POST
+   /api/reports, S20) e silenciar mostra "em breve" até existir
+   (BACKEND: POST /api/me/silenciados). */
 var postMenuPost=null;
 function openPostMenu(post,btn){
   postMenuPost=post;
@@ -2237,7 +2238,17 @@ $("#postMenu").addEventListener("click",function(e){
   }else if(act==="mute"){
     toast("Silenciar autor: em breve. A moderação ainda não está ligada.");
   }else if(act==="report"){
-    toast("Denúncia: em breve. Vai para a moderação humana quando o backend ligar.");
+    // S20: a denúncia vai para a fila de moderação (POST /api/reports),
+    // que o console independente (moderacao.html) lê e tria.
+    if(AUTH.mode==="demo"){toast("Denúncia: precisa do backend ligado. Na demonstração nada é enviado.");closePostMenu();return}
+    var reason=prompt("Motivo da denúncia:");
+    if(reason===null){closePostMenu();return}
+    reason=String(reason).trim();
+    if(!reason){toast("Informe o motivo da denúncia.");closePostMenu();return}
+    var targetId=postMenuPost?String(postMenuPost.id||""):"";
+    apiPost("/api/reports",{target_type:"post",target_id:targetId,reason:reason}).then(
+      function(){toast("Denúncia enviada para a moderação. Obrigado.")},
+      function(e){toast(e.message||"Não deu para enviar a denúncia.")});
   }
   closePostMenu();
 });
