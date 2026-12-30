@@ -264,6 +264,9 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .die-embers{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .die-embers i{position:absolute;display:block;border-radius:50%;animation:dieEmberRise 2.8s ease-in infinite}
 @keyframes dieEmberRise{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:translate(var(--dx,.3em),-5em) scale(.35);opacity:0}}
+.die-float{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.die-float i{position:absolute;display:block;animation:dieFloat 3s ease-in-out infinite}
+@keyframes dieFloat{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-.5em) scale(1.08);opacity:1}}
 /* Raios de sol do Dourado (elemento Luz): 8 feixes girando devagar. */
 .die-rays{position:absolute;left:50%;top:50%;width:230%;height:230%;margin:-115% 0 0 -115%;pointer-events:none;animation:dieRaysSpin 16s linear infinite}
 .die-rays i{position:absolute;left:50%;top:0;width:1.8em;height:50%;margin-left:-.9em;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(to top,rgba(250,204,21,.85),rgba(250,204,21,0))}
@@ -3939,10 +3942,10 @@ var DICE_COLORS={4:"#e11d48",6:"#2563eb",8:"#16a34a",10:"#7c3aed",12:"#ea580c",2
 var DICE_THEMES=[
  {id:"padrao",name:"Padrão",desc:"Prata com mármore 3D.",fill:"#c0c0c0",fill2:"#e5e7eb",ink:"#1f2937",unlock:null},
  {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com chama e brasas subindo.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
- {id:"gelo",name:"Gelo",desc:"Azul e ciano, com chama gelada e brasas subindo.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
- {id:"dourado",name:"Dourado",desc:"Luz com raios de sol e chama dourada.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
- {id:"sombra",name:"Sombra",desc:"Roxo escuro, com névoa e chama fantasma.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
- {id:"natureza",name:"Natureza",desc:"Verde com chama verde e brasas subindo.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
+ {id:"gelo",name:"Gelo",desc:"Azul e ciano, com cristais de gelo flutuando.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
+ {id:"dourado",name:"Dourado",desc:"Luz com raios de sol e faíscas douradas.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
+ {id:"sombra",name:"Sombra",desc:"Roxo escuro, com névoa e fumaça roxa.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
+ {id:"natureza",name:"Natureza",desc:"Verde com fadas e flores flutuando.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
 ];
 function dieThemeById(id){return DICE_THEMES.filter(function(t){return t.id===id})[0]||DICE_THEMES[0]}
 function dieVerts(sides){
@@ -4059,20 +4062,56 @@ var dieSvgUid=0; /* Sufixo único por renderização para o id do recorte
    folhas. O Padrão não tem — é o base. Os tamanhos usam em
    (a moldura define: 8px no rolador, 16px no dado grande). */
 function dieFxHTML(themeId){
-  /* Estilo da chama do GIF: brilho (aura) atrás do dado, uma chama
-     grande tremeluzindo e brasas subindo. Cada conjunto na sua cor.
-     O Padrão não tem efeito — é o base. */
+  /* O estilo é o do GIF (fluido, brilhante, orgânico) — mas cada
+     conjunto mantém o SEU elemento. Nada de foguinho em tudo:
+     Fogo é chama, Gelo é gelo, Dourado é luz, Sombra é névoa,
+     Natureza é fada e flor. */
+  var flame="clip-path:polygon(50% 0,85% 55%,70% 90%,50% 100%,30% 90%,15% 55%)";
+  var flower="clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)";
+  var star="clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)";
+  var diamond="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)";
+  var circle="border-radius:50%";
   var spec={
-    fogo:{core:"#fef3c7",mid:"#fb923c",out:"#ef4444",aura:"rgba(249,115,22,.5)",embers:["#fb923c","#fde047","#ef4444","#f97316"]},
-    gelo:{core:"#ffffff",mid:"#7dd3fc",out:"#38bdf8",aura:"rgba(125,211,252,.5)",embers:["#bae6fd","#e0f2fe","#7dd3fc","#ffffff"]},
-    dourado:{core:"#fefce8",mid:"#facc15",out:"#f59e0b",aura:"rgba(250,204,21,.55)",embers:["#facc15","#fde047","#fef08a","#f59e0b"],rays:true},
-    sombra:{core:"#ede9fe",mid:"#a78bfa",out:"#7c3aed",aura:"rgba(139,92,246,.5)",embers:["#a78bfa","#c4b5fd","#ddd6fe","#8b5cf6"],mist:true},
-    natureza:{core:"#fefce8",mid:"#4ade80",out:"#16a34a",aura:"rgba(74,222,128,.45)",embers:["#4ade80","#bbf7d0","#a3e635","#86efac"]}
+    fogo:{aura:"rgba(249,115,22,.5)",flame:{core:"#fef3c7",mid:"#fb923c",out:"#ef4444"},rise:["#fb923c","#fde047","#ef4444","#f97316"]},
+    gelo:{aura:"rgba(125,211,252,.5)",float:[
+      {x:94,y:50,s:1.4,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s",sh:diamond},
+      {x:72,y:11,s:1.1,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".5s",sh:diamond},
+      {x:28,y:11,s:1.3,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:"1s",sh:diamond},
+      {x:6,y:50,s:1.1,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.5s",sh:diamond},
+      {x:28,y:89,s:1.4,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"2s",sh:diamond},
+      {x:72,y:89,s:1.1,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2.5s",sh:diamond}],
+      rise:["#bae6fd","#e0f2fe","#7dd3fc","#ffffff"]},
+    dourado:{aura:"rgba(250,204,21,.55)",rays:true,float:[
+      {x:94,y:50,s:1.4,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s",sh:star},
+      {x:72,y:11,s:1.1,c:"#fde047",g:"rgba(253,224,71,.85)",d:".4s",sh:star},
+      {x:28,y:11,s:1.3,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".8s",sh:star},
+      {x:6,y:50,s:1.1,c:"#fde047",g:"rgba(253,224,71,.85)",d:"1.2s",sh:star},
+      {x:28,y:89,s:1.4,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.6s",sh:star},
+      {x:72,y:89,s:1.1,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"2s",sh:star}],
+      rise:["#facc15","#fde047","#fef08a","#f59e0b"]},
+    sombra:{aura:"rgba(139,92,246,.5)",mist:true,float:[
+      {x:94,y:50,s:1.6,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s",sh:circle},
+      {x:72,y:11,s:1.3,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".6s",sh:circle},
+      {x:28,y:11,s:1.5,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1.2s",sh:circle},
+      {x:6,y:50,s:1.3,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.8s",sh:circle},
+      {x:28,y:89,s:1.6,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2.4s",sh:circle},
+      {x:72,y:89,s:1.3,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"3s",sh:circle}],
+      rise:["#a78bfa","#c4b5fd","#ddd6fe","#8b5cf6"]},
+    natureza:{aura:"rgba(74,222,128,.45)",float:[
+      {x:94,y:50,s:1.6,c:"#f472b6",g:"rgba(244,114,182,.7)",d:"0s",sh:flower},
+      {x:28,y:11,s:1.5,c:"#f9a8d4",g:"rgba(249,168,212,.7)",d:".7s",sh:flower},
+      {x:72,y:89,s:1.6,c:"#ffffff",g:"rgba(255,255,255,.7)",d:"1.4s",sh:flower},
+      {x:72,y:11,s:1.1,c:"#fde047",g:"rgba(253,224,71,.9)",d:".3s",sh:circle},
+      {x:6,y:50,s:1,c:"#fef08a",g:"rgba(254,240,138,.9)",d:"1s",sh:circle},
+      {x:28,y:89,s:1.1,c:"#fde047",g:"rgba(253,224,71,.9)",d:"1.7s",sh:circle}],
+      rise:["#4ade80","#bbf7d0","#a3e635","#f472b6"]}
   }[themeId];
   if(!spec)return "";
   var h="";
   h+='<div class="die-aura" style="background:radial-gradient(circle,'+spec.aura+' 0%,rgba(0,0,0,0) 68%)"></div>';
-  h+='<div class="die-flame" style="background:linear-gradient(to top,'+spec.core+' 0%,'+spec.mid+' 45%,'+spec.out+' 78%,rgba(0,0,0,0) 100%)"></div>';
+  if(spec.flame){
+    h+='<div class="die-flame" style="background:linear-gradient(to top,'+spec.flame.core+' 0%,'+spec.flame.mid+' 45%,'+spec.flame.out+' 78%,rgba(0,0,0,0) 100%)"></div>';
+  }
   if(spec.rays){
     h+='<div class="die-rays">';
     for(var i=0;i<8;i++)h+='<i style="transform:rotate('+(i*45)+'deg)"></i>';
@@ -4089,9 +4128,16 @@ function dieFxHTML(themeId){
     });
     h+='</div>';
   }
-  /* Brasas subindo (como no GIF): 6 brasas, cada uma com posição,
-     tamanho, duração e atraso diferentes — o movimento fica orgânico. */
-  var embers=[
+  if(spec.float){
+    h+='<div class="die-float">';
+    spec.float.forEach(function(p){
+      h+='<i style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.s+'em;height:'+p.s+'em;background:'+p.c+';box-shadow:0 0 .9em .25em '+p.g+';animation-delay:'+p.d+';'+(p.sh||circle)+'"></i>';
+    });
+    h+='</div>';
+  }
+  /* Partículas subindo (o movimento fluido do GIF): 6, cada uma com
+     posição, tamanho, duração e atraso diferentes. */
+  var rise=[
     {x:30,s:.55,dur:"2.6s",d:"0s",dx:"-.4em"},
     {x:45,s:.4,dur:"3.1s",d:".7s",dx:".3em"},
     {x:60,s:.65,dur:"2.4s",d:"1.2s",dx:"-.2em"},
@@ -4099,8 +4145,8 @@ function dieFxHTML(themeId){
     {x:52,s:.55,dur:"2.8s",d:".4s",dx:"-.5em"},
     {x:66,s:.4,dur:"3.2s",d:"2.1s",dx:".2em"}];
   h+='<div class="die-embers">';
-  embers.forEach(function(e,i){
-    var c=spec.embers[i%spec.embers.length];
+  rise.forEach(function(e,i){
+    var c=spec.rise[i%spec.rise.length];
     h+='<i style="left:'+e.x+'%;bottom:18%;width:'+e.s+'em;height:'+e.s+'em;background:'+c+';box-shadow:0 0 .8em .2em '+c+';animation-duration:'+e.dur+';animation-delay:'+e.d+';--dx:'+e.dx+'"></i>';
   });
   return h+'</div>';
