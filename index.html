@@ -268,11 +268,11 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .die-fx-natureza .die-orbit{animation-duration:3.5s}
 /* Raios de sol do Dourado (elemento Luz): 8 feixes girando devagar. */
 .die-rays{position:absolute;left:50%;top:50%;width:230%;height:230%;margin:-115% 0 0 -115%;pointer-events:none;animation:dieRaysSpin 16s linear infinite}
-.die-rays i{position:absolute;left:50%;top:0;width:1.2em;height:50%;margin-left:-.6em;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(to top,rgba(250,204,21,.8),rgba(250,204,21,0))}
+.die-rays i{position:absolute;left:50%;top:0;width:1.8em;height:50%;margin-left:-.9em;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(to top,rgba(250,204,21,.85),rgba(250,204,21,0))}
 @keyframes dieRaysSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 /* Névoa roxa da Sombra: nuvens passando ao redor do dado. */
 .die-mist{position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none}
-.die-mist i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.5),rgba(167,139,250,0) 70%);animation:dieDrift 9s ease-in-out infinite alternate}
+.die-mist i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.65),rgba(167,139,250,0) 70%);animation:dieDrift 9s ease-in-out infinite alternate}
 @keyframes dieDrift{from{transform:translateX(-.7em)}to{transform:translateX(.7em)}}
 /* Língua de fogo tremeluzindo e fada/flor flutuando. */
 @keyframes dieFlicker{0%,100%{transform:scaleY(1) scaleX(1);opacity:.75}50%{transform:scaleY(1.35) scaleX(.8);opacity:1}}
@@ -735,8 +735,13 @@ button.page-name:hover{color:var(--vio)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- refinamento visual: mesa, dados e pergaminho ---------- */
-.hero-art{border-radius:var(--r);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow)}
+.hero-art{border-radius:var(--r);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow);position:relative}
 .hero-art svg{width:100%;height:auto;display:block}
+.hero-art>img,.hero-art>video{width:100%;height:100%;object-fit:cover;display:block}
+.hero-art .cover-html{width:100%;height:100%;overflow:hidden}
+.hero-art .cover-html img,.hero-art .cover-html video{width:100%;height:100%;object-fit:cover;display:block}
+.hero-btn{position:absolute;right:16px;bottom:14px;background:rgba(20,10,40,.62);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.86rem;backdrop-filter:blur(6px);cursor:pointer}
+.hero-btn:hover{background:rgba(20,10,40,.82)}
 
 /* ---------- stories (cartões estilo Facebook) ---------- */
 .stories{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scrollbar-width:thin}
@@ -969,7 +974,7 @@ button.page-name:hover{color:var(--vio)}
         <span class="chip">cronológico · sem anúncio · só quem você segue</span>
       </div>
       <div class="stories" id="storiesRow" aria-label="Stories"></div>
-      <div class="hero-art" aria-hidden="true">
+      <div class="hero-art" id="heroArt">
         <svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid slice" role="presentation">
           <defs>
             <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="0">
@@ -1404,10 +1409,12 @@ button.page-name:hover{color:var(--vio)}
 <!-- trocar capa: cena pronta, imagem, vídeo ou HTML do personagem -->
 <div class="cover-sheet" id="coverSheet" role="dialog" aria-modal="true" aria-label="Trocar capa">
   <div class="cover-sheet-card">
-    <h3 style="margin-top:0">Trocar capa</h3>
+    <h3 style="margin-top:0" id="coverSheetTitle">Trocar capa</h3>
     <div class="cover-preview" id="coverPreview"></div>
-    <p class="tiny muted" style="margin:12px 0 6px">Cenas prontas</p>
-    <div class="cover-scene-grid" id="coverScenes"></div>
+    <div id="coverScenesWrap">
+      <p class="tiny muted" style="margin:12px 0 6px">Cenas prontas</p>
+      <div class="cover-scene-grid" id="coverScenes"></div>
+    </div>
     <p class="tiny muted" style="margin:16px 0 6px">Imagem do personagem</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <label class="btn line sm" style="cursor:pointer">Enviar imagem<input type="file" id="coverImgFile" accept="image/*" hidden></label>
@@ -3101,72 +3108,100 @@ function renderCurrentProfile(){
   on("#pfNewChar",openCharModal);
   on("#pfTurn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
   on("#pageTurnBtn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
-  /* ---------- trocar capa: cena, imagem, vídeo ou HTML ---------- */
-  var coverSheetInfo=null;
+  /* ---------- trocar capa/banner: cena, imagem, vídeo ou HTML ---------- */
+  /* O alvo é a capa de um perfil ({mode:"profile",info}) ou o banner
+     do feed ({mode:"hero"}). Os dois usam a mesma folha. */
+  var coverTarget=null;
+  function coverTargetGet(){
+    if(!coverTarget)return null;
+    return coverTarget.mode==="hero"?HERO_BANNER:PROFILE_COVERS[coverPid(coverTarget.info)];
+  }
+  function coverTargetSet(media){
+    if(!coverTarget)return;
+    if(coverTarget.mode==="hero"){HERO_BANNER=media;saveHeroBanner();}
+    else{PROFILE_COVERS[coverPid(coverTarget.info)]=media;saveProfileCovers();}
+    coverTargetRerender();
+  }
+  function coverTargetClear(){
+    if(!coverTarget)return;
+    if(coverTarget.mode==="hero"){HERO_BANNER=null;saveHeroBanner();}
+    else{delete PROFILE_COVERS[coverPid(coverTarget.info)];saveProfileCovers();}
+    coverTargetRerender();
+  }
+  function coverTargetRerender(){
+    if(!coverTarget)return;
+    if(coverTarget.mode==="hero")applyHeroBanner();
+    else{renderActiveIdentity();renderCurrentProfile();}
+    coverSheetRefresh();
+  }
+  function coverTargetPreview(){
+    if(!coverTarget)return "";
+    if(coverTarget.mode==="hero")return heroBannerHTML()||heroArtDefault;
+    return coverHTML(coverTarget.info);
+  }
   function coverSheetRefresh(){
-    if(!coverSheetInfo)return;
-    var pv=$("#coverPreview"); if(pv)pv.innerHTML=coverHTML(coverSheetInfo);
-    var g=$("#coverScenes"); if(g){
-      var custom=!!PROFILE_COVERS[coverPid(coverSheetInfo)];
+    if(!coverTarget)return;
+    var pv=$("#coverPreview"); if(pv)pv.innerHTML=coverTargetPreview();
+    var wrap=$("#coverScenesWrap"); if(wrap)wrap.style.display=coverTarget.mode==="hero"?"none":"";
+    var title=$("#coverSheetTitle"); if(title)title.textContent=coverTarget.mode==="hero"?"Trocar banner":"Trocar capa";
+    var g=$("#coverScenes"); if(g&&coverTarget.mode==="profile"){
+      var info=coverTarget.info;
+      var custom=!!PROFILE_COVERS[coverPid(info)];
       g.innerHTML=SCENES.map(function(s){
-        var on=!custom&&coverSheetInfo.cover===s[0];
+        var on=!custom&&info.cover===s[0];
         return '<button type="button" class="cover-scene'+(on?" on":"")+'" data-cover-scene="'+s[0]+'">'+sceneSVG(s[0],s[1])+'<span>'+esc(s[1])+'</span></button>';
       }).join("");
       g.querySelectorAll("[data-cover-scene]").forEach(function(b){
         b.addEventListener("click",function(){
           var kind=b.getAttribute("data-cover-scene");
-          delete PROFILE_COVERS[coverPid(coverSheetInfo)]; saveProfileCovers();
-          if(coverSheetInfo.kind==="char")coverSheetInfo.char.cover=kind;else ME.cover=kind;
-          coverSheetInfo.cover=kind;
-          renderActiveIdentity(); renderCurrentProfile(); coverSheetRefresh();
+          delete PROFILE_COVERS[coverPid(info)]; saveProfileCovers();
+          if(info.kind==="char")info.char.cover=kind;else ME.cover=kind;
+          info.cover=kind;
+          coverTargetRerender();
           toast("Capa trocada: "+SCENES.filter(function(s){return s[0]===kind})[0][1]+".");
         });
       });
     }
   }
-  function openCoverSheet(inf){
-    coverSheetInfo=inf;
-    var h=$("#coverHtml"); if(h)h.value=(PROFILE_COVERS[coverPid(inf)]||{}).html||"";
+  function openCoverSheet(target){
+    coverTarget=target;
+    var cur=coverTargetGet();
+    var h=$("#coverHtml"); if(h)h.value=(cur&&cur.html)||"";
     var iu=$("#coverImgUrl"); if(iu)iu.value="";
     var vu=$("#coverVideoUrl"); if(vu)vu.value="";
     coverSheetRefresh();
     $("#coverSheet").classList.add("open");
   }
   function closeCoverSheet(){$("#coverSheet").classList.remove("open")}
-  function coverApply(media){
-    if(!coverSheetInfo)return;
-    PROFILE_COVERS[coverPid(coverSheetInfo)]=media; saveProfileCovers();
-    renderActiveIdentity(); renderCurrentProfile(); coverSheetRefresh();
-  }
   on("#coverClose",closeCoverSheet);
   on("#coverRemove",function(){
-    if(!coverSheetInfo)return;
-    delete PROFILE_COVERS[coverPid(coverSheetInfo)]; saveProfileCovers();
-    renderActiveIdentity(); renderCurrentProfile(); coverSheetRefresh();
-    toast("Capa personalizada removida. Voltou à cena.");
+    if(!coverTarget)return;
+    var hero=coverTarget.mode==="hero";
+    coverTargetClear();
+    toast(hero?"Banner personalizado removido. Voltou ao padrão.":"Capa personalizada removida. Voltou à cena.");
   });
   on("#coverImgApply",function(){
     var u=$("#coverImgUrl").value.trim();
     if(!u){toast("Cole o link de uma imagem ou envie um arquivo.");return}
     if(!(temaSafeUrl(u,true)||/^data:image\//i.test(u))){toast("O link da imagem precisa ser https.");return}
-    coverApply({type:"image",src:u});
-    toast("Imagem aplicada como capa.");
+    coverTargetSet({type:"image",src:u});
+    toast(coverTarget.mode==="hero"?"Imagem aplicada como banner.":"Imagem aplicada como capa.");
   });
   on("#coverVideoApply",function(){
     var u=$("#coverVideoUrl").value.trim();
     if(!u){toast("Cole o link de um vídeo .mp4 ou .webm.");return}
     if(!temaSafeUrl(u,true)||!/\.(mp4|webm|ogg)(\?|#|$)/i.test(u)){toast("O link precisa ser https e terminar em .mp4, .webm ou .ogg.");return}
-    coverApply({type:"video",src:u});
-    toast("Vídeo aplicado como capa.");
+    coverTargetSet({type:"video",src:u});
+    toast(coverTarget.mode==="hero"?"Vídeo aplicado como banner.":"Vídeo aplicado como capa.");
   });
   on("#coverHtmlApply",function(){
     var raw=$("#coverHtml").value.trim();
-    if(!raw){toast("Cole o HTML da capa primeiro.");return}
+    if(!raw){toast("Cole o HTML primeiro.");return}
     var r=sanitizeTheme(raw,"");
     if(!r.html){toast("Nada aproveitável nesse HTML — ele foi todo limpo (sem scripts, sem iframes).");return}
-    coverApply({type:"html",html:raw});
+    coverTargetSet({type:"html",html:raw});
     if(r.removed.length)toast("HTML aplicado (removido: "+r.removed.join(", ")+").");
-    else toast("HTML aplicado como capa.");
+    else toast(coverTarget.mode==="hero"?"HTML aplicado como banner.":"HTML aplicado como capa.");
   });
   on("#coverImgFile","change",function(){
     var f=this.files&&this.files[0]; if(!f)return;
@@ -3179,14 +3214,14 @@ function renderCurrentProfile(){
         var cw=document.createElement("canvas");
         cw.width=Math.max(1,Math.round(w*scale)); cw.height=Math.max(1,Math.round(h*scale));
         cw.getContext("2d").drawImage(img,0,0,cw.width,cw.height);
-        coverApply({type:"image",src:cw.toDataURL("image/jpeg",0.82)});
-        toast("Imagem enviada como capa.");
+        coverTargetSet({type:"image",src:cw.toDataURL("image/jpeg",0.82)});
+        toast(coverTarget&&coverTarget.mode==="hero"?"Imagem enviada como banner.":"Imagem enviada como capa.");
       };
       img.onerror=function(){toast("Não deu para ler essa imagem. Tenta outra.")};
       img.src=data;
     });
   });
-  on("#pfCover",function(){openCoverSheet(info)});
+  on("#pfCover",function(){openCoverSheet({mode:"profile",info:info})});
   on("#pfToggleOpen",function(){
     info.char.open=!info.char.open;
     toast(info.name+(info.char.open?" agora está aberto para cena.":" fechou para novas cenas."));
@@ -4154,43 +4189,43 @@ function dieOrbitHTML(themeId){
   var flutter=function(d){return "dieFlutter "+d+" ease-in-out infinite"};
   var spec={
     fogo:{dur:"2.5s",parts:[
-      {x:94,y:50,s:1.1,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"0s",sh:flame,anim:flicker("1.1s")},
-      {x:72,y:11,s:.9,c:"#fde047",g:"rgba(253,224,71,.8)",d:".3s",sh:flame,anim:flicker("1.3s")},
-      {x:28,y:11,s:1,c:"#f97316",g:"rgba(249,115,22,.8)",d:".6s",sh:flame,anim:flicker("1s")},
-      {x:6,y:50,s:.8,c:"#fde047",g:"rgba(253,224,71,.8)",d:".9s",sh:flame,anim:flicker("1.4s")},
-      {x:28,y:89,s:1.1,c:"#ef4444",g:"rgba(239,68,68,.8)",d:"1.2s",sh:flame,anim:flicker("1.2s")},
-      {x:72,y:89,s:.9,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"1.5s",sh:flame,anim:flicker("1.05s")}]},
+      {x:94,y:50,s:1.7,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"0s",sh:flame,anim:flicker("1.1s")},
+      {x:72,y:11,s:1.4,c:"#fde047",g:"rgba(253,224,71,.8)",d:".3s",sh:flame,anim:flicker("1.3s")},
+      {x:28,y:11,s:1.6,c:"#f97316",g:"rgba(249,115,22,.8)",d:".6s",sh:flame,anim:flicker("1s")},
+      {x:6,y:50,s:1.3,c:"#fde047",g:"rgba(253,224,71,.8)",d:".9s",sh:flame,anim:flicker("1.4s")},
+      {x:28,y:89,s:1.7,c:"#ef4444",g:"rgba(239,68,68,.8)",d:"1.2s",sh:flame,anim:flicker("1.2s")},
+      {x:72,y:89,s:1.4,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"1.5s",sh:flame,anim:flicker("1.05s")}]},
     gelo:{dur:"4s",parts:[
-      {x:94,y:50,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s",sh:diamond},
-      {x:72,y:11,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".4s",sh:diamond},
-      {x:28,y:11,s:.8,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:".8s",sh:diamond},
-      {x:6,y:50,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.2s",sh:diamond},
-      {x:28,y:89,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"1.6s",sh:diamond},
-      {x:72,y:89,s:.7,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2s",sh:diamond},
-      {x:85,y:30,s:.45,c:"#ffffff",g:"rgba(255,255,255,.7)",d:".2s",sh:circle},
-      {x:15,y:70,s:.4,c:"#e0f2fe",g:"rgba(224,242,254,.7)",d:"1s",sh:circle},
-      {x:50,y:8,s:.4,c:"#bae6fd",g:"rgba(186,230,253,.7)",d:"1.8s",sh:circle}]},
+      {x:94,y:50,s:1.4,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s",sh:diamond},
+      {x:72,y:11,s:1.1,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".4s",sh:diamond},
+      {x:28,y:11,s:1.3,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:".8s",sh:diamond},
+      {x:6,y:50,s:1.1,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.2s",sh:diamond},
+      {x:28,y:89,s:1.4,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"1.6s",sh:diamond},
+      {x:72,y:89,s:1.1,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2s",sh:diamond},
+      {x:85,y:30,s:.8,c:"#ffffff",g:"rgba(255,255,255,.7)",d:".2s",sh:circle},
+      {x:15,y:70,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.7)",d:"1s",sh:circle},
+      {x:50,y:8,s:.7,c:"#bae6fd",g:"rgba(186,230,253,.7)",d:"1.8s",sh:circle}]},
     dourado:{dur:"3s",rays:true,parts:[
-      {x:94,y:50,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s",sh:star},
-      {x:72,y:11,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".3s",sh:star},
-      {x:28,y:11,s:.8,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".6s",sh:star},
-      {x:6,y:50,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".9s",sh:star},
-      {x:28,y:89,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.2s",sh:star},
-      {x:72,y:89,s:.7,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"1.5s",sh:star}]},
+      {x:94,y:50,s:1.4,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s",sh:star},
+      {x:72,y:11,s:1.1,c:"#fde047",g:"rgba(253,224,71,.85)",d:".3s",sh:star},
+      {x:28,y:11,s:1.3,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".6s",sh:star},
+      {x:6,y:50,s:1.1,c:"#fde047",g:"rgba(253,224,71,.85)",d:".9s",sh:star},
+      {x:28,y:89,s:1.4,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.2s",sh:star},
+      {x:72,y:89,s:1.1,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"1.5s",sh:star}]},
     sombra:{dur:"5s",mist:true,parts:[
-      {x:94,y:50,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s",sh:circle},
-      {x:72,y:11,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".5s",sh:circle},
-      {x:28,y:11,s:1.1,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1s",sh:circle},
-      {x:6,y:50,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.5s",sh:circle},
-      {x:28,y:89,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2s",sh:circle},
-      {x:72,y:89,s:1,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"2.5s",sh:circle}]},
+      {x:94,y:50,s:1.8,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s",sh:circle},
+      {x:72,y:11,s:1.5,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".5s",sh:circle},
+      {x:28,y:11,s:1.7,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1s",sh:circle},
+      {x:6,y:50,s:1.5,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.5s",sh:circle},
+      {x:28,y:89,s:1.8,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2s",sh:circle},
+      {x:72,y:89,s:1.5,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"2.5s",sh:circle}]},
     natureza:{dur:"3.5s",parts:[
-      {x:94,y:50,s:1,c:"#f472b6",g:"rgba(244,114,182,.7)",d:"0s",sh:flower,anim:flutter("2.2s")},
-      {x:28,y:11,s:.9,c:"#f9a8d4",g:"rgba(249,168,212,.7)",d:".6s",sh:flower,anim:flutter("2.6s")},
-      {x:72,y:89,s:1,c:"#ffffff",g:"rgba(255,255,255,.7)",d:"1.2s",sh:flower,anim:flutter("2s")},
-      {x:72,y:11,s:.7,c:"#fde047",g:"rgba(253,224,71,.9)",d:".3s",sh:circle,anim:flutter("1.8s")},
-      {x:6,y:50,s:.6,c:"#fef08a",g:"rgba(254,240,138,.9)",d:".9s",sh:circle,anim:flutter("2.4s")},
-      {x:28,y:89,s:.7,c:"#fde047",g:"rgba(253,224,71,.9)",d:"1.5s",sh:circle,anim:flutter("2.1s")}]}
+      {x:94,y:50,s:1.6,c:"#f472b6",g:"rgba(244,114,182,.7)",d:"0s",sh:flower,anim:flutter("2.2s")},
+      {x:28,y:11,s:1.5,c:"#f9a8d4",g:"rgba(249,168,212,.7)",d:".6s",sh:flower,anim:flutter("2.6s")},
+      {x:72,y:89,s:1.6,c:"#ffffff",g:"rgba(255,255,255,.7)",d:"1.2s",sh:flower,anim:flutter("2s")},
+      {x:72,y:11,s:1.1,c:"#fde047",g:"rgba(253,224,71,.9)",d:".3s",sh:circle,anim:flutter("1.8s")},
+      {x:6,y:50,s:1,c:"#fef08a",g:"rgba(254,240,138,.9)",d:".9s",sh:circle,anim:flutter("2.4s")},
+      {x:28,y:89,s:1.1,c:"#fde047",g:"rgba(253,224,71,.9)",d:"1.5s",sh:circle,anim:flutter("2.1s")}]}
   }[themeId];
   if(!spec)return "";
   var h="";
@@ -4203,9 +4238,9 @@ function dieOrbitHTML(themeId){
   /* Névoa roxa (Sombra): 3 nuvens passando ao redor do dado. */
   if(spec.mist){
     var blobs=[
-      {x:5,y:18,w:3.2,hh:2,dur:"7s",d:"0s"},
-      {x:55,y:58,w:3.6,hh:2.2,dur:"9s",d:"1.5s"},
-      {x:22,y:68,w:2.8,hh:1.8,dur:"11s",d:"3s"}];
+      {x:5,y:18,w:5,hh:3,dur:"7s",d:"0s"},
+      {x:55,y:58,w:5.5,hh:3.2,dur:"9s",d:"1.5s"},
+      {x:22,y:68,w:4.5,hh:2.8,dur:"11s",d:"3s"}];
     h+='<div class="die-mist">';
     blobs.forEach(function(b){
       h+='<i style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'em;height:'+b.hh+'em;animation-duration:'+b.dur+';animation-delay:'+b.d+'"></i>';
@@ -5135,6 +5170,29 @@ function coverHTML(info){
   if(c&&c.type==="video"&&c.src)return '<video src="'+esc(c.src)+'" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>';
   if(c&&c.type==="html"&&c.html){var r=sanitizeTheme(c.html,"");return '<div class="cover-html">'+r.html+'</div>'}
   return sceneSVG(info.cover,"Capa de "+info.name);
+}
+/* Banner do feed (o hero roxo com vela, pergaminho, pena e d20).
+   O usuário troca por imagem, vídeo ou HTML — igual à capa do perfil.
+   Em demo, fica no localStorage deste aparelho. */
+var HERO_BANNER_KEY="mesaVivaHeroBanner";
+function loadHeroBanner(){return loadBlob(HERO_BANNER_KEY,null,function(o){return o===null||isObj(o)})}
+function saveHeroBanner(){if(!saveBlob(HERO_BANNER_KEY,HERO_BANNER))toast("A mídia é grande demais para salvar neste aparelho. Tente um arquivo menor ou um link.")}
+var HERO_BANNER=loadHeroBanner();
+var heroArtDefault="";
+function heroBannerHTML(){
+  var c=HERO_BANNER;
+  if(!c)return null;
+  if(c.type==="image"&&c.src)return '<img src="'+esc(c.src)+'" alt="Banner do feed" style="width:100%;height:100%;object-fit:cover;display:block">';
+  if(c.type==="video"&&c.src)return '<video src="'+esc(c.src)+'" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>';
+  if(c.type==="html"&&c.html){var r=sanitizeTheme(c.html,"");return '<div class="cover-html">'+r.html+'</div>'}
+  return null;
+}
+function applyHeroBanner(){
+  var el=$("#heroArt"); if(!el)return;
+  if(!heroArtDefault)heroArtDefault=el.innerHTML;
+  var custom=heroBannerHTML();
+  el.innerHTML=(custom||heroArtDefault)+'<button class="hero-btn" id="heroBtn" type="button">Trocar banner</button>';
+  on("#heroBtn",function(){openCoverSheet({mode:"hero"})});
 }
 function bgPhotoOf(key){return key?PROFILE_BG_PHOTOS[key]||null:null}
 function myBgPhoto(){return bgPhotoOf("me")}
@@ -7052,7 +7110,7 @@ function initFileLabels(){
 /* ---------- início ---------- */
 renderActiveIdentity();
 fillComposerSelects();
-renderFeedFilters(); renderFeed(); renderStories();
+renderFeedFilters(); renderFeed(); renderStories(); applyHeroBanner();
 renderMyChars(); renderSide();
 renderCommunities(); renderCharacters(); renderTables();
 renderChats(); renderNotifs(); updateBadges();
