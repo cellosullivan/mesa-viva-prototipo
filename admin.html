@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesa Viva — Painel do Admin</title>
+<style>
+  /* Painel do administrador: página SEPARADA do site, totalmente
+     independente. Não carrega o index.html, não usa os dados de
+     demonstração do site e não aparece na navegação do usuário.
+     Só fala com a API do Worker. CSS reaproveitado do moderacao.html. */
+  *{box-sizing:border-box}
+  body{margin:0;background:#150f26;color:#f3efff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid #3b2d63;padding-bottom:14px}
+  h1{font-size:22px;margin:0;color:#d9ccff}
+  header .sub{color:#a99ec7;font-size:13px}
+  #logoutBtn{margin-left:auto}
+  .card{background:#241a3d;border:1px solid #3b2d63;border-radius:14px;padding:16px;margin-top:16px}
+  .muted{color:#a99ec7;font-size:13px}
+  .err{color:#fda4af}
+  .ok{color:#86efac}
+  label{display:block;font-size:13px;color:#c9bdf0;margin:12px 0 4px}
+  input,select,textarea{width:100%;background:#17112b;color:#f3efff;border:1px solid #4c3a78;border-radius:10px;padding:10px 12px;font:inherit}
+  textarea{min-height:64px;resize:vertical}
+  button{background:#6d28d9;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+  button:hover{background:#7c3aed}
+  button.ghost{background:transparent;border:1px solid #4c3a78;color:#d9ccff}
+  button.danger{background:#9f1239}
+  button.warn{background:#a16207}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .tabs button{background:#241a3d;border:1px solid #3b2d63;color:#d9ccff}
+  .tabs button.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
+  .report,.userrow{border:1px solid #3b2d63;border-radius:12px;padding:14px;margin-top:12px;background:#1e1533}
+  .report .head,.userrow .head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .badge{background:#3b2d63;color:#d9ccff;border-radius:999px;padding:2px 10px;font-size:12px}
+  .badge.st-open{background:#9f1239}
+  .badge.st-reviewing{background:#a16207}
+  .badge.st-resolved{background:#166534}
+  .badge.st-dismissed{background:#475569}
+  .report p{margin:8px 0;white-space:pre-wrap;word-break:break-word}
+  .report .meta,.userrow .meta{font-size:12px;color:#a99ec7}
+  .report a{color:#c4b5fd}
+  .triage{border-top:1px solid #3b2d63;margin-top:12px;padding-top:12px}
+  .punish{border-top:1px dashed #4c3a78;margin-top:12px;padding-top:12px}
+  .punish .row>*{flex:1 1 140px}
+  #statusLine{min-height:22px;margin-top:12px;font-size:14px}
+  .hidden{display:none}
+  .stat{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #3b2d63}
+  .stat:last-child{border-bottom:0}
+  .stat b{font-size:18px}
+  .userrow{cursor:pointer}
+  .userrow:hover{border-color:#6d28d9}
+  .userrow.sel{border-color:#6d28d9;background:#2a1e4d}
+  .note{background:#1e1533;border:1px dashed #4c3a78;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;color:#c9bdf0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mesa Viva · Painel do Admin</h1>
+    <span class="sub">Só para administradores — fora do site do usuário.</span>
+    <button id="logoutBtn" class="ghost hidden" type="button">Sair</button>
+  </header>
+
+  <div id="statusLine" role="status"></div>
+
+  <div id="loginBox" class="card">
+    <h2 style="margin:0 0 4px;font-size:18px">Entrar no painel</h2>
+    <p class="muted" style="margin:0">Use a sua conta do Mesa Viva. Só quem tem cargo de <strong>admin</strong> entra aqui — moderador não basta.</p>
+    <label for="loginEmail">E-mail</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="voce@exemplo.com">
+    <label for="loginPass">Senha</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <div class="row" style="margin-top:14px">
+      <button id="loginBtn" type="button">Entrar</button>
+    </div>
+    <div id="twoFactorBox" class="hidden">
+      <label for="twoFactorCode">Código de dois fatores</label>
+      <input id="twoFactorCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+      <p id="twoFactorHint" class="muted"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="twoFactorBtn" type="button">Confirmar código</button>
+        <button id="twoFactorEmailBtn" class="ghost hidden" type="button">Enviar código por e-mail</button>
+        <button id="twoFactorBackBtn" class="ghost" type="button">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <div class="row"><strong id="meLine"></strong></div>
+      <div class="tabs" id="mainTabs">
+        <button type="button" data-tab="resumo" class="on">Resumo</button>
+        <button type="button" data-tab="usuarios">Usuários</button>
+        <button type="button" data-tab="denuncias">Denúncias</button>
+      </div>
+    </div>
+
+    <!-- ============ RESUMO ============ -->
+    <div id="tab-resumo">
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:18px">Saúde da rede</h2>
+        <p class="muted" style="margin:0 0 8px">Números simples. Onde aparece “—”, o Worker ainda não tem um endpoint de contagem — o número não existe, não é zero.</p>
+        <div class="stat"><span>Total de usuários</span><b id="statUsers">—</b></div>
+        <div class="stat"><span>Denúncias abertas</span><b id="statReportsOpen">…</b></div>
+        <div class="stat"><span>Denúncias em análise</span><b id="statReportsReviewing">…</b></div>
+        <div class="stat"><span>Total de mesas</span><b id="statMesas">…</b></div>
+        <div class="stat"><span>Total de posts</span><b id="statPosts">—</b></div>
+        <div class="row" style="margin-top:14px">
+          <button id="refreshStatsBtn" class="ghost" type="button">Atualizar números</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:18px">Limitações conhecidas</h2>
+        <p class="muted" style="margin:0">O painel só consegue mostrar o que o Worker devolve. Hoje faltam estes endpoints no Worker — por isso alguns números e a lista completa de usuários não aparecem aqui:</p>
+        <ul class="muted" style="margin:8px 0 0;padding-left:20px">
+          <li><code>GET /api/admin/users</code> — listar usuários com busca e paginação (com e-mail, cargo e status). Sem ele, a aba Usuários só busca por nome/handle e mostra no máximo 10 resultados.</li>
+          <li><code>GET /api/admin/users/:id</code> — ver cargo, status e e-mail de um usuário. Sem ele, o detalhe do usuário não mostra o cargo nem o status atual dele.</li>
+          <li><code>GET /api/admin/stats</code> — contagens (usuários, posts, mesas, denúncias). Sem ele, o total de usuários e de posts fica “—” e os outros números são contados página por página (até 500).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ USUÁRIOS ============ -->
+    <div id="tab-usuarios" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:18px">Buscar usuário</h2>
+        <p class="muted" style="margin:0">Busca por nome ou @handle (mínimo 2 letras, no máximo 10 resultados). A busca não mostra e-mail, cargo nem status — o Worker ainda não devolve isso na busca. Clique num usuário para abrir as ações.</p>
+        <label for="userSearch">Nome ou @handle</label>
+        <div class="row">
+          <input id="userSearch" type="text" placeholder="ex.: marcelo" style="flex:1">
+          <button id="userSearchBtn" type="button">Buscar</button>
+        </div>
+      </div>
+      <div id="userList"></div>
+      <div id="userDetail" class="card hidden">
+        <h2 style="margin:0 0 4px;font-size:18px" id="userDetailTitle"></h2>
+        <p class="meta" id="userDetailMeta"></p>
+        <p class="muted">Cargo e status atuais não aparecem aqui: o Worker não tem endpoint para consultar um usuário. Se uma ação falhar, a mensagem do servidor explica o motivo (ex.: promover a moderador exige conta verificada; não dá para mudar o próprio status).</p>
+        <div class="row" style="margin-top:8px">
+          <button id="banBtn" type="button" class="danger">Banir</button>
+          <button id="suspendBtn" type="button" class="warn">Suspender</button>
+          <button id="reactivateBtn" type="button">Reativar</button>
+        </div>
+        <label for="punishReason">Motivo (obrigatório para banir ou suspender)</label>
+        <input id="punishReason" type="text" placeholder="Motivo da punição" maxlength="500">
+        <label for="suspendUntil">Suspenso até (opcional, só para suspender)</label>
+        <input id="suspendUntil" type="date">
+        <div class="row" style="margin-top:14px">
+          <button id="promoteBtn" type="button">Promover a moderador</button>
+          <button id="demoteBtn" type="button" class="ghost">Rebaixar a usuário</button>
+        </div>
+        <p class="muted">Promover a moderador só funciona se a conta for <strong>verificada</strong> (regra do Worker). Rebaixar o único admin do site é recusado pelo servidor — passe o cargo para outra conta antes.</p>
+      </div>
+    </div>
+
+    <!-- ============ DENÚNCIAS ============ -->
+    <div id="tab-denuncias" class="hidden">
+      <div class="card">
+        <p class="muted" style="margin:0">A fila mostra a denúncia mais antiga primeiro. Resolver ou descartar exige escrever a resolução — ela fica registrada com quem resolveu. “Remover conteúdo” só funciona para post e comentário; para outros tipos, use a punição ao usuário na aba Usuários.</p>
+        <div class="tabs" id="statusTabs">
+          <button type="button" data-status="open" class="on">Abertas</button>
+          <button type="button" data-status="reviewing">Em análise</button>
+          <button type="button" data-status="resolved">Resolvidas</button>
+          <button type="button" data-status="dismissed">Descartadas</button>
+        </div>
+      </div>
+      <div id="reportList"></div>
+      <div class="row" style="margin-top:14px">
+        <button id="moreBtn" class="ghost hidden" type="button">Carregar mais</button>
+        <button id="refreshBtn" class="ghost" type="button">Atualizar fila</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Painel do admin — Mesa Viva =================
+   Página independente do site (index.html) e do console de moderação
+   (moderacao.html). Login com 2FA e fila de denúncias reaproveitam o
+   padrão do moderacao.html. Acesso restrito a role "admin".
+
+   Endpoints usados (todos existem no Worker — ver relatório):
+   - POST /api/auth/login, POST /api/auth/2fa/verify,
+     POST /api/auth/2fa/email-code, POST /api/auth/logout, GET /api/auth/me
+   - GET /api/reports?status=&limit=&cursor=
+   - PATCH /api/reports/:id
+   - GET /api/users/search?q=
+   - POST /api/admin/users/:id/status
+   - POST /api/admin/users/:id/role
+   - DELETE /api/posts/:id, DELETE /api/comments/:id
+   - GET /api/mesas?page=&limit= (só para contar mesas no Resumo)
+
+   O que NÃO existe no Worker e por isso fica desabilitado/ausente aqui:
+   - GET /api/admin/users (listar usuários) — aba Usuários só busca.
+   - GET /api/admin/users/:id (detalhe do usuário) — sem cargo/status.
+   - GET /api/admin/stats — total de usuários e de posts fica "—". */
+
+var API_BASE = "https://mesa-viva-api.mesa-viva-rpg.workers.dev";
+
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>\"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtDate(v){ try { return new Date(v).toLocaleString("pt-BR"); } catch (e) { return String(v || ""); } }
+
+var ME = null;            // usuário logado (de GET /api/auth/me), com role
+var twoFactorChallenge = null;
+var twoFactorMethod = null;
+var currentTab = "resumo";
+var currentStatus = "open";
+var nextCursor = null;
+var selectedUser = null;  // { id, display_name, handle } da busca
+
+function showMsg(text, kind){
+  var el = $("#statusLine");
+  el.textContent = text || "";
+  el.className = kind || "";
+}
+
+async function api(path, method, body){
+  var res = await fetch(API_BASE + path, {
+    method: method || "GET",
+    credentials: "include",
+    signal: AbortSignal.timeout(8000),
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error((data && data.error) || ("Falha do servidor (" + res.status + ")."));
+  return data || {};
+}
+
+/* ---------- login (com 2FA, igual ao moderacao.html) ---------- */
+function setLoggedOut(){
+  ME = null;
+  selectedUser = null;
+  $("#app").classList.add("hidden");
+  $("#logoutBtn").classList.add("hidden");
+  $("#loginBox").classList.remove("hidden");
+  $("#twoFactorBox").classList.add("hidden");
+  $("#loginPass").value = "";
+  $("#twoFactorCode").value = "";
+  twoFactorChallenge = null;
+  twoFactorMethod = null;
+}
+
+async function afterLogin(){
+  var me = await api("/api/auth/me");
+  ME = me.user;
+  var role = ME.role || "";
+  if (role !== "admin") {
+    await api("/api/auth/logout", "POST", {}).catch(function(){});
+    setLoggedOut();
+    showMsg("Acesso restrito a administradores. Sua conta tem cargo: " + (role === "moderator" ? "moderador" : (role || "usuário")) + ".", "err");
+    return;
+  }
+  $("#loginBox").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  $("#logoutBtn").classList.remove("hidden");
+  $("#meLine").textContent = "Logado como " + (ME.display_name || ME.handle || ME.email) + " — admin";
+  showMsg("");
+  loadStats();
+  loadQueue(true);
+}
+
+$("#loginBtn").addEventListener("click", async function(){
+  var email = $("#loginEmail").value.trim();
+  var pass = $("#loginPass").value;
+  if (!email || !pass) { showMsg("Informe e-mail e senha.", "err"); return; }
+  showMsg("Entrando…");
+  try {
+    var data = await api("/api/auth/login", "POST", { email: email, password: pass });
+    if (data.needs_2fa) {
+      twoFactorChallenge = data.challenge;
+      twoFactorMethod = data.method || null;
+      $("#twoFactorBox").classList.remove("hidden");
+      $("#twoFactorHint").textContent = data.method === "email"
+        ? "O código de 6 dígitos foi enviado para o seu e-mail."
+        : "Abra o app autenticador e digite o código de 6 dígitos.";
+      $("#twoFactorEmailBtn").classList.toggle("hidden", !data.email_fallback);
+      showMsg("");
+      $("#twoFactorCode").focus();
+      return;
+    }
+    await afterLogin();
+  } catch (e) { showMsg(e.message, "err"); }
+});
+
+$("#twoFactorBtn").addEventListener("click", async function(){
+  var code = $("#twoFactorCode").value.trim();
+  if (!code) { showMsg("Digite o código.", "err"); return; }
+  showMsg("Confirmando…");
+  try {
+    await api("/api/auth/2fa/verify", "POST", { challenge: twoFactorChallenge, method: twoFactorMethod, code: code });
+    await afterLogin();
+  } catch (e) { showMsg(e.message, "err"); }
+});
+
+$("#twoFactorEmailBtn").addEventListener("click", async function(){
+  showMsg("Enviando código por e-mail…");
+  try {
+    var data = await api("/api/auth/2fa/email-code", "POST", { challenge: twoFactorChallenge });
+    showMsg(data.message || "Código enviado para o seu e-mail.", "ok");
+  } catch (e) { showMsg(e.message, "err"); }
+});
+
+$("#twoFactorBackBtn").addEventListener("click", function(){
+  $("#twoFactorBox").classList.add("hidden");
+  twoFactorChallenge = null;
+  twoFactorMethod = null;
+  showMsg("");
+});
+
+$("#logoutBtn").addEventListener("click", async function(){
+  try { await api("/api/auth/logout", "POST", {}); } catch (e) {}
+  setLoggedOut();
+  showMsg("Saiu do painel.", "ok");
+});
+
+/* ---------- abas principais ---------- */
+$("#mainTabs").addEventListener("click", function(e){
+  var b = e.target.closest("[data-tab]");
+  if (!b) return;
+  $$("#mainTabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
+  currentTab = b.getAttribute("data-tab");
+  ["resumo", "usuarios", "denuncias"].forEach(function(t){
+    $("#tab-" + t).classList.toggle("hidden", t !== currentTab);
+  });
+  if (currentTab === "resumo") loadStats();
+  if (currentTab === "denuncias") loadQueue(true);
+});
+
+/* ---------- resumo: contagens por paginação (sem endpoint de stats) ---------- */
+async function countReportsByStatus(status){
+  // GET /api/reports?status=&limit=50, seguindo next_cursor (teto: 10 páginas = 500).
+  var total = 0, cursor = null, pages = 0;
+  while (pages < 10) {
+    var path = "/api/reports?status=" + encodeURIComponent(status) + "&limit=50"
+      + (cursor ? "&cursor=" + encodeURIComponent(cursor) : "");
+    var data = await api(path);
+    total += (data.reports || []).length;
+    cursor = data.next_cursor || null;
+    pages++;
+    if (!cursor) return String(total);
+  }
+  return total + "+";
+}
+
+async function countMesas(){
+  // GET /api/mesas?page=&limit=50, seguindo next_page (teto: 10 páginas = 500).
+  var total = 0, page = 1;
+  while (page <= 10) {
+    var data = await api("/api/mesas?page=" + page + "&limit=50");
+    total += (data.mesas || []).length;
+    if (!data.next_page) return String(total);
+    page = data.next_page;
+  }
+  return total + "+";
+}
+
+async function loadStats(){
+  $("#statReportsOpen").textContent = "…";
+  $("#statReportsReviewing").textContent = "…";
+  $("#statMesas").textContent = "…";
+  try { $("#statReportsOpen").textContent = await countReportsByStatus("open"); }
+  catch (e) { $("#statReportsOpen").textContent = "erro"; }
+  try { $("#statReportsReviewing").textContent = await countReportsByStatus("reviewing"); }
+  catch (e) { $("#statReportsReviewing").textContent = "erro"; }
+  try { $("#statMesas").textContent = await countMesas(); }
+  catch (e) { $("#statMesas").textContent = "erro"; }
+  // Total de usuários e de posts: "—" (sem endpoint de contagem no Worker).
+}
+
+$("#refreshStatsBtn").addEventListener("click", function(){ loadStats(); });
+
+/* ---------- usuários: busca + ações de admin ---------- */
+function userRow(u){
+  return '<div class="userrow" data-user-id="' + esc(u.id) + '" data-display-name="' + esc(u.display_name || "") + '" data-handle="' + esc(u.handle || "") + '">'
+    + '<div class="head"><strong>' + esc(u.display_name || "(sem nome)") + '</strong>'
+    + (u.handle ? '<span class="badge">@' + esc(u.handle) + '</span>' : '') + '</div>'
+    + '<p class="meta">ID: ' + esc(u.id) + ' · clique para abrir as ações</p>'
+    + '</div>';
+}
+
+async function searchUsers(){
+  var q = $("#userSearch").value.trim();
+  if (q.length < 2) { showMsg("Digite ao menos 2 letras para buscar.", "err"); return; }
+  showMsg("Buscando…");
+  try {
+    var data = await api("/api/users/search?q=" + encodeURIComponent(q));
+    var list = $("#userList");
+    var users = data.users || [];
+    if (users.length === 0) {
+      list.innerHTML = '<p class="muted">Nenhum usuário encontrado para “' + esc(q) + '”.</p>';
+    } else {
+      list.innerHTML = users.map(userRow).join("")
+        + '<p class="muted">Mostrando ' + users.length + ' resultado(s) — a busca devolve no máximo 10.</p>';
+    }
+    $("#userDetail").classList.add("hidden");
+    selectedUser = null;
+    showMsg("");
+  } catch (e) { showMsg(e.message, "err"); }
+}
+
+$("#userSearchBtn").addEventListener("click", searchUsers);
+$("#userSearch").addEventListener("keydown", function(e){
+  if (e.key === "Enter") { e.preventDefault(); searchUsers(); }
+});
+
+$("#userList").addEventListener("click", function(e){
+  var row = e.target.closest("[data-user-id]");
+  if (!row) return;
+  $$("#userList .userrow").forEach(function(x){ x.classList.remove("sel"); });
+  row.classList.add("sel");
+  selectedUser = {
+    id: row.getAttribute("data-user-id"),
+    display_name: row.getAttribute("data-display-name"),
+    handle: row.getAttribute("data-handle")
+  };
+  $("#userDetailTitle").textContent = selectedUser.display_name || "(sem nome)";
+  $("#userDetailMeta").textContent = (selectedUser.handle ? "@" + selectedUser.handle + " · " : "") + "ID: " + selectedUser.id;
+  var isSelf = ME && selectedUser.id === ME.id;
+  // O Worker recusa mudar o próprio status (403) — desabilita logo aqui.
+  $("#banBtn").disabled = isSelf;
+  $("#suspendBtn").disabled = isSelf;
+  $("#reactivateBtn").disabled = isSelf;
+  $("#userDetail").classList.remove("hidden");
+  showMsg(isSelf ? "Este é você — o servidor não deixa mudar o próprio status." : "");
+});
+
+async function setUserStatus(status){
+  if (!selectedUser) return;
+  var reason = $("#punishReason").value.trim();
+  if (status !== "active" && !reason) { showMsg("Informe o motivo da punição.", "err"); return; }
+  var label = status === "banned" ? "banir" : status === "suspended" ? "suspender" : "reativar";
+  var who = selectedUser.display_name || selectedUser.handle || selectedUser.id;
+  if (!confirm("Confirmar: " + label + " " + who + (reason ? " — motivo: " + reason : "") + "?")) return;
+  showMsg("Aplicando…");
+  try {
+    var body = { status: status, reason: reason || undefined };
+    if (status === "suspended") {
+      var until = $("#suspendUntil").value;
+      if (until) body.suspended_until = new Date(until + "T23:59:59").toISOString();
+    }
+    await api("/api/admin/users/" + encodeURIComponent(selectedUser.id) + "/status", "POST", body);
+    showMsg("Usuário " + label + "do com sucesso.", "ok");
+    $("#punishReason").value = "";
+    $("#suspendUntil").value = "";
+  } catch (e) { showMsg(e.message, "err"); }
+}
+
+$("#banBtn").addEventListener("click", function(){ setUserStatus("banned"); });
+$("#suspendBtn").addEventListener("click", function(){ setUserStatus("suspended"); });
+$("#reactivateBtn").addEventListener("click", function(){ setUserStatus("active"); });
+
+async function setUserRole(role){
+  if (!selectedUser) return;
+  var label = role === "moderator" ? "promover a moderador" : "rebaixar a usuário";
+  var who = selectedUser.display_name || selectedUser.handle || selectedUser.id;
+  if (!confirm("Confirmar: " + label + " " + who + "?" + (role === "moderator" ? "\nSó funciona se a conta for verificada." : ""))) return;
+  showMsg("Aplicando…");
+  try {
+    await api("/api/admin/users/" + encodeURIComponent(selectedUser.id) + "/role", "POST", { role: role });
+    showMsg("Cargo alterado: " + who + " agora é " + (role === "moderator" ? "moderador" : "usuário") + ".", "ok");
+  } catch (e) { showMsg(e.message, "err"); }
+}
+
+$("#promoteBtn").addEventListener("click", function(){ setUserRole("moderator"); });
+$("#demoteBtn").addEventListener("click", function(){ setUserRole("user"); });
+
+/* ---------- denúncias: fila + triagem + remover conteúdo ---------- */
+var STATUS_LABEL = { open: "Aberta", reviewing: "Em análise", resolved: "Resolvida", dismissed: "Descartada" };
+
+function reportCard(r){
+  var canRemove = r.target_type === "post" || r.target_type === "comment";
+  var html = '<article class="report" data-report-id="' + esc(r.id) + '" data-target-id="' + esc(r.target_id) + '" data-target-type="' + esc(r.target_type) + '">'
+    + '<div class="head"><span class="badge st-' + esc(r.status) + '">' + esc(STATUS_LABEL[r.status] || r.status) + '</span>'
+    + '<span class="badge">' + esc(r.target_type) + '</span>'
+    + '<span class="muted">' + esc(r.target_id) + '</span></div>'
+    + '<p>' + esc(r.reason) + '</p>'
+    + (r.evidence_url ? '<p class="meta">Evidência: <a href="' + esc(r.evidence_url) + '" target="_blank" rel="noopener">' + esc(r.evidence_url) + '</a></p>' : '')
+    + '<p class="meta">Denunciado por ' + esc(r.reporter_name || "?") + (r.reporter_handle ? " (@" + esc(r.reporter_handle) + ")" : "") + ' · ' + esc(fmtDate(r.created_at)) + '</p>'
+    + (r.resolution ? '<p class="meta">Resolução: ' + esc(r.resolution) + '</p>' : '')
+    + '<div class="triage">'
+    + '<label>Resolução (obrigatória para resolver ou descartar)</label>'
+    + '<textarea data-resolution placeholder="O que foi decidido e por quê?"></textarea>'
+    + '<div class="row" style="margin-top:10px">'
+    + '<button type="button" data-triage="reviewing">Em análise</button>'
+    + '<button type="button" data-triage="resolved">Resolver</button>'
+    + '<button type="button" class="ghost" data-triage="dismissed">Descartar</button>'
+    + '</div></div>'
+    + '<div class="punish"><strong>Conteúdo denunciado</strong>'
+    + '<div class="row" style="margin-top:8px">'
+    + (canRemove
+      ? '<button type="button" class="danger" data-remove>Remover conteúdo e resolver a denúncia</button>'
+      : '<button type="button" disabled title="O Worker só permite remover post e comentário diretamente. Para outros tipos, puna o usuário na aba Usuários.">Remover conteúdo — indisponível para ' + esc(r.target_type) + '</button>')
+    + '</div></div>'
+    + '</article>';
+  return html;
+}
+
+async function loadQueue(reset){
+  if (reset) { nextCursor = null; $("#reportList").innerHTML = ""; }
+  showMsg("Carregando fila…");
+  try {
+    var path = "/api/reports?status=" + encodeURIComponent(currentStatus) + "&limit=20"
+      + (nextCursor ? "&cursor=" + encodeURIComponent(nextCursor) : "");
+    var data = await api(path);
+    var list = $("#reportList");
+    if (reset && (!data.reports || data.reports.length === 0)) {
+      list.innerHTML = '<p class="muted">Nenhuma denúncia ' + esc(STATUS_LABEL[currentStatus].toLowerCase()) + '.</p>';
+    } else {
+      (data.reports || []).forEach(function(r){ list.insertAdjacentHTML("beforeend", reportCard(r)); });
+    }
+    nextCursor = data.next_cursor || null;
+    $("#moreBtn").classList.toggle("hidden", !nextCursor);
+    showMsg("");
+  } catch (e) { showMsg(e.message, "err"); }
+}
+
+$("#statusTabs").addEventListener("click", function(e){
+  var b = e.target.closest("[data-status]");
+  if (!b) return;
+  $$("#statusTabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
+  currentStatus = b.getAttribute("data-status");
+  loadQueue(true);
+});
+$("#moreBtn").addEventListener("click", function(){ loadQueue(false); });
+$("#refreshBtn").addEventListener("click", function(){ loadQueue(true); });
+
+$("#reportList").addEventListener("click", async function(e){
+  var card = e.target.closest("[data-report-id]");
+  if (!card) return;
+  var id = card.getAttribute("data-report-id");
+  var triageBtn = e.target.closest("[data-triage]");
+  if (triageBtn) {
+    var status = triageBtn.getAttribute("data-triage");
+    var resolution = card.querySelector("[data-resolution]").value.trim();
+    if (status !== "reviewing" && !resolution) { showMsg("Escreva a resolução antes de encerrar a denúncia.", "err"); return; }
+    triageBtn.disabled = true;
+    try {
+      await api("/api/reports/" + encodeURIComponent(id), "PATCH", { status: status, resolution: resolution || undefined });
+      showMsg("Denúncia marcada como " + (STATUS_LABEL[status] || status).toLowerCase() + ".", "ok");
+      loadQueue(true);
+      loadStats();
+    } catch (err) { showMsg(err.message, "err"); triageBtn.disabled = false; }
+    return;
+  }
+  var removeBtn = e.target.closest("[data-remove]");
+  if (removeBtn) {
+    var targetType = card.getAttribute("data-target-type");
+    var targetId = card.getAttribute("data-target-id");
+    var reason = card.querySelector("[data-resolution]").value.trim()
+      || "Conteúdo removido pela moderação após denúncia.";
+    if (!confirm("Remover este " + targetType + " e resolver a denúncia?\nMotivo: " + reason)) return;
+    removeBtn.disabled = true;
+    try {
+      var delPath = targetType === "post"
+        ? "/api/posts/" + encodeURIComponent(targetId)
+        : "/api/comments/" + encodeURIComponent(targetId);
+      await api(delPath, "DELETE", { reason: reason });
+      await api("/api/reports/" + encodeURIComponent(id), "PATCH", { status: "resolved", resolution: "Conteúdo removido pela moderação." });
+      showMsg("Conteúdo removido e denúncia resolvida.", "ok");
+      loadQueue(true);
+      loadStats();
+    } catch (err) { showMsg(err.message, "err"); removeBtn.disabled = false; }
+  }
+});
+
+/* ---------- início ---------- */
+(function init(){
+  if (!API_BASE) {
+    showMsg("Painel desligado: API_BASE vazio.", "err");
+    $("#loginBtn").disabled = true;
+    return;
+  }
+  // Sessão existente? Entra direto (só se for admin).
+  api("/api/auth/me").then(function(me){
+    ME = me.user;
+    if (ME.role === "admin") {
+      $("#loginBox").classList.add("hidden");
+      $("#app").classList.remove("hidden");
+      $("#logoutBtn").classList.remove("hidden");
+      $("#meLine").textContent = "Logado como " + (ME.display_name || ME.handle || ME.email) + " — admin";
+      loadStats();
+      loadQueue(true);
+    }
+  }).catch(function(){ /* sem sessão: fica no login */ });
+})();
+</script>
+</body>
+</html>
