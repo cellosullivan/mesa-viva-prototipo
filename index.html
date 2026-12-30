@@ -252,20 +252,18 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
    sujeira/duplo do dado. O 3D continua vindo do brilho e da sombra
    de dentro da face. Removido por pedido dele em 30 dez 2026. */
 .die-stage .die-face-num{font-size:1.9rem;font-weight:800;line-height:1}
-/* Moldura do dado: o svg dentro, e a órbita do conjunto ao redor.
-   O Padrão não tem órbita — é o base. Os especiais têm: fogo
-   rondando, gelo orbitando, ouro cintilando, fumaça, folhas. */
+/* Moldura do dado: o svg dentro, e o efeito do conjunto ao redor.
+   Estilo da chama do GIF: brilho (aura) atrás do dado, uma chama
+   grande tremeluzindo e brasas subindo. O Padrão não tem efeito. */
 .die-wrap{position:relative;width:84px;height:84px;font-size:8px;flex:none}
-.die-wrap svg{width:100%;height:100%;display:block}
-.die-orbit{position:absolute;left:50%;top:50%;width:165%;height:165%;margin:-82.5% 0 0 -82.5%;pointer-events:none;animation:dieOrbit 6s linear infinite}
-@keyframes dieOrbit{from{transform:scaleY(.82) rotate(0deg)}to{transform:scaleY(.82) rotate(360deg)}}
-.die-orbit i{position:absolute;display:block;animation:dieTwinkle 1.6s ease-in-out infinite}
-@keyframes dieTwinkle{0%,100%{opacity:.5;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
-.die-fx-fogo .die-orbit{animation-duration:2.5s}
-.die-fx-gelo .die-orbit{animation-duration:4s}
-.die-fx-dourado .die-orbit{animation-duration:3s}
-.die-fx-sombra .die-orbit{animation-duration:5s}
-.die-fx-natureza .die-orbit{animation-duration:3.5s}
+.die-wrap svg{width:100%;height:100%;display:block;position:relative;z-index:2}
+.die-aura{position:absolute;left:50%;top:50%;width:220%;height:220%;margin:-110% 0 0 -110%;border-radius:50%;pointer-events:none;z-index:1;animation:dieAuraPulse 2.6s ease-in-out infinite alternate}
+@keyframes dieAuraPulse{from{opacity:.55;transform:scale(.94)}to{opacity:.95;transform:scale(1.08)}}
+.die-flame{position:absolute;left:50%;bottom:45%;width:6em;height:7.5em;margin-left:-3em;pointer-events:none;z-index:1;transform-origin:50% 100%;animation:dieFlame 1.15s ease-in-out infinite alternate;clip-path:polygon(50% 0,85% 55%,70% 90%,50% 100%,30% 90%,15% 55%)}
+@keyframes dieFlame{0%,100%{transform:scaleY(1) scaleX(1) skewX(0deg)}30%{transform:scaleY(1.1) scaleX(.94) skewX(-2deg)}60%{transform:scaleY(1.04) scaleX(1.04) skewX(2deg)}}
+.die-embers{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.die-embers i{position:absolute;display:block;border-radius:50%;animation:dieEmberRise 2.8s ease-in infinite}
+@keyframes dieEmberRise{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:translate(var(--dx,.3em),-5em) scale(.35);opacity:0}}
 /* Raios de sol do Dourado (elemento Luz): 8 feixes girando devagar. */
 .die-rays{position:absolute;left:50%;top:50%;width:230%;height:230%;margin:-115% 0 0 -115%;pointer-events:none;animation:dieRaysSpin 16s linear infinite}
 .die-rays i{position:absolute;left:50%;top:0;width:1.8em;height:50%;margin-left:-.9em;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(to top,rgba(250,204,21,.85),rgba(250,204,21,0))}
@@ -274,9 +272,6 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .die-mist{position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none}
 .die-mist i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.65),rgba(167,139,250,0) 70%);animation:dieDrift 9s ease-in-out infinite alternate}
 @keyframes dieDrift{from{transform:translateX(-.7em)}to{transform:translateX(.7em)}}
-/* Língua de fogo tremeluzindo e fada/flor flutuando. */
-@keyframes dieFlicker{0%,100%{transform:scaleY(1) scaleX(1);opacity:.75}50%{transform:scaleY(1.35) scaleX(.8);opacity:1}}
-@keyframes dieFlutter{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-.4em);opacity:1}}
 /* Rolagem no meio da tela: o dado grande rola solto, sem controle,
    como um dado de verdade, e sempre para no centro, em pé. */
 .dice-roll-overlay{position:fixed;inset:0;z-index:var(--z-diceroll);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(20,9,43,.62)}
@@ -3108,119 +3103,6 @@ function renderCurrentProfile(){
   on("#pfNewChar",openCharModal);
   on("#pfTurn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
   on("#pageTurnBtn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
-  /* ---------- trocar capa/banner: cena, imagem, vídeo ou HTML ---------- */
-  /* O alvo é a capa de um perfil ({mode:"profile",info}) ou o banner
-     do feed ({mode:"hero"}). Os dois usam a mesma folha. */
-  var coverTarget=null;
-  function coverTargetGet(){
-    if(!coverTarget)return null;
-    return coverTarget.mode==="hero"?HERO_BANNER:PROFILE_COVERS[coverPid(coverTarget.info)];
-  }
-  function coverTargetSet(media){
-    if(!coverTarget)return;
-    if(coverTarget.mode==="hero"){HERO_BANNER=media;saveHeroBanner();}
-    else{PROFILE_COVERS[coverPid(coverTarget.info)]=media;saveProfileCovers();}
-    coverTargetRerender();
-  }
-  function coverTargetClear(){
-    if(!coverTarget)return;
-    if(coverTarget.mode==="hero"){HERO_BANNER=null;saveHeroBanner();}
-    else{delete PROFILE_COVERS[coverPid(coverTarget.info)];saveProfileCovers();}
-    coverTargetRerender();
-  }
-  function coverTargetRerender(){
-    if(!coverTarget)return;
-    if(coverTarget.mode==="hero")applyHeroBanner();
-    else{renderActiveIdentity();renderCurrentProfile();}
-    coverSheetRefresh();
-  }
-  function coverTargetPreview(){
-    if(!coverTarget)return "";
-    if(coverTarget.mode==="hero")return heroBannerHTML()||heroArtDefault;
-    return coverHTML(coverTarget.info);
-  }
-  function coverSheetRefresh(){
-    if(!coverTarget)return;
-    var pv=$("#coverPreview"); if(pv)pv.innerHTML=coverTargetPreview();
-    var wrap=$("#coverScenesWrap"); if(wrap)wrap.style.display=coverTarget.mode==="hero"?"none":"";
-    var title=$("#coverSheetTitle"); if(title)title.textContent=coverTarget.mode==="hero"?"Trocar banner":"Trocar capa";
-    var g=$("#coverScenes"); if(g&&coverTarget.mode==="profile"){
-      var info=coverTarget.info;
-      var custom=!!PROFILE_COVERS[coverPid(info)];
-      g.innerHTML=SCENES.map(function(s){
-        var on=!custom&&info.cover===s[0];
-        return '<button type="button" class="cover-scene'+(on?" on":"")+'" data-cover-scene="'+s[0]+'">'+sceneSVG(s[0],s[1])+'<span>'+esc(s[1])+'</span></button>';
-      }).join("");
-      g.querySelectorAll("[data-cover-scene]").forEach(function(b){
-        b.addEventListener("click",function(){
-          var kind=b.getAttribute("data-cover-scene");
-          delete PROFILE_COVERS[coverPid(info)]; saveProfileCovers();
-          if(info.kind==="char")info.char.cover=kind;else ME.cover=kind;
-          info.cover=kind;
-          coverTargetRerender();
-          toast("Capa trocada: "+SCENES.filter(function(s){return s[0]===kind})[0][1]+".");
-        });
-      });
-    }
-  }
-  function openCoverSheet(target){
-    coverTarget=target;
-    var cur=coverTargetGet();
-    var h=$("#coverHtml"); if(h)h.value=(cur&&cur.html)||"";
-    var iu=$("#coverImgUrl"); if(iu)iu.value="";
-    var vu=$("#coverVideoUrl"); if(vu)vu.value="";
-    coverSheetRefresh();
-    $("#coverSheet").classList.add("open");
-  }
-  function closeCoverSheet(){$("#coverSheet").classList.remove("open")}
-  on("#coverClose",closeCoverSheet);
-  on("#coverRemove",function(){
-    if(!coverTarget)return;
-    var hero=coverTarget.mode==="hero";
-    coverTargetClear();
-    toast(hero?"Banner personalizado removido. Voltou ao padrão.":"Capa personalizada removida. Voltou à cena.");
-  });
-  on("#coverImgApply",function(){
-    var u=$("#coverImgUrl").value.trim();
-    if(!u){toast("Cole o link de uma imagem ou envie um arquivo.");return}
-    if(!(temaSafeUrl(u,true)||/^data:image\//i.test(u))){toast("O link da imagem precisa ser https.");return}
-    coverTargetSet({type:"image",src:u});
-    toast(coverTarget.mode==="hero"?"Imagem aplicada como banner.":"Imagem aplicada como capa.");
-  });
-  on("#coverVideoApply",function(){
-    var u=$("#coverVideoUrl").value.trim();
-    if(!u){toast("Cole o link de um vídeo .mp4 ou .webm.");return}
-    if(!temaSafeUrl(u,true)||!/\.(mp4|webm|ogg)(\?|#|$)/i.test(u)){toast("O link precisa ser https e terminar em .mp4, .webm ou .ogg.");return}
-    coverTargetSet({type:"video",src:u});
-    toast(coverTarget.mode==="hero"?"Vídeo aplicado como banner.":"Vídeo aplicado como capa.");
-  });
-  on("#coverHtmlApply",function(){
-    var raw=$("#coverHtml").value.trim();
-    if(!raw){toast("Cole o HTML primeiro.");return}
-    var r=sanitizeTheme(raw,"");
-    if(!r.html){toast("Nada aproveitável nesse HTML — ele foi todo limpo (sem scripts, sem iframes).");return}
-    coverTargetSet({type:"html",html:raw});
-    if(r.removed.length)toast("HTML aplicado (removido: "+r.removed.join(", ")+").");
-    else toast(coverTarget.mode==="hero"?"HTML aplicado como banner.":"HTML aplicado como capa.");
-  });
-  on("#coverImgFile","change",function(){
-    var f=this.files&&this.files[0]; if(!f)return;
-    readImageFile(this,function(data){
-      /* Igual à foto de fundo: reduz para caber no aparelho. */
-      var img=new Image();
-      img.onload=function(){
-        var w=img.naturalWidth||1, h=img.naturalHeight||1;
-        var scale=Math.min(1,1200/Math.max(w,h));
-        var cw=document.createElement("canvas");
-        cw.width=Math.max(1,Math.round(w*scale)); cw.height=Math.max(1,Math.round(h*scale));
-        cw.getContext("2d").drawImage(img,0,0,cw.width,cw.height);
-        coverTargetSet({type:"image",src:cw.toDataURL("image/jpeg",0.82)});
-        toast(coverTarget&&coverTarget.mode==="hero"?"Imagem enviada como banner.":"Imagem enviada como capa.");
-      };
-      img.onerror=function(){toast("Não deu para ler essa imagem. Tenta outra.")};
-      img.src=data;
-    });
-  });
   on("#pfCover",function(){openCoverSheet({mode:"profile",info:info})});
   on("#pfToggleOpen",function(){
     info.char.open=!info.char.open;
@@ -4056,11 +3938,11 @@ var DICE_SIDES=[4,6,8,10,12,20,100];
 var DICE_COLORS={4:"#e11d48",6:"#2563eb",8:"#16a34a",10:"#7c3aed",12:"#ea580c",20:"#b45309",100:"#0891b2"};
 var DICE_THEMES=[
  {id:"padrao",name:"Padrão",desc:"Prata com mármore 3D.",fill:"#c0c0c0",fill2:"#e5e7eb",ink:"#1f2937",unlock:null},
- {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com línguas de fogo.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
- {id:"gelo",name:"Gelo",desc:"Azul e ciano, com partículas de gelo.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
- {id:"dourado",name:"Dourado",desc:"Luz com raios de sol.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
- {id:"sombra",name:"Sombra",desc:"Roxo escuro, com névoa passando como nuvens.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
- {id:"natureza",name:"Natureza",desc:"Verde com fadas e flores.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
+ {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com chama e brasas subindo.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
+ {id:"gelo",name:"Gelo",desc:"Azul e ciano, com chama gelada e brasas subindo.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
+ {id:"dourado",name:"Dourado",desc:"Luz com raios de sol e chama dourada.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
+ {id:"sombra",name:"Sombra",desc:"Roxo escuro, com névoa e chama fantasma.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
+ {id:"natureza",name:"Natureza",desc:"Verde com chama verde e brasas subindo.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
 ];
 function dieThemeById(id){return DICE_THEMES.filter(function(t){return t.id===id})[0]||DICE_THEMES[0]}
 function dieVerts(sides){
@@ -4176,66 +4058,26 @@ var dieSvgUid=0; /* Sufixo único por renderização para o id do recorte
    foguinho rondando, gelo orbitando, ouro cintilando, fumaça,
    folhas. O Padrão não tem — é o base. Os tamanhos usam em
    (a moldura define: 8px no rolador, 16px no dado grande). */
-function dieOrbitHTML(themeId){
-  /* Formas: língua de fogo, flor de 5 pétalas, estrela de 4 pontas,
-     cristal de gelo, folha e círculo. Cada partícula pode ter a
-     própria animação (anim) — ela sobrescreve o twinkle do CSS. */
-  var flame="clip-path:polygon(50% 0,85% 55%,70% 90%,50% 100%,30% 90%,15% 55%)";
-  var flower="clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)";
-  var star="clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)";
-  var diamond="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)";
-  var circle="border-radius:50%";
-  var flicker=function(d){return "dieFlicker "+d+" ease-in-out infinite"};
-  var flutter=function(d){return "dieFlutter "+d+" ease-in-out infinite"};
+function dieFxHTML(themeId){
+  /* Estilo da chama do GIF: brilho (aura) atrás do dado, uma chama
+     grande tremeluzindo e brasas subindo. Cada conjunto na sua cor.
+     O Padrão não tem efeito — é o base. */
   var spec={
-    fogo:{dur:"2.5s",parts:[
-      {x:94,y:50,s:1.7,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"0s",sh:flame,anim:flicker("1.1s")},
-      {x:72,y:11,s:1.4,c:"#fde047",g:"rgba(253,224,71,.8)",d:".3s",sh:flame,anim:flicker("1.3s")},
-      {x:28,y:11,s:1.6,c:"#f97316",g:"rgba(249,115,22,.8)",d:".6s",sh:flame,anim:flicker("1s")},
-      {x:6,y:50,s:1.3,c:"#fde047",g:"rgba(253,224,71,.8)",d:".9s",sh:flame,anim:flicker("1.4s")},
-      {x:28,y:89,s:1.7,c:"#ef4444",g:"rgba(239,68,68,.8)",d:"1.2s",sh:flame,anim:flicker("1.2s")},
-      {x:72,y:89,s:1.4,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"1.5s",sh:flame,anim:flicker("1.05s")}]},
-    gelo:{dur:"4s",parts:[
-      {x:94,y:50,s:1.4,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s",sh:diamond},
-      {x:72,y:11,s:1.1,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".4s",sh:diamond},
-      {x:28,y:11,s:1.3,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:".8s",sh:diamond},
-      {x:6,y:50,s:1.1,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.2s",sh:diamond},
-      {x:28,y:89,s:1.4,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"1.6s",sh:diamond},
-      {x:72,y:89,s:1.1,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2s",sh:diamond},
-      {x:85,y:30,s:.8,c:"#ffffff",g:"rgba(255,255,255,.7)",d:".2s",sh:circle},
-      {x:15,y:70,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.7)",d:"1s",sh:circle},
-      {x:50,y:8,s:.7,c:"#bae6fd",g:"rgba(186,230,253,.7)",d:"1.8s",sh:circle}]},
-    dourado:{dur:"3s",rays:true,parts:[
-      {x:94,y:50,s:1.4,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s",sh:star},
-      {x:72,y:11,s:1.1,c:"#fde047",g:"rgba(253,224,71,.85)",d:".3s",sh:star},
-      {x:28,y:11,s:1.3,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".6s",sh:star},
-      {x:6,y:50,s:1.1,c:"#fde047",g:"rgba(253,224,71,.85)",d:".9s",sh:star},
-      {x:28,y:89,s:1.4,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.2s",sh:star},
-      {x:72,y:89,s:1.1,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"1.5s",sh:star}]},
-    sombra:{dur:"5s",mist:true,parts:[
-      {x:94,y:50,s:1.8,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s",sh:circle},
-      {x:72,y:11,s:1.5,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".5s",sh:circle},
-      {x:28,y:11,s:1.7,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1s",sh:circle},
-      {x:6,y:50,s:1.5,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.5s",sh:circle},
-      {x:28,y:89,s:1.8,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2s",sh:circle},
-      {x:72,y:89,s:1.5,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"2.5s",sh:circle}]},
-    natureza:{dur:"3.5s",parts:[
-      {x:94,y:50,s:1.6,c:"#f472b6",g:"rgba(244,114,182,.7)",d:"0s",sh:flower,anim:flutter("2.2s")},
-      {x:28,y:11,s:1.5,c:"#f9a8d4",g:"rgba(249,168,212,.7)",d:".6s",sh:flower,anim:flutter("2.6s")},
-      {x:72,y:89,s:1.6,c:"#ffffff",g:"rgba(255,255,255,.7)",d:"1.2s",sh:flower,anim:flutter("2s")},
-      {x:72,y:11,s:1.1,c:"#fde047",g:"rgba(253,224,71,.9)",d:".3s",sh:circle,anim:flutter("1.8s")},
-      {x:6,y:50,s:1,c:"#fef08a",g:"rgba(254,240,138,.9)",d:".9s",sh:circle,anim:flutter("2.4s")},
-      {x:28,y:89,s:1.1,c:"#fde047",g:"rgba(253,224,71,.9)",d:"1.5s",sh:circle,anim:flutter("2.1s")}]}
+    fogo:{core:"#fef3c7",mid:"#fb923c",out:"#ef4444",aura:"rgba(249,115,22,.5)",embers:["#fb923c","#fde047","#ef4444","#f97316"]},
+    gelo:{core:"#ffffff",mid:"#7dd3fc",out:"#38bdf8",aura:"rgba(125,211,252,.5)",embers:["#bae6fd","#e0f2fe","#7dd3fc","#ffffff"]},
+    dourado:{core:"#fefce8",mid:"#facc15",out:"#f59e0b",aura:"rgba(250,204,21,.55)",embers:["#facc15","#fde047","#fef08a","#f59e0b"],rays:true},
+    sombra:{core:"#ede9fe",mid:"#a78bfa",out:"#7c3aed",aura:"rgba(139,92,246,.5)",embers:["#a78bfa","#c4b5fd","#ddd6fe","#8b5cf6"],mist:true},
+    natureza:{core:"#fefce8",mid:"#4ade80",out:"#16a34a",aura:"rgba(74,222,128,.45)",embers:["#4ade80","#bbf7d0","#a3e635","#86efac"]}
   }[themeId];
   if(!spec)return "";
   var h="";
-  /* Raios de sol (Dourado, elemento Luz): 8 feixes girando devagar. */
+  h+='<div class="die-aura" style="background:radial-gradient(circle,'+spec.aura+' 0%,rgba(0,0,0,0) 68%)"></div>';
+  h+='<div class="die-flame" style="background:linear-gradient(to top,'+spec.core+' 0%,'+spec.mid+' 45%,'+spec.out+' 78%,rgba(0,0,0,0) 100%)"></div>';
   if(spec.rays){
     h+='<div class="die-rays">';
     for(var i=0;i<8;i++)h+='<i style="transform:rotate('+(i*45)+'deg)"></i>';
     h+='</div>';
   }
-  /* Névoa roxa (Sombra): 3 nuvens passando ao redor do dado. */
   if(spec.mist){
     var blobs=[
       {x:5,y:18,w:5,hh:3,dur:"7s",d:"0s"},
@@ -4247,10 +4089,19 @@ function dieOrbitHTML(themeId){
     });
     h+='</div>';
   }
-  h+='<div class="die-orbit" style="animation-duration:'+spec.dur+'">';
-  spec.parts.forEach(function(p){
-    var an=p.anim?('animation:'+p.anim+';'):"";
-    h+='<i style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.s+'em;height:'+p.s+'em;background:'+p.c+';box-shadow:0 0 .9em .25em '+p.g+';animation-delay:'+p.d+';'+an+(p.sh||circle)+'"></i>';
+  /* Brasas subindo (como no GIF): 6 brasas, cada uma com posição,
+     tamanho, duração e atraso diferentes — o movimento fica orgânico. */
+  var embers=[
+    {x:30,s:.55,dur:"2.6s",d:"0s",dx:"-.4em"},
+    {x:45,s:.4,dur:"3.1s",d:".7s",dx:".3em"},
+    {x:60,s:.65,dur:"2.4s",d:"1.2s",dx:"-.2em"},
+    {x:38,s:.45,dur:"3.4s",d:"1.8s",dx:".5em"},
+    {x:52,s:.55,dur:"2.8s",d:".4s",dx:"-.5em"},
+    {x:66,s:.4,dur:"3.2s",d:"2.1s",dx:".2em"}];
+  h+='<div class="die-embers">';
+  embers.forEach(function(e,i){
+    var c=spec.embers[i%spec.embers.length];
+    h+='<i style="left:'+e.x+'%;bottom:18%;width:'+e.s+'em;height:'+e.s+'em;background:'+c+';box-shadow:0 0 .8em .2em '+c+';animation-duration:'+e.dur+';animation-delay:'+e.d+';--dx:'+e.dx+'"></i>';
   });
   return h+'</div>';
 }
@@ -4284,7 +4135,7 @@ function dieSVG(sides,value,themeId){
     +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".3"/></g>'
     +'<polygon points="'+rimPts+'" fill="none" stroke="'+rim+'" stroke-width="5" opacity=".5" stroke-linejoin="round"/>'
     +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'" stroke="'+numStroke+'" stroke-width="2.5" stroke-opacity=".35" paint-order="stroke">'+value+'</text></svg>'
-    +dieOrbitHTML(themeId)+'</div>';
+    +dieFxHTML(themeId)+'</div>';
 }
 var DICE_HISTORY_KEY="mesaVivaDiceHistory";
 function loadDiceHistory(){return loadBlob(DICE_HISTORY_KEY,[],function(o){return isArr(o)})}
@@ -5194,6 +5045,120 @@ function applyHeroBanner(){
   el.innerHTML=(custom||heroArtDefault)+'<button class="hero-btn" id="heroBtn" type="button">Trocar banner</button>';
   on("#heroBtn",function(){openCoverSheet({mode:"hero"})});
 }
+
+  /* ---------- trocar capa/banner: cena, imagem, vídeo ou HTML ---------- */
+  /* O alvo é a capa de um perfil ({mode:"profile",info}) ou o banner
+     do feed ({mode:"hero"}). Os dois usam a mesma folha. */
+  var coverTarget=null;
+  function coverTargetGet(){
+    if(!coverTarget)return null;
+    return coverTarget.mode==="hero"?HERO_BANNER:PROFILE_COVERS[coverPid(coverTarget.info)];
+  }
+  function coverTargetSet(media){
+    if(!coverTarget)return;
+    if(coverTarget.mode==="hero"){HERO_BANNER=media;saveHeroBanner();}
+    else{PROFILE_COVERS[coverPid(coverTarget.info)]=media;saveProfileCovers();}
+    coverTargetRerender();
+  }
+  function coverTargetClear(){
+    if(!coverTarget)return;
+    if(coverTarget.mode==="hero"){HERO_BANNER=null;saveHeroBanner();}
+    else{delete PROFILE_COVERS[coverPid(coverTarget.info)];saveProfileCovers();}
+    coverTargetRerender();
+  }
+  function coverTargetRerender(){
+    if(!coverTarget)return;
+    if(coverTarget.mode==="hero")applyHeroBanner();
+    else{renderActiveIdentity();renderCurrentProfile();}
+    coverSheetRefresh();
+  }
+  function coverTargetPreview(){
+    if(!coverTarget)return "";
+    if(coverTarget.mode==="hero")return heroBannerHTML()||heroArtDefault;
+    return coverHTML(coverTarget.info);
+  }
+  function coverSheetRefresh(){
+    if(!coverTarget)return;
+    var pv=$("#coverPreview"); if(pv)pv.innerHTML=coverTargetPreview();
+    var wrap=$("#coverScenesWrap"); if(wrap)wrap.style.display=coverTarget.mode==="hero"?"none":"";
+    var title=$("#coverSheetTitle"); if(title)title.textContent=coverTarget.mode==="hero"?"Trocar banner":"Trocar capa";
+    var g=$("#coverScenes"); if(g&&coverTarget.mode==="profile"){
+      var info=coverTarget.info;
+      var custom=!!PROFILE_COVERS[coverPid(info)];
+      g.innerHTML=SCENES.map(function(s){
+        var on=!custom&&info.cover===s[0];
+        return '<button type="button" class="cover-scene'+(on?" on":"")+'" data-cover-scene="'+s[0]+'">'+sceneSVG(s[0],s[1])+'<span>'+esc(s[1])+'</span></button>';
+      }).join("");
+      g.querySelectorAll("[data-cover-scene]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var kind=b.getAttribute("data-cover-scene");
+          delete PROFILE_COVERS[coverPid(info)]; saveProfileCovers();
+          if(info.kind==="char")info.char.cover=kind;else ME.cover=kind;
+          info.cover=kind;
+          coverTargetRerender();
+          toast("Capa trocada: "+SCENES.filter(function(s){return s[0]===kind})[0][1]+".");
+        });
+      });
+    }
+  }
+  function openCoverSheet(target){
+    coverTarget=target;
+    var cur=coverTargetGet();
+    var h=$("#coverHtml"); if(h)h.value=(cur&&cur.html)||"";
+    var iu=$("#coverImgUrl"); if(iu)iu.value="";
+    var vu=$("#coverVideoUrl"); if(vu)vu.value="";
+    coverSheetRefresh();
+    $("#coverSheet").classList.add("open");
+  }
+  function closeCoverSheet(){$("#coverSheet").classList.remove("open")}
+  on("#coverClose",closeCoverSheet);
+  on("#coverRemove",function(){
+    if(!coverTarget)return;
+    var hero=coverTarget.mode==="hero";
+    coverTargetClear();
+    toast(hero?"Banner personalizado removido. Voltou ao padrão.":"Capa personalizada removida. Voltou à cena.");
+  });
+  on("#coverImgApply",function(){
+    var u=$("#coverImgUrl").value.trim();
+    if(!u){toast("Cole o link de uma imagem ou envie um arquivo.");return}
+    if(!(temaSafeUrl(u,true)||/^data:image\//i.test(u))){toast("O link da imagem precisa ser https.");return}
+    coverTargetSet({type:"image",src:u});
+    toast(coverTarget.mode==="hero"?"Imagem aplicada como banner.":"Imagem aplicada como capa.");
+  });
+  on("#coverVideoApply",function(){
+    var u=$("#coverVideoUrl").value.trim();
+    if(!u){toast("Cole o link de um vídeo .mp4 ou .webm.");return}
+    if(!temaSafeUrl(u,true)||!/\.(mp4|webm|ogg)(\?|#|$)/i.test(u)){toast("O link precisa ser https e terminar em .mp4, .webm ou .ogg.");return}
+    coverTargetSet({type:"video",src:u});
+    toast(coverTarget.mode==="hero"?"Vídeo aplicado como banner.":"Vídeo aplicado como capa.");
+  });
+  on("#coverHtmlApply",function(){
+    var raw=$("#coverHtml").value.trim();
+    if(!raw){toast("Cole o HTML primeiro.");return}
+    var r=sanitizeTheme(raw,"");
+    if(!r.html){toast("Nada aproveitável nesse HTML — ele foi todo limpo (sem scripts, sem iframes).");return}
+    coverTargetSet({type:"html",html:raw});
+    if(r.removed.length)toast("HTML aplicado (removido: "+r.removed.join(", ")+").");
+    else toast(coverTarget.mode==="hero"?"HTML aplicado como banner.":"HTML aplicado como capa.");
+  });
+  on("#coverImgFile","change",function(){
+    var f=this.files&&this.files[0]; if(!f)return;
+    readImageFile(this,function(data){
+      /* Igual à foto de fundo: reduz para caber no aparelho. */
+      var img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth||1, h=img.naturalHeight||1;
+        var scale=Math.min(1,1200/Math.max(w,h));
+        var cw=document.createElement("canvas");
+        cw.width=Math.max(1,Math.round(w*scale)); cw.height=Math.max(1,Math.round(h*scale));
+        cw.getContext("2d").drawImage(img,0,0,cw.width,cw.height);
+        coverTargetSet({type:"image",src:cw.toDataURL("image/jpeg",0.82)});
+        toast(coverTarget&&coverTarget.mode==="hero"?"Imagem enviada como banner.":"Imagem enviada como capa.");
+      };
+      img.onerror=function(){toast("Não deu para ler essa imagem. Tenta outra.")};
+      img.src=data;
+    });
+  });
 function bgPhotoOf(key){return key?PROFILE_BG_PHOTOS[key]||null:null}
 function myBgPhoto(){return bgPhotoOf("me")}
 function hexToRgb(hex){
