@@ -3831,7 +3831,7 @@ bindSearchInput("#searchInput"); bindSearchInput("#searchInputM");
 var DICE_SIDES=[4,6,8,10,12,20,100];
 var DICE_COLORS={4:"#e11d48",6:"#2563eb",8:"#16a34a",10:"#7c3aed",12:"#ea580c",20:"#b45309",100:"#0891b2"};
 var DICE_THEMES=[
- {id:"padrao",name:"Padrão",desc:"Mármore 3D nas cores de cada dado.",fill:null,fill2:null,ink:"#ffffff",unlock:null},
+ {id:"padrao",name:"Padrão",desc:"Prata com mármore 3D.",fill:"#c0c0c0",fill2:"#e5e7eb",ink:"#1f2937",unlock:null},
  {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com chamas e brasas.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
  {id:"gelo",name:"Gelo",desc:"Azul e ciano, com geada e cristais.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
  {id:"dourado",name:"Dourado",desc:"Ouro com filigrana gravada.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
@@ -3959,7 +3959,7 @@ function dieSVG(sides,value,themeId){
      que ele via, e não as facetas. Tirar só as facetas não adiantou
      porque os raios continuaram lá. Dado liso, como nas fotos. */
   var tex=dieTexture(themeId, fill, fill2, ink);
-  var numStroke=(t.id==="dourado")?"#ffffff":"#000000";
+  var numStroke=(t.id==="dourado"||t.id==="padrao")?"#ffffff":"#000000";
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="clip'+sides+themeId+uid+'">'+dieShape(sides)+'</clipPath></defs>'
     +'<g fill="'+fill+'" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'
     +'<g clip-path="url(#clip'+sides+themeId+uid+')">'+dieFacets(sides)+tex+'</g>'
