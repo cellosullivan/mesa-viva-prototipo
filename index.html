@@ -513,6 +513,16 @@ body.in-chat .dice-fab{display:none}
   .dice-sheet.open{display:flex}
   .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
 }
+/* No celular em modo "versão para computador" o viewport fica largo
+   (o site acha que é PC): o rolador some com a coluna direita e não
+   há botão de dado — o dado some. Em aparelho de toque o botão
+   flutuante e o sheet existem em qualquer largura, como no modo móvel. */
+@media (pointer:coarse){
+  .dice-fab{position:fixed;right:16px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer}
+  .dice-sheet{position:fixed;inset:0;z-index:var(--z-dicesheet);background:rgba(20,10,40,.5);display:none;align-items:flex-end}
+  .dice-sheet.open{display:flex}
+  .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
+}
 @media (max-width:820px){
   .layout,.layout.wide{grid-template-columns:minmax(0,1fr);margin-bottom:120px}
   .rail-l{display:none}
@@ -3887,20 +3897,29 @@ function dieTexture(themeId, fill, fill2, ink){
     default: return "";
   }
 }
+var dieSvgUid=0; /* Cada dado renderizado precisa de ids próprios no
+  SVG: o gradiente e o recorte eram id="dg..." repetidos em todas as
+  cópias (rolador da coluna + rolador do sheet). O navegador resolve
+  url(#id) para a PRIMEIRA cópia — que, no celular, fica dentro da
+  coluna direita escondida (display:none) — e o preenchimento do dado
+  não pintava: o dado ficava branco/pálido, só com a textura por cima
+  e o número branco ilegível. Com sufixo único por renderização, cada
+  dado carrega o seu próprio gradiente e recorte. */
 function dieSVG(sides,value,themeId){
   var t=dieThemeById(themeId);
   var fill=t.fill||DICE_COLORS[sides]||"#5b21b6";
   var fill2=t.fill2||fill;
   var ink=t.ink||"#ffffff";
+  var uid="u"+(++dieSvgUid);
   var inner=sides===20
     ?'<path d="M50 4 L50 50 M10 27 L50 50 M90 27 L50 50 M10 73 L50 50 M90 73 L50 50" fill="none" stroke="'+ink+'" stroke-width="1.6" opacity=".45"/>'
     :sides===100
     ?'<polygon points="50,26 68,50 50,74 32,50" fill="none" stroke="'+ink+'" stroke-width="1.6" opacity=".45"/>'
     :"";
   var tex=dieTexture(themeId, fill, fill2, ink);
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dg'+sides+themeId+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+fill2+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient><clipPath id="clip'+sides+themeId+'">'+dieShape(sides)+'</clipPath></defs>'
-    +'<g fill="url(#dg'+sides+themeId+')" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'
-    +(tex?'<g clip-path="url(#clip'+sides+themeId+')">'+tex+'</g>':"")
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dg'+sides+themeId+uid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+fill2+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient><clipPath id="clip'+sides+themeId+uid+'">'+dieShape(sides)+'</clipPath></defs>'
+    +'<g fill="url(#dg'+sides+themeId+uid+')" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'
+    +(tex?'<g clip-path="url(#clip'+sides+themeId+uid+')">'+tex+'</g>':"")
     +inner
     +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'">'+value+'</text></svg>';
 }
