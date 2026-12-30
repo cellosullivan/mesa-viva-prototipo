@@ -330,7 +330,7 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .msg.me .msg-from{color:rgba(255,255,255,.85)}
 .chat-sys{align-self:center;text-align:center;font-size:.75rem;color:var(--muted);margin:8px 0;max-width:90%}
 .msg.typing{display:flex;gap:4px;align-items:center;padding:15px 16px}
-.tdot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tblink 1.1s infinite}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--ink2);animation:tblink 1.1s infinite}
 .tdot:nth-child(2){animation-delay:.18s}.tdot:nth-child(3){animation-delay:.36s}
 @keyframes tblink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 .av-stack{position:relative;width:44px;height:44px;flex:none}
@@ -469,12 +469,27 @@ body.logged-out .layout .rail{display:none}
   .rail-r{display:none}
   .layout.wide{grid-template-columns:250px minmax(0,1fr)}
 }
-/* B1: entre 821px e 1080px o rolador da coluna direita some, então o
+/* No chat em tela cheia o topo fixo flutuava por cima do cabeçalho da
+   conversa (nome do grupo e o botão "adicionar" ficavam cortados) e o
+   botão flutuante de dado cobria o "adicionar" em janela estreita.
+   No chat o topo rola junto com a página e o dado some — o chat já
+   tem o próprio botão de dado na caixa de texto. */
+body.in-chat .topbar{position:static}
+body.in-chat .dice-fab{display:none}
    botão flutuante assume — o FAB vale até 1080px, não só até 820px.
    O sheet também precisa valer nessa faixa: as regras dele viviam só
    no bloco de até 820px, então o FAB abria um sheet que continuava
    display:none — em tablet não havia como rolar dados. */
 @media (min-width:821px) and (max-width:1080px){
+  /* O cabeçalho não cabe em uma linha nessa faixa (logo + busca +
+     5 itens de menu + perfil + Sair): o Sair caía para a segunda
+     linha e ficava pendurado para fora da pílula. Menu só com ícones,
+     busca mais curta e nome do perfil escondido — tudo entra numa
+     linha só, como no celular. */
+  .topbar-in{gap:8px}
+  .topnav .nav-label{display:none}
+  .search{max-width:260px}
+  .me-chip .me-name{display:none}
   .dice-fab{position:fixed;right:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
     bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
@@ -2363,6 +2378,7 @@ function publishPost(data,opts){
 /* ---------- navegação ---------- */
 var WIDE_VIEWS={comunidades:1,personagens:1,mesas:1,mensagens:1,tema:1,privacidade:1,personagem:1,perfil:1,comunidade:1,busca:1};
 function showView(name){
+  document.body.classList.toggle("in-chat",name==="mensagens");
   $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+name)});
   $$("[data-nav]").forEach(function(b){var _on=b.getAttribute("data-nav")===name;b.classList.toggle("on",_on);if(_on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   $("#layout").classList.toggle("wide",!!WIDE_VIEWS[name]);
