@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
-  --bg:#efe7fa; --bg2:#e2d4f7; --card:#fffdf8; --card2:#faf4ea;
+  --bg:#efe7fa; --bg2:#e2d4f7; --card:#fdfaff; --card2:#efe7fb;
   --ink:#14092b; --ink2:#5b4a7d; --line:#ddd0f2;
   --vio:#5b21b6; --vio2:#3b0f7a; --vio-soft:#e9defc;
-  --gold:#7c5608; --gold2:#d9a514; --gold-soft:#f7ecd2;
+  --gold:#7c5608; --gold2:#d9a514; --gold-soft:#eee3fd;
   --ok:#15803d; --bad:#dc2626; --heart:#e11d63;
   --btn1:#5b21b6; --btn2:#3b0f7a; --btn-ink:#fff;
   --shadow:0 10px 30px rgba(20,9,43,.12),0 2px 8px rgba(20,9,43,.07);
@@ -457,12 +457,18 @@ body.logged-out .layout .rail{display:none}
   .layout.wide{grid-template-columns:250px minmax(0,1fr)}
 }
 /* B1: entre 821px e 1080px o rolador da coluna direita some, então o
-   botão flutuante assume — o FAB vale até 1080px, não só até 820px. */
+   botão flutuante assume — o FAB vale até 1080px, não só até 820px.
+   O sheet também precisa valer nessa faixa: as regras dele viviam só
+   no bloco de até 820px, então o FAB abria um sheet que continuava
+   display:none — em tablet não havia como rolar dados. */
 @media (min-width:821px) and (max-width:1080px){
   .dice-fab{position:fixed;right:16px;z-index:var(--z-fab);width:54px;height:54px;border-radius:50%;border:0;
     bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;font-size:1.5rem;box-shadow:var(--shadow);
     display:grid;place-items:center;cursor:pointer}
+  .dice-sheet{position:fixed;inset:0;z-index:var(--z-dicesheet);background:rgba(20,10,40,.5);display:none;align-items:flex-end}
+  .dice-sheet.open{display:flex}
+  .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
 }
 @media (max-width:820px){
   .layout,.layout.wide{grid-template-columns:minmax(0,1fr);margin-bottom:120px}
@@ -1049,6 +1055,35 @@ button.page-name:hover{color:var(--vio)}
       <div class="card" style="margin-bottom:16px">
         <h3><span data-icon="lock"></span> Segurança da conta</h3>
         <div id="securityRows"></div>
+        <!-- S8 — painel de 2FA: abre pelo interruptor acima. -->
+        <div id="twoFactorPanel" style="display:none;margin-top:12px">
+          <div class="small" id="twoFactorStatusText"></div>
+          <div id="twoFactorSetup" style="margin-top:12px">
+            <p class="small muted">Primeiro o código por e-mail, como todo site. Depois você pode trocar pelo app autenticador.</p>
+            <div class="row" style="flex-wrap:wrap">
+              <button class="btn line" id="twoFactorEnableEmailBtn" type="button">Ativar código por e-mail</button>
+              <button class="btn line" id="twoFactorEnableTotpBtn" type="button">Usar app autenticador</button>
+            </div>
+            <div id="twoFactorTotpSetup" style="display:none;margin-top:12px">
+              <label class="lbl" for="twoFactorPassword">Senha (para confirmar a troca)</label>
+              <input class="field w100" id="twoFactorPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+              <button class="btn w100 mt10" id="twoFactorTotpStartBtn" type="button">Gerar segredo do app</button>
+              <div id="twoFactorQr" style="display:none;margin-top:12px">
+                <p class="small">No app autenticador (Google Authenticator, Authy), adicione a conta digitando este segredo:</p>
+                <p><code id="twoFactorSecretText" style="word-break:break-all"></code></p>
+                <label class="lbl" for="twoFactorConfirmCode">Código do app (6 dígitos)</label>
+                <input class="field w100" id="twoFactorConfirmCode" type="text" inputmode="numeric" placeholder="000000" maxlength="6">
+                <button class="btn w100 mt10" id="twoFactorConfirmBtn" type="button">Confirmar e ativar</button>
+              </div>
+            </div>
+          </div>
+          <div id="twoFactorDisableWrap" style="display:none;margin-top:12px">
+            <label class="lbl" for="twoFactorDisablePassword">Senha (para desligar)</label>
+            <input class="field w100" id="twoFactorDisablePassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+            <button class="btn line w100 mt10" id="twoFactorDisableBtn" type="button">Desligar verificação em duas etapas</button>
+          </div>
+          <div class="auth-msg" id="twoFactorPanelMsg" role="alert"></div>
+        </div>
         <label class="lbl">Sessões ativas</label>
         <div id="sessionList"></div>
       </div>
@@ -1086,6 +1121,16 @@ button.page-name:hover{color:var(--vio)}
             <div class="auth-msg" id="loginMsg" role="alert"></div>
             <button class="btn w100 mt18" type="submit">Entrar</button>
           </form>
+          <!-- S8 — 2FA: aparece quando o login devolve needs_2fa. -->
+          <form id="twoFactorForm" style="display:none">
+            <label class="lbl" for="twoFactorCode">Código de 6 dígitos</label>
+            <input class="field w100" id="twoFactorCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6" required>
+            <div class="auth-msg" id="twoFactorMsg" role="alert"></div>
+            <p class="small muted" id="twoFactorHint"></p>
+            <button class="btn w100 mt18" type="submit">Confirmar e entrar</button>
+          </form>
+          <p class="auth-note" id="twoFactorEmailWrap" style="display:none"><button class="linklike" type="button" id="twoFactorEmailBtn">Enviar código por e-mail</button></p>
+          <p class="auth-note" id="twoFactorBackWrap" style="display:none"><button class="linklike" type="button" id="twoFactorBackBtn">Voltar</button></p>
           <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap">
             <button class="linklike" type="button" id="forgotBtn">Esqueci a senha</button>
             <button class="linklike" type="button" data-go="cadastro">Criar conta</button>
@@ -2292,6 +2337,13 @@ function showView(name){
   $$("[data-nav]").forEach(function(b){var _on=b.getAttribute("data-nav")===name;b.classList.toggle("on",_on);if(_on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   $("#layout").classList.toggle("wide",!!WIDE_VIEWS[name]);
   if(name!=="perfil")applyThemeFor("me",mySiteThemeId());
+  if(name==="login"){
+    // S8: voltar ao passo de senha ao reentrar no login (esconde o 2FA).
+    var tf=$("#twoFactorForm"); if(tf)tf.style.display="none";
+    var lf=$("#loginForm"); if(lf)lf.style.display="";
+    var ew=$("#twoFactorEmailWrap"); if(ew)ew.style.display="none";
+    var bw=$("#twoFactorBackWrap"); if(bw)bw.style.display="none";
+  }
   window.scrollTo({top:0});
 }
 document.addEventListener("click",function(e){
@@ -4072,7 +4124,7 @@ var SITE_THEMES=[
  {id:"taverna",name:"Taverna",desc:"Medieval: madeira escura, vela e pergaminho.",vars:{bg:"#e8d9b8",bg2:"#ddc99a",card:"#fbf3dd",card2:"#f3e7c8",ink:"#2e1f0e",ink2:"#6f5130",line:"#d8c49a",vio:"#6b4423",vio2:"#4a2c12",vioSoft:"#efe0bd",gold:"#7c5410",gold2:"#f2c94c",goldSoft:"#f7ecd2",ok:"#3f7a2e",bad:"#b91c1c",heart:"#e11d63",shadow:"0 10px 30px rgba(46,31,14,.16),0 2px 8px rgba(46,31,14,.09)",r:"18px",rSm:"12px",sheen:"rgba(255,255,255,.4)",btn1:"#7c2d12",btn2:"#451a03",btnInk:"#ffe9c9",motif:"6b4423",motifPale:"cbb27f"}},
  {id:"floresta",name:"Floresta",desc:"Verde profundo, musgo e luz dourada.",vars:{bg:"#0f1f16",bg2:"#16291d",card:"#16281c",card2:"#1d3325",ink:"#eef7e8",ink2:"#a8c69a",line:"#2c4636",vio:"#a3e635",vio2:"#f2c94c",vioSoft:"#223d2a",gold:"#d9a514",gold2:"#f2c94c",goldSoft:"#2c2a10",ok:"#4ade80",bad:"#f87171",heart:"#f472b6",shadow:"0 10px 30px rgba(0,0,0,.45)",r:"22px",rSm:"15px",sheen:"rgba(255,255,255,.05)",btn1:"#4d7c0f",btn2:"#365314",btnInk:"#ffffff",motif:"a3e635",motifPale:"2c4636"}}
 ];
-var SITE_THEME_PADRAO={id:"padrao",name:"Padrão",desc:"O tema do Mesa Viva. Segue claro/escuro do aparelho.",vars:{bg:"#efe7fa",bg2:"#e2d4f7",card:"#fffdf8",card2:"#faf4ea",ink:"#14092b",ink2:"#5b4a7d",line:"#ddd0f2",vio:"#5b21b6",vioSoft:"#e9defc",btn1:"#5b21b6",btn2:"#3b0f7a",btnInk:"#ffffff"}};
+var SITE_THEME_PADRAO={id:"padrao",name:"Padrão",desc:"O tema do Mesa Viva. Segue claro/escuro do aparelho.",vars:{bg:"#efe7fa",bg2:"#e2d4f7",card:"#fdfaff",card2:"#efe7fb",ink:"#14092b",ink2:"#5b4a7d",line:"#ddd0f2",vio:"#5b21b6",vioSoft:"#e9defc",btn1:"#5b21b6",btn2:"#3b0f7a",btnInk:"#ffffff"}};
 function motifURL(hex){
   return 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23'+hex+'\' stroke-width=\'1.1\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z\'/%3E%3Cpath d=\'M12 2.5 7.6 12h8.8zM3 16.5 7.6 12M21 16.5 16.4 12M12 21.5 7.6 12M12 21.5l4.4-9.5\'/%3E%3C/svg%3E")';
 }
@@ -4094,7 +4146,7 @@ function applySiteTheme(id){
   return t.id;
 }
 var PROFILE_THEMES_KEY="mesaVivaProfileThemes";
-var PROFILE_THEMES_SEED={me:"taverna",livia:"cottagecore"};
+var PROFILE_THEMES_SEED={me:"padrao",livia:"cottagecore"};
 function loadProfileThemes(){return loadBlob(PROFILE_THEMES_KEY,PROFILE_THEMES_SEED,function(o){return isObj(o)})}
 function saveProfileThemes(){saveBlob(PROFILE_THEMES_KEY,PROFILE_THEMES)}
 var PROFILE_THEMES=loadProfileThemes();
@@ -4361,16 +4413,11 @@ $("#bgPhotoRemove").addEventListener("click",function(){
 /* ---------- privacidade e segurança ---------- */
 /* Interruptores de privacidade (item 6 da revisão, 29 dez 2026): antes
    só mudavam na memória e voltavam ao padrão ao recarregar — agora
-   salvam em localStorage. A verificação em duas etapas ainda não
-   existe: fica desligada e marcada como "em breve", sem mentir que
-   está ligada. Decisão dele (29 dez 2026): o 2FA vai ser via
-   aplicativo autenticador (TOTP), não por SMS. BACKEND: quando
-   API_BASE ligar, trocar por GET/PUT /api/me/configuracoes e
-   implementar o 2FA assim: gerar um segredo TOTP por usuário no
-   servidor, mostrar o QR code para escanear no aplicativo
-   (Google Authenticator, Authy e similares), confirmar a ativação
-   com um código de 6 dígitos e guardar códigos de recuperação como
-   backup. Nada de TOTP em demo — só o texto e o plano. */
+   salvam em localStorage. A verificação em duas etapas existe desde
+   30 dez 2026 (S8): primeiro o código por e-mail, como todo site, e
+   depois o site pergunta se a pessoa quer usar o app autenticador
+   (TOTP). O e-mail também é o fallback de quem perde o app. Nada de
+   TOTP em demo — só com backend (rotas /api/auth/2fa/*). */
 var SETTINGS_KEY="mesaVivaSettings";
 var SETTINGS=[
  {id:"perfil-publico",group:"privacy",title:"Perfil público",desc:"Quem não é seu amigo vê seu nome, foto e personagens abertos.",on:true},
@@ -4379,7 +4426,7 @@ var SETTINGS=[
  {id:"mostrar-online",group:"privacy",title:"Mostrar quando estou online",desc:"Amigos veem o pontinho verde no seu nome.",on:true},
  {id:"recados-amigos",group:"privacy",title:"Recados só de amigos",desc:"Quem não é amigo não escreve no seu mural de recados.",on:false},
  {id:"depoimentos-aprovacao",group:"privacy",title:"Depoimentos precisam da minha aprovação",desc:"Nada aparece no seu perfil sem você aprovar antes.",on:true},
- {id:"dois-fatores",group:"security",title:"Verificação em duas etapas",desc:"Em breve: além da senha, um código de 6 dígitos do aplicativo autenticador (Google Authenticator, Authy e similares), que muda a cada 30 segundos — sem SMS e sem número de telefone.",on:false,soon:true},
+ {id:"dois-fatores",group:"security",title:"Verificação em duas etapas",desc:"Além da senha, um código de 6 dígitos: primeiro por e-mail, e depois você pode trocar pelo app autenticador (Google Authenticator, Authy e similares). Sem SMS e sem número de telefone.",on:false},
  {id:"aviso-login-novo",group:"security",title:"Avisar de login em aparelho novo",desc:"Você recebe aviso na hora, com cidade e aparelho, e pode encerrar a sessão.",on:true},
  {id:"alerta-link",group:"security",title:"Alertar sobre link suspeito em mensagem",desc:"A Mesa Viva marca link estranho antes de você clicar, sem ler suas conversas.",on:true}
 ];
@@ -4393,6 +4440,12 @@ function saveSettings(){
   SETTINGS.forEach(function(x){if(saved[x.id]!==undefined&&!x.soon)x.on=!!saved[x.id]});
 })();
 function settingRow(s,i){
+  if(s.id==="dois-fatores"){
+    // S8: o interruptor abre o painel de 2FA — não alterna sozinho,
+    // porque o estado real vive no servidor.
+    return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+'</strong><p class="small muted">'+esc(s.desc)+"</p></div>"
+      +'<button class="switch" role="switch" aria-checked="'+s.on+'" aria-label="'+esc(s.title)+'" data-two-factor-open></button></div>';
+  }
   if(s.soon)return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+' <span class="chip gold">em breve</span></strong><p class="small muted">'+esc(s.desc)+"</p></div>"
     +'<button class="switch" role="switch" aria-checked="false" aria-label="'+esc(s.title)+' (em breve)" disabled style="opacity:.45;cursor:not-allowed"></button></div>';
   return '<div class="set-row"><div class="grow"><strong>'+esc(s.title)+'</strong><p class="small muted">'+esc(s.desc)+"</p></div>"
@@ -4428,6 +4481,18 @@ function renderSettings(){
     s.on=!s.on; b.setAttribute("aria-checked",s.on); saveSettings();
     toast(s.title+": "+(s.on?"ligado":"desligado")+".");
   })});
+  /* S8 — 2FA: o interruptor abre o painel; o estado real vem do servidor. */
+  var twoFaBtn=$("[data-two-factor-open]");
+  if(twoFaBtn){
+    twoFaBtn.addEventListener("click",function(){
+      var p=$("#twoFactorPanel");
+      var open=p.style.display==="none";
+      p.style.display=open?"":"none";
+      if(open)refreshTwoFactorStatus();
+    });
+    if(API_BASE)refreshTwoFactorStatus();
+    else $("#twoFactorStatusText").textContent="A verificação em duas etapas precisa do backend ligado.";
+  }
   /* Sessões: em demonstração só existe a sessão atual — as outras duas
      da lista antiga eram inventadas. Com backend, a lista vem do
      servidor (GET /api/me/sessoes). */
@@ -4435,6 +4500,72 @@ function renderSettings(){
     +'<span class="chip gold">sessão atual</span></div>'
     +'<p class="tiny muted mt8">Em demonstração, só a sessão atual aparece aqui.</p>';
 }
+
+async function refreshTwoFactorStatus(){
+  var st=$("#twoFactorStatusText"), sw=$("[data-two-factor-open]");
+  var setup=$("#twoFactorSetup"), dis=$("#twoFactorDisableWrap"), msg=$("#twoFactorPanelMsg");
+  if(!API_BASE){st.textContent="A verificação em duas etapas precisa do backend ligado.";return;}
+  try{
+    var data=await apiGet("/api/auth/2fa/status");
+    var s=SETTINGS.filter(function(x){return x.id==="dois-fatores"})[0];
+    if(s){s.on=!!data.enabled;if(sw)sw.setAttribute("aria-checked",s.on);}
+    if(data.enabled){
+      st.textContent="Ligada — método atual: "+(data.method==="totp"?"app autenticador":"código por e-mail")+".";
+      setup.style.display="none"; dis.style.display="";
+    }else{
+      st.textContent="Desligada. Ative o código por e-mail primeiro; depois você pode trocar pelo app autenticador.";
+      setup.style.display=""; dis.style.display="none";
+    }
+    clearAuthMsg(msg);
+  }catch(e){
+    st.textContent="Não deu para ler o estado da verificação em duas etapas.";
+  }
+}
+
+$("#twoFactorEnableEmailBtn").addEventListener("click",async function(){
+  var msg=$("#twoFactorPanelMsg"); clearAuthMsg(msg);
+  try{
+    var data=await apiPost("/api/auth/2fa/setup",{method:"email"});
+    toast(data.message||"Código por e-mail ativado.");
+    refreshTwoFactorStatus();
+  }catch(e){showAuthMsg(msg,e.message,"err");}
+});
+$("#twoFactorEnableTotpBtn").addEventListener("click",function(){
+  $("#twoFactorTotpSetup").style.display="";
+  $("#twoFactorPassword").focus();
+});
+$("#twoFactorTotpStartBtn").addEventListener("click",async function(){
+  var msg=$("#twoFactorPanelMsg"); clearAuthMsg(msg);
+  var password=$("#twoFactorPassword").value;
+  if(!password){showAuthMsg(msg,"Digite sua senha para confirmar a troca.","err");return;}
+  try{
+    var data=await apiPost("/api/auth/2fa/setup",{method:"totp",password:password});
+    $("#twoFactorSecretText").textContent=data.secret;
+    $("#twoFactorQr").style.display="";
+    toast("Segredo gerado. Digite o código do app para confirmar.");
+  }catch(e){showAuthMsg(msg,e.message,"err");}
+});
+$("#twoFactorConfirmBtn").addEventListener("click",async function(){
+  var msg=$("#twoFactorPanelMsg"); clearAuthMsg(msg);
+  var code=$("#twoFactorConfirmCode").value.trim();
+  if(!/^\d{6}$/.test(code)){showAuthMsg(msg,"Digite o código de 6 dígitos do app.","err");return;}
+  try{
+    var data=await apiPost("/api/auth/2fa/confirm",{code:code});
+    toast(data.message||"App autenticador ativado.");
+    $("#twoFactorQr").style.display="none"; $("#twoFactorTotpSetup").style.display="none";
+    refreshTwoFactorStatus();
+  }catch(e){showAuthMsg(msg,e.message,"err");}
+});
+$("#twoFactorDisableBtn").addEventListener("click",async function(){
+  var msg=$("#twoFactorPanelMsg"); clearAuthMsg(msg);
+  var password=$("#twoFactorDisablePassword").value;
+  if(!password){showAuthMsg(msg,"Digite sua senha para desligar.","err");return;}
+  try{
+    var data=await apiPost("/api/auth/2fa/disable",{password:password});
+    toast(data.message||"Verificação em duas etapas desligada.");
+    refreshTwoFactorStatus();
+  }catch(e){showAuthMsg(msg,e.message,"err");}
+});
 /* B19: bloqueios persistem no aparelho, sem duplicar, com botão de remover. */
 var BLOCKED_KEY="mesaVivaBlocked";
 function loadBlocked(){
@@ -4513,6 +4644,14 @@ async function apiPost(path, body) {
   return data || {};
 }
 
+async function apiGet(path) {
+  var res = await fetch(API_BASE + path, { credentials: "include", signal: AbortSignal.timeout(5000) });
+  var data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  return data || {};
+}
+
 function ageFromDob(value) {
   var d = new Date(value + "T00:00:00");
   if (isNaN(d.getTime())) return null;
@@ -4578,6 +4717,64 @@ function initAuth() {
     $("#forgotNote").style.display = "block";
   });
 
+  /* S8 — 2FA: o login pode devolver needs_2fa em vez da sessão. O
+     desafio prova que a senha foi conferida; a sessão só nasce depois
+     do segundo fator. O código por e-mail também é o fallback de quem
+     perde o app autenticador. */
+  var TWO_FACTOR = { challenge: null, method: null };
+  function resetTwoFactorForm() {
+    TWO_FACTOR = { challenge: null, method: null };
+    var f = $("#twoFactorForm"); if (f) f.style.display = "none";
+    var w = $("#twoFactorEmailWrap"); if (w) w.style.display = "none";
+    var b = $("#twoFactorBackWrap"); if (b) b.style.display = "none";
+    var lf = $("#loginForm"); if (lf) lf.style.display = "";
+    var c = $("#twoFactorCode"); if (c) c.value = "";
+    var m = $("#twoFactorMsg"); if (m) clearAuthMsg(m);
+  }
+  function showTwoFactorStep(data) {
+    TWO_FACTOR = { challenge: data.challenge, method: data.method };
+    $("#loginForm").style.display = "none";
+    $("#twoFactorForm").style.display = "";
+    $("#twoFactorBackWrap").style.display = "";
+    var hint = $("#twoFactorHint"), emailBtn = $("#twoFactorEmailWrap");
+    if (data.method === "email") {
+      hint.textContent = "Enviamos um código de 6 dígitos para o seu e-mail. Ele expira em 10 minutos.";
+      emailBtn.style.display = "none";
+    } else {
+      hint.textContent = "Digite o código de 6 dígitos do app autenticador. Perdeu o app? Peça o código por e-mail.";
+      emailBtn.style.display = "";
+    }
+    $("#twoFactorCode").focus();
+  }
+  $("#twoFactorForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var msg = $("#twoFactorMsg"); clearAuthMsg(msg);
+    var code = $("#twoFactorCode").value.trim();
+    if (!/^\d{6}$/.test(code)) { showAuthMsg(msg, "Digite o código de 6 dígitos.", "err"); return; }
+    var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      var data = await apiPost("/api/auth/2fa/verify", { challenge: TWO_FACTOR.challenge, method: TWO_FACTOR.method, code: code });
+      resetTwoFactorForm();
+      setLoggedIn(data.user, "api");
+      toast("Bem-vindo de volta ao Mesa Viva.");
+    } catch (err2) {
+      showAuthMsg(msg, err2.message, "err");
+    } finally { btn.disabled = false; }
+  });
+  $("#twoFactorEmailBtn").addEventListener("click", async function () {
+    var msg = $("#twoFactorMsg"); clearAuthMsg(msg);
+    try {
+      await apiPost("/api/auth/2fa/email-code", { challenge: TWO_FACTOR.challenge });
+      TWO_FACTOR.method = "email";
+      $("#twoFactorHint").textContent = "Enviamos um código de 6 dígitos para o seu e-mail. Ele expira em 10 minutos.";
+      $("#twoFactorEmailWrap").style.display = "none";
+      toast("Código enviado para o seu e-mail.");
+    } catch (err2) {
+      showAuthMsg(msg, err2.message, "err");
+    }
+  });
+  $("#twoFactorBackBtn").addEventListener("click", function () { resetTwoFactorForm(); });
+
   $("#loginForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var msg = $("#loginMsg"); clearAuthMsg(msg);
@@ -4588,6 +4785,7 @@ function initAuth() {
     var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
     try {
       var data = await apiPost("/api/auth/login", { email: email, password: password });
+      if (data.needs_2fa) { showTwoFactorStep(data); return; }
       setLoggedIn(data.user, "api");
       toast("Bem-vindo de volta ao Mesa Viva.");
     } catch (err2) {
