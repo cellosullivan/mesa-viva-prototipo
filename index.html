@@ -234,12 +234,16 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .reply-box textarea:focus{border-color:var(--vio)}
 
 /* dados */
-.dice-result{text-align:center;padding:14px;background:var(--vio-soft);border-radius:18px;margin-top:14px}
-.dice-result .big{font-size:2.4rem;font-weight:800;line-height:1}
+/* Caixa de resultado compacta: só o total e o detalhe da rolagem,
+   sem ocupar um bloco enorme embaixo do dado. */
+.dice-result{text-align:center;padding:8px 10px;background:var(--vio-soft);border-radius:14px;margin-top:10px}
+.dice-result .big{font-size:1.5rem;font-weight:800;line-height:1.1}
 .dice-result.crit .big{color:var(--gold)} .dice-result.fail .big{color:var(--bad)}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.06)}75%{transform:rotate(7deg) scale(1.06)}}
 .shaking{animation:shake .45s ease}
-.dice-hist{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--ink2)}
+/* A lista de rolagens tem scroll próprio (não empurra a caixa até o
+   fim da página): mostra ~6 rolagens e rola por dentro. */
+.dice-hist{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--ink2);max-height:180px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
 /* dado desenhado + animação de rolagem (~3s) */
 .die-stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 4px}
 .die-stage svg{width:84px;height:84px}
@@ -4199,7 +4203,10 @@ function doDiceRoll(qtyEl,modEl,resultEl,stageEl,btnEl){
   box.style.display="block"; box.className="dice-result";
   box.innerHTML='<div class="small muted">Rolando '+roll.label+'…</div>';
   animateBigDiceRoll(diceSides,diceTheme,roll,function(){
-    var fin=dieSVG(diceSides,roll.rolls[0],diceTheme)+'<div class="die-face-num">'+roll.total+'</div>';
+    /* O valor fica só dentro do dado (na face) e na caixa de resultado
+       embaixo — sem o número grande duplicado logo abaixo do dado. */
+    var t=dieThemeById(diceTheme);
+    var fin=dieSVG(diceSides,roll.rolls[0],diceTheme)+'<div class="small muted">d'+diceSides+' · '+t.name+'</div>';
     var a=$("#diceStage"); if(a)a.innerHTML=fin;
     var b=$("#diceSheetStage"); if(b)b.innerHTML=fin;
     box.className="dice-result"+(roll.crit?" crit":roll.fail?" fail":"");
