@@ -3882,20 +3882,19 @@ function dieTexture(themeId, fill, fill2, ink){
   switch(themeId){
     case "padrao":
       /* Mármore de dado de verdade (como nas fotos de referência):
-         veios grossos e ondulados cruzando a face inteira, claros e
-         escuros nas cores do próprio dado, mais brilho em cima e
-         sombra embaixo. O mármore passa por baixo do número — o número
-         é branco e grosso e ganha contorno, então continua legível. */
-      var lt=shadeHex(fill,45), dk=shadeHex(fill,-30);
+         nuvens largas e suaves nas cores do próprio dado, sem rabisco
+         fino — o veio fino escuro parecia rabisco, então o mármore
+         agora é feito de faixas largas com pouca opacidade, como as
+         manchas do conjunto verde da foto. O número continua legível
+         por cima: é branco, grosso e com contorno. */
+      var lt=shadeHex(fill,50), dk=shadeHex(fill,-32);
       return '<g fill="none" stroke-linecap="round">'
-        +'<path d="M8 30 C 28 18, 48 34, 68 22 C 80 16, 88 20, 94 18" stroke="'+lt+'" stroke-width="7" opacity=".38"/>'
-        +'<path d="M6 58 C 26 48, 44 64, 64 54 C 78 48, 88 52, 94 50" stroke="'+lt+'" stroke-width="6" opacity=".34"/>'
-        +'<path d="M10 80 C 30 70, 52 86, 72 76 C 82 71, 90 74, 94 72" stroke="'+lt+'" stroke-width="5" opacity=".34"/>'
-        +'<path d="M20 12 C 30 30, 22 48, 30 66 C 34 78, 30 86, 34 92" stroke="'+dk+'" stroke-width="2.6" opacity=".4"/>'
-        +'<path d="M78 10 C 70 28, 80 46, 72 64 C 68 76, 72 86, 68 92" stroke="'+dk+'" stroke-width="2.6" opacity=".4"/>'
-        +'<path d="M40 8 C 44 24, 38 40, 46 56" stroke="'+lt+'" stroke-width="3" opacity=".3"/>'
-        +'<circle cx="62" cy="38" r="2.2" fill="'+lt+'" stroke="none" opacity=".5"/>'
-        +'<circle cx="38" cy="66" r="1.8" fill="'+lt+'" stroke="none" opacity=".5"/>'
+        +'<path d="M4 34 C 26 20, 50 38, 74 24 C 84 18, 90 22, 96 20" stroke="'+lt+'" stroke-width="16" opacity=".16"/>'
+        +'<path d="M2 62 C 24 50, 46 68, 68 56 C 82 49, 90 54, 96 52" stroke="'+lt+'" stroke-width="14" opacity=".15"/>'
+        +'<path d="M8 84 C 30 72, 54 88, 76 78 C 86 73, 92 76, 96 74" stroke="'+lt+'" stroke-width="12" opacity=".14"/>'
+        +'<path d="M28 6 C 34 26, 26 46, 34 66 C 38 78, 34 86, 38 94" stroke="'+dk+'" stroke-width="11" opacity=".12"/>'
+        +'<path d="M72 6 C 66 26, 76 44, 68 64 C 64 76, 68 86, 64 94" stroke="'+dk+'" stroke-width="10" opacity=".12"/>'
+        +'<path d="M12 44 C 30 38, 48 48, 66 42" stroke="'+lt+'" stroke-width="2" opacity=".28"/>'
         +'</g>'
         +'<ellipse cx="32" cy="24" rx="30" ry="17" fill="#ffffff" opacity=".20"/>'
         +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".14"/>';
