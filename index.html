@@ -242,7 +242,11 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .dice-hist{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.86rem;color:var(--ink2)}
 /* dado desenhado + animação de rolagem (~3s) */
 .die-stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 4px}
-.die-stage svg{width:84px;height:84px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.die-stage svg{width:84px;height:84px}
+/* Sem drop-shadow no dado: o filtro desenhava um fantasma cinza do
+   hexágono ao redor dele (borrão da sombra), que no celular parecia
+   sujeira/duplo do dado. O 3D continua vindo do brilho e da sombra
+   de dentro da face. Removido por pedido dele em 30 dez 2026. */
 .die-stage .die-face-num{font-size:1.9rem;font-weight:800;line-height:1}
 .die-rolling svg{animation:dieSpin .12s linear infinite}
 @keyframes dieSpin{0%{transform:rotate(-14deg) scale(.94)}50%{transform:rotate(12deg) scale(1.06)}100%{transform:rotate(-10deg) scale(.97)}}
