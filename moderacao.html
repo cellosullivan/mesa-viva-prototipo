@@ -22,6 +22,11 @@
   .ok{color:#86efac}
   label{display:block;font-size:13px;color:#c9bdf0;margin:12px 0 4px}
   input,select,textarea{width:100%;background:#17112b;color:#f3efff;border:1px solid #4c3a78;border-radius:10px;padding:10px 12px;font:inherit}
+  /* Mostrar/ocultar senha (olhinho, como no Google). */
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:44px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:1.15rem;line-height:1;padding:8px;color:#a99ec7;width:auto}
+  .pw-toggle:hover{background:none}
   textarea{min-height:64px;resize:vertical}
   button{background:#6d28d9;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
   button:hover{background:#7c3aed}
@@ -70,7 +75,7 @@
     <label for="loginEmail">E-mail</label>
     <input id="loginEmail" type="email" autocomplete="username" placeholder="voce@exemplo.com">
     <label for="loginPass">Senha</label>
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <div class="pw-wrap"><input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="pw-toggle" data-pw-for="loginPass" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
     <div class="row" style="margin-top:14px">
       <button id="loginBtn" type="button">Entrar</button>
     </div>
@@ -119,6 +124,19 @@ var API_BASE = "https://mesa-viva-api.mesa-viva-rpg.workers.dev";
 
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+/* Mostrar/ocultar senha (olhinho, como no Google). */
+$$(".pw-toggle").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var inp=document.getElementById(btn.getAttribute("data-pw-for"));
+    if(!inp)return;
+    var show=inp.type==="password";
+    inp.type=show?"text":"password";
+    btn.textContent=show?"🙈":"👁";
+    btn.setAttribute("aria-label",show?"Ocultar senha":"Mostrar senha");
+    btn.setAttribute("aria-pressed",show?"true":"false");
+    inp.focus();
+  });
+});
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>\"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmtDate(v){ try { return new Date(v).toLocaleString("pt-BR"); } catch (e) { return String(v || ""); } }
 

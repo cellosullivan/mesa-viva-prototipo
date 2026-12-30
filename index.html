@@ -172,6 +172,12 @@ img,svg{display:block;max-width:100%}
 .composer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 select.field,input.field,textarea.field{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 14px;outline:0;min-height:44px}
 select.field:focus,input.field:focus,textarea.field:focus{border-color:var(--vio)}
+/* Mostrar/ocultar senha (olhinho, como no Google): o botão fica dentro
+   do campo, à direita; o input ganha respiro para o texto não passar por baixo. */
+.pw-wrap{position:relative}
+.pw-wrap .field{padding-right:44px;width:100%}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:1.15rem;line-height:1;padding:8px;color:var(--ink2)}
+.pw-toggle:focus-visible{outline:2px solid var(--vio);border-radius:8px}
 label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 
 .post{margin-bottom:18px;padding:0;overflow:hidden}
@@ -1253,14 +1259,14 @@ button.page-name:hover{color:var(--vio)}
           <div id="twoFactorSetup" style="margin-top:12px">
             <p class="small muted">Primeiro o código por e-mail, como todo site. Depois você pode trocar pelo app autenticador.</p>
             <label class="lbl" for="twoFactorSetupPassword">Sua senha (para confirmar a ativação)</label>
-            <input class="field w100" id="twoFactorSetupPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+            <div class="pw-wrap"><input class="field w100" id="twoFactorSetupPassword" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="pw-toggle" data-pw-for="twoFactorSetupPassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
             <div class="row" style="flex-wrap:wrap;margin-top:12px">
               <button class="btn line" id="twoFactorEnableEmailBtn" type="button">Ativar código por e-mail</button>
               <button class="btn line" id="twoFactorEnableTotpBtn" type="button">Usar app autenticador</button>
             </div>
             <div id="twoFactorTotpSetup" style="display:none;margin-top:12px">
               <label class="lbl" for="twoFactorPassword">Senha (para confirmar a troca)</label>
-              <input class="field w100" id="twoFactorPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+              <div class="pw-wrap"><input class="field w100" id="twoFactorPassword" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="pw-toggle" data-pw-for="twoFactorPassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
               <button class="btn w100 mt10" id="twoFactorTotpStartBtn" type="button">Gerar segredo do app</button>
               <div id="twoFactorQr" style="display:none;margin-top:12px">
                 <p class="small">No app autenticador (Google Authenticator, Authy), adicione a conta digitando este segredo:</p>
@@ -1273,7 +1279,7 @@ button.page-name:hover{color:var(--vio)}
           </div>
           <div id="twoFactorDisableWrap" style="display:none;margin-top:12px">
             <label class="lbl" for="twoFactorDisablePassword">Senha (para desligar)</label>
-            <input class="field w100" id="twoFactorDisablePassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+            <div class="pw-wrap"><input class="field w100" id="twoFactorDisablePassword" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="pw-toggle" data-pw-for="twoFactorDisablePassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
             <div class="row mt10" style="flex-wrap:wrap" id="twoFactorDisableMethodRow">
               <button class="btn line" id="twoFactorDisableMethodTotpBtn" type="button" data-disable-method="totp">Código do app</button>
               <button class="btn line" id="twoFactorDisableMethodEmailBtn" type="button" data-disable-method="email">Código por e-mail</button>
@@ -1310,7 +1316,7 @@ button.page-name:hover{color:var(--vio)}
         <div id="deleteAccountBox" style="display:none;margin-top:14px">
           <p class="small"><strong>Excluir a conta é definitivo.</strong> Personagens, posts, comentários, fichas, mensagens, comunidades que você criou e fotos somem junto. Se quiser guardar alguma coisa, exporte seus dados antes.</p>
           <label class="lbl" for="deleteAccountPassword">Senha (para confirmar que é você)</label>
-          <input class="field w100" id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+          <div class="pw-wrap"><input class="field w100" id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="pw-toggle" data-pw-for="deleteAccountPassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
           <label class="lbl" for="deleteAccountConfirm">Digite EXCLUIR para confirmar</label>
           <input class="field w100" id="deleteAccountConfirm" type="text" autocomplete="off" placeholder="EXCLUIR">
           <div class="auth-msg" id="deleteAccountMsg" role="alert"></div>
@@ -1341,7 +1347,7 @@ button.page-name:hover{color:var(--vio)}
             <label class="lbl" for="loginEmail">E-mail</label>
             <input class="field w100" id="loginEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
             <label class="lbl" for="loginPassword">Senha</label>
-            <input class="field w100" id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+            <div class="pw-wrap"><input class="field w100" id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required><button type="button" class="pw-toggle" data-pw-for="loginPassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
             <div class="auth-msg" id="loginMsg" role="alert"></div>
             <button class="btn w100 mt18" type="submit">Entrar</button>
           </form>
@@ -1386,7 +1392,7 @@ button.page-name:hover{color:var(--vio)}
             <label class="lbl" for="regEmail">E-mail</label>
             <input class="field w100" id="regEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
             <label class="lbl" for="regPassword">Senha</label>
-            <input class="field w100" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8">
+            <div class="pw-wrap"><input class="field w100" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8"><button type="button" class="pw-toggle" data-pw-for="regPassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
             <label class="lbl" for="regDob">Data de nascimento</label>
             <input class="field w100" id="regDob" type="date" autocomplete="bday" required>
             <div class="auth-msg" id="regMsg" role="alert"></div>
@@ -1410,9 +1416,9 @@ button.page-name:hover{color:var(--vio)}
           <p class="muted small auth-sub">Escolha uma senha nova. O link expira em 1 hora e só pode ser usado uma vez.</p>
           <form id="resetForm">
             <label class="lbl" for="resetPassword">Nova senha</label>
-            <input class="field w100" id="resetPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8">
+            <div class="pw-wrap"><input class="field w100" id="resetPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8"><button type="button" class="pw-toggle" data-pw-for="resetPassword" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
             <label class="lbl" for="resetPassword2">Repetir a nova senha</label>
-            <input class="field w100" id="resetPassword2" type="password" autocomplete="new-password" placeholder="Digite a senha de novo" required minlength="8">
+            <div class="pw-wrap"><input class="field w100" id="resetPassword2" type="password" autocomplete="new-password" placeholder="Digite a senha de novo" required minlength="8"><button type="button" class="pw-toggle" data-pw-for="resetPassword2" aria-label="Mostrar senha" aria-pressed="false">👁</button></div>
             <div class="auth-msg" id="resetMsg" role="alert"></div>
             <button class="btn w100 mt18" type="submit">Salvar nova senha</button>
           </form>
@@ -6880,6 +6886,23 @@ function backToDemo() {
   renderActiveIdentity();
 }
 
+/* Mostrar/ocultar senha (olhinho, como no Google): cada botão .pw-toggle
+   alterna o type do input apontado por data-pw-for entre password e text. */
+function initPwToggles(){
+  $$(".pw-toggle").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var inp=document.getElementById(btn.getAttribute("data-pw-for"));
+      if(!inp)return;
+      var show=inp.type==="password";
+      inp.type=show?"text":"password";
+      btn.textContent=show?"🙈":"👁";
+      btn.setAttribute("aria-label",show?"Ocultar senha":"Mostrar senha");
+      btn.setAttribute("aria-pressed",show?"true":"false");
+      inp.focus();
+    });
+  });
+}
+
 function initAuth() {
   /* B7: sessão demo sobrevive a F5 — setLoggedIn() grava mesaVivaUser;
      aqui ela é lida de volta no boot (só em modo demonstração). */
@@ -8529,6 +8552,7 @@ renderDiceSelects(); renderDiceStage(); renderDiceHist(); initFontSize(); initSi
   });
 })();
 initFileLabels(); /* U7: labels de upload funcionam por teclado */
+initPwToggles(); /* olhinho mostrar/ocultar senha */
 if(!initAuth())setLoggedOut(); /* B7: com sessão demo salva, não desloga no boot */
 loadNotifs(); /* A-11: com backend, notificações vêm de GET /api/notificacoes; sem ele, fica a demo */
 routeAuthHash(); /* C-03: link de e-mail (#redefinir-senha / #verificar-email) abre a tela certa */
