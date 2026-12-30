@@ -3910,19 +3910,18 @@ function shadeHex(hex,amt){
 function dieTexture(themeId, fill, fill2, ink){
   switch(themeId){
     case "padrao":
-      /* Mármore com contraste de verdade no prata: veio claro é
-         branco puro e o escuro é cinza bem escuro, não tons
-         derivados do prata (que sumiam no prata e o dado parecia
-         chapado). */
+      /* Mármore fluindo numa direção só, como veio de pedra de
+         verdade: as faixas claras e escuras correm paralelas em
+         diagonal, sem se cruzar em X (o cruzamento é que fazia
+         parecer grade). */
       var lt="#ffffff", dk="#3f3f46";
       return '<g fill="none" stroke-linecap="round">'
-        +'<path d="M4 34 C 26 20, 50 38, 74 24 C 84 18, 90 22, 96 20" stroke="'+lt+'" stroke-width="16" opacity=".45"/>'
-        +'<path d="M6 48 C 28 38, 50 54, 72 44 C 82 39, 90 42, 96 40" stroke="'+lt+'" stroke-width="13" opacity=".38"/>'
-        +'<path d="M2 62 C 24 50, 46 68, 68 56 C 82 49, 90 54, 96 52" stroke="'+lt+'" stroke-width="14" opacity=".42"/>'
-        +'<path d="M8 84 C 30 72, 54 88, 76 78 C 86 73, 92 76, 96 74" stroke="'+lt+'" stroke-width="12" opacity=".40"/>'
-        +'<path d="M18 8 C 38 22, 52 40, 66 58 C 78 72, 86 80, 94 88" stroke="'+dk+'" stroke-width="11" opacity=".40"/>'
-        +'<path d="M82 10 C 62 26, 48 44, 36 62 C 26 74, 16 82, 8 90" stroke="'+dk+'" stroke-width="10" opacity=".38"/>'
-        +'<path d="M12 44 C 30 38, 48 48, 66 42" stroke="'+lt+'" stroke-width="3" opacity=".65"/>'
+        +'<path d="M8 14 C 28 26, 44 40, 60 56 C 72 68, 84 78, 94 88" stroke="'+lt+'" stroke-width="15" opacity=".42"/>'
+        +'<path d="M2 40 C 20 50, 36 62, 52 74 C 64 82, 76 88, 88 94" stroke="'+lt+'" stroke-width="12" opacity=".36"/>'
+        +'<path d="M30 6 C 44 16, 56 28, 68 42 C 78 52, 86 60, 92 68" stroke="'+lt+'" stroke-width="11" opacity=".38"/>'
+        +'<path d="M16 30 C 32 42, 46 56, 58 70 C 66 78, 72 84, 78 90" stroke="'+dk+'" stroke-width="10" opacity=".38"/>'
+        +'<path d="M52 8 C 62 20, 70 32, 78 46 C 84 56, 88 64, 92 72" stroke="'+dk+'" stroke-width="9" opacity=".34"/>'
+        +'<path d="M10 60 C 26 54, 42 64, 58 58 C 70 54, 82 56, 92 54" stroke="'+lt+'" stroke-width="2.5" opacity=".55"/>'
         +'</g>'
         +'<ellipse cx="32" cy="24" rx="30" ry="17" fill="#ffffff" opacity=".32"/>'
         +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".22"/>';
@@ -4143,8 +4142,8 @@ var diceAnimIv=null; /* P14: dá para cancelar a animação ao desmontar */
 var diceRollOverlay=$("#diceRollOverlay"), diceRollBig=$("#diceRollBig"), diceRollLabel=$("#diceRollLabel");
 function animateBigDiceRoll(sides,theme,roll,done){
   if(!diceRollOverlay||!diceRollBig||!diceRollBig.animate)return done();
-  var maxX=Math.max(30,Math.min(110,window.innerWidth/2-100));
-  var maxY=Math.max(30,Math.min(90,window.innerHeight/2-130));
+  var maxX=Math.max(30,Math.min(200,window.innerWidth/2-110));
+  var maxY=Math.max(30,Math.min(140,window.innerHeight/2-140));
   var finished=false, start=Date.now();
   diceRollOverlay.hidden=false;
   diceRollLabel.textContent="Rolando "+roll.label+"…";
@@ -4154,13 +4153,17 @@ function animateBigDiceRoll(sides,theme,roll,done){
     diceRollBig.innerHTML=dieSVG(sides,face,theme);
     if(Date.now()-start>=3000)clearInterval(iv);
   },120);
+  /* Começa no centro (na mão), viaja solto no meio da rolagem e
+     assenta no centro: o alcance cresce até o meio e fecha no fim. */
   var keys=[], rot=0, n=14;
   for(var i=0;i<=n;i++){
+    var p=i/n;
+    if(i===0){keys.push({transform:"translate(0px,0px) rotate(0deg) scale(1)"});continue;}
     if(i===n){keys.push({transform:"translate(0px,0px) rotate("+(Math.round(rot/360)*360)+"deg) scale(1)"});continue;}
-    var p=i/n, spread=(1-p);
+    var spread=Math.sin(Math.PI*p);
     rot+=120+Math.random()*300;
     var x=(Math.random()*2-1)*maxX*spread;
-    var y=(Math.random()*2-1)*maxY*spread*.8-(1-p)*30;
+    var y=(Math.random()*2-1)*maxY*spread*.8-spread*25;
     var s=.95+Math.random()*.12;
     keys.push({transform:"translate("+x.toFixed(0)+"px,"+y.toFixed(0)+"px) rotate("+Math.round(rot)+"deg) scale("+s.toFixed(2)+")"});
   }
