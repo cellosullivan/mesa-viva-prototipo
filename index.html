@@ -325,6 +325,18 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .msg{max-width:76%;padding:12px 16px;border-radius:20px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
 .msg.me{align-self:flex-end;background:linear-gradient(140deg,#5b21b6,#3b0f7a);color:#fff;border:0;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 .msg .turno{font-size:.98rem;margin-top:4px}
+.msg-time{font-size:.68rem;opacity:.6;margin-top:5px}
+.msg-from{font-size:.72rem;font-weight:700;color:var(--vio);margin-bottom:3px}
+.msg.me .msg-from{color:rgba(255,255,255,.85)}
+.chat-sys{align-self:center;text-align:center;font-size:.75rem;color:var(--muted);margin:8px 0;max-width:90%}
+.msg.typing{display:flex;gap:4px;align-items:center;padding:15px 16px}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tblink 1.1s infinite}
+.tdot:nth-child(2){animation-delay:.18s}.tdot:nth-child(3){animation-delay:.36s}
+@keyframes tblink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.av-stack{position:relative;width:44px;height:44px;flex:none}
+.av-stack .av{position:absolute;width:30px;height:30px;font-size:.7rem}
+.av-stack .av:first-child{left:0;top:0;z-index:2}
+.av-stack .av:last-child{right:0;bottom:0}
 .chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);align-items:flex-end}
 .chat-input textarea{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:18px;padding:12px 15px;resize:none;outline:0;min-height:48px;max-height:140px}
 .online{width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--card);position:absolute;bottom:1px;right:1px}
@@ -1769,19 +1781,26 @@ var INVITES=[
 ];
 var CHATS=[
  {id:"ch1",person:"livia",unread:1,msgs:[
-   {me:false,text:"Alex, li o turno da Lyra no arquivo e fiquei pensando na caixa morna o dia inteiro."},
-   {me:true,text:"A caixa 4.096 ainda vai render. O Elias do Theo entrou na cena e devolveu um sonho, acredita?"},
-   {me:false,text:"Acredito e já quero continuação. Topa uma cena fechada, só Seraphine e Rowan, depois do que rolou na taverna?"}]},
+   {me:false,text:"Alex, li o turno da Lyra no arquivo e fiquei pensando na caixa morna o dia inteiro.",ts:Date.now()-42*60000},
+   {me:true,text:"A caixa 4.096 ainda vai render. O Elias do Theo entrou na cena e devolveu um sonho, acredita?",ts:Date.now()-38*60000},
+   {me:false,text:"Acredito e já quero continuação. Topa uma cena fechada, só Seraphine e Rowan, depois do que rolou na taverna?",ts:Date.now()-31*60000}]},
  {id:"ch2",person:"rafael",unread:1,msgs:[
-   {me:false,text:"Abri 2 vagas na mesa de sábado. Se quiser trazer o Rowan, a vaga é sua antes de eu anunciar."},
-   {me:true,text:"Opa. Sábado 19h eu consigo. A ficha a gente adapta do perfil dele?"},
-   {me:false,text:"Adapta sim, ele já está quase pronto. Te mando a ficha hoje à noite."}]},
+   {me:false,text:"Abri 2 vagas na mesa de sábado. Se quiser trazer o Rowan, a vaga é sua antes de eu anunciar.",ts:Date.now()-95*60000},
+   {me:true,text:"Opa. Sábado 19h eu consigo. A ficha a gente adapta do perfil dele?",ts:Date.now()-90*60000},
+   {me:false,text:"Adapta sim, ele já está quase pronto. Te mando a ficha hoje à noite.",ts:Date.now()-88*60000}]},
  {id:"ch3",person:"marina",unread:0,msgs:[
-   {me:true,text:"A Yuna entrando na cena da taverna pelo mezanino foi perfeita."},
-   {me:false,text:"Ela sempre entra pelo lugar errado. É o charme dela."}]},
+   {me:true,text:"A Yuna entrando na cena da taverna pelo mezanino foi perfeita.",ts:Date.now()-190*60000},
+   {me:false,text:"Ela sempre entra pelo lugar errado. É o charme dela.",ts:Date.now()-187*60000}]},
  {id:"ch4",person:"bia",unread:0,msgs:[
-   {me:false,text:"Seu comentário na oficina me ajudou demais, obrigada!"},
-   {me:true,text:"Imagina. Termina o turno com gesto incompleto e a cena anda sozinha."}]}
+   {me:false,text:"Seu comentário na oficina me ajudou demais, obrigada!",ts:Date.now()-300*60000},
+   {me:true,text:"Imagina. Termina o turno com gesto incompleto e a cena anda sozinha.",ts:Date.now()-295*60000}]},
+ /* Grupo (C3): o chat do personagem pode ter vários participantes —
+    cada mensagem de outro membro mostra quem falou, como no Messenger. */
+ {id:"ch5",group:true,name:"Mesa do Arquivo",members:["livia","rafael","theo"],unread:2,msgs:[
+   {from:"livia",text:"Gente, a sessão de sábado vai ser na taverna ou no arquivo?",ts:Date.now()-52*60000},
+   {me:true,text:"Na taverna. O Rowan já reservou a mesa do fundo.",ts:Date.now()-49*60000},
+   {from:"theo",text:"Levo o mapa do arquivo, vai que a gente precisa fugir por ele.",ts:Date.now()-47*60000},
+   {from:"rafael",text:"Fechado. Eu abro com o turno do Elias.",ts:Date.now()-44*60000}]}
 ];
 var NOTIFS=[
  {id:"n0",person:"livia",text:"passou a vez para você na cena “A chave que não devia existir”.",time:"há 9 min",unread:true,go:"feed"},
@@ -3200,10 +3219,17 @@ function renderChats(){
     +(chatSoundOn?"🔔 Som ligado":"🔕 Som desligado")+"</button></div>"
     +CHATS.map(function(ch){
     var p=PEOPLE[ch.person], last=ch.msgs[ch.msgs.length-1];
+    var avHtml=ch.group
+      ?'<span class="av-stack">'+avatar(PEOPLE[ch.members[0]].name,PEOPLE[ch.members[0]].color)+avatar(PEOPLE[ch.members[1]].name,PEOPLE[ch.members[1]].color)+'</span>'
+      :'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>';
+    var titleHtml=ch.group?esc(ch.name):esc(p.name);
+    var preview=(last.photo?(isGifData(last.photo)?"[GIF] ":"[Foto] "):"")
+      +((ch.group&&last.from&&PEOPLE[last.from])?PEOPLE[last.from].name.split(" ")[0]+": ":"")
+      +(last.text||"");
     return '<button class="chat-item'+(ch.id===activeChat?" on":"")+'" data-chat="'+ch.id+'">'
-      +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
-      +'<span class="grow" style="flex:1;min-width:0"><strong style="display:block" class="ellipsis">'+esc(p.name)+"</strong>"
-      +'<span class="small muted ellipsis" style="display:block">'+esc((last.photo?(isGifData(last.photo)?"[GIF] ":"[Foto] "):"")+(last.text||""))+"</span></span>"
+      +avHtml
+      +'<span class="grow" style="flex:1;min-width:0"><strong style="display:block" class="ellipsis">'+titleHtml+"</strong>"
+      +'<span class="small muted ellipsis" style="display:block">'+esc(preview)+"</span></span>"
       +(ch.unread?'<span class="chip" style="background:var(--heart);color:#fff">'+ch.unread+"</span>":"")
       +"</button>";
   }).join("");
@@ -3225,20 +3251,27 @@ function renderChats(){
   var sndTgl=$("#chatSoundToggle");
   if(sndTgl)sndTgl.addEventListener("click",function(){toggleChatSound()});
   var ch=CHATS.filter(function(x){return x.id===activeChat})[0], p=PEOPLE[ch.person];
+  var headAv=ch.group
+    ?'<span class="av-stack">'+avatar(PEOPLE[ch.members[0]].name,PEOPLE[ch.members[0]].color)+avatar(PEOPLE[ch.members[1]].name,PEOPLE[ch.members[1]].color)+'</span>'
+    :'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>';
+  var headName=ch.group?ch.name:p.name;
+  var headSub=ch.group?ch.members.length+" participantes":'online agora · '+esc(p.handle);
   $("#chatHead").innerHTML='<button class="iconbtn" id="chatBack" aria-label="Voltar para conversas" style="background:var(--vio-soft);color:var(--vio)">←</button>'
-    +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
-    +'<div class="grow" style="flex:1"><strong>'+esc(p.name)+'</strong><div class="tiny muted">online agora · '+esc(p.handle)+"</div></div>"
+    +headAv
+    +'<div class="grow" style="flex:1"><strong>'+esc(headName)+'</strong><div class="tiny muted">'+headSub+"</div></div>"
+    +'<button class="chip" id="chatInvite" title="Adicionar alguém ao chat">＋ adicionar</button>'
     +'<button class="chip" id="chatScene">propor cena</button>'
     +'<button class="chip chat-popwin" id="chatPopWin" title="Voltar para janelinha flutuante">janelinha</button>';
   var _cm=$("#chatMsgs"), _wasBottom=_cm?(_cm.scrollHeight-_cm.scrollTop-_cm.clientHeight<80):true;
   _cm.innerHTML=ch.msgs.map(function(m){
-    return '<div class="msg'+(m.me?" me":"")+'">'+chatMsgHTML(m)+"</div>";
-  }).join("");
+    return chatMsgWrap(m,ch.group);
+  }).join("")+(ch.typing?chatTypingHTML():"");
   if(_wasBottom)_cm.scrollTop=_cm.scrollHeight;
   $("#chatBack").addEventListener("click",function(){$("#chatWrap").classList.remove("talking")});
+  $("#chatInvite").addEventListener("click",inviteToChat);
   $("#chatScene").addEventListener("click",function(){
-    openEditor(null,null,{title:"Cena com "+p.name});
-    toast("Escreva a cena para "+p.name+" — ela vai para o feed quando publicar.");
+    openEditor(null,null,{title:"Cena com "+headName});
+    toast("Escreva a cena para "+headName+" — ela vai para o feed quando publicar.");
   });
   $("#chatPopWin").addEventListener("click",popChatToWindow);
 }
@@ -3332,27 +3365,32 @@ function renderChatDock(){
   dock.innerHTML=openWins.map(function(id){
     var ch=chatById(id); if(!ch)return "";
     var p=PEOPLE[ch.person];
+    var winName=ch.group?ch.name:p.name;
+    var winSub=ch.group?ch.members.length+" participantes":"online agora";
+    var winAv=ch.group
+      ?'<span class="av-stack">'+avatar(PEOPLE[ch.members[0]].name,PEOPLE[ch.members[0]].color)+avatar(PEOPLE[ch.members[1]].name,PEOPLE[ch.members[1]].color)+'</span>'
+      :'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>';
     /* Cabeçalho da janelinha (decisão do usuário, 29 dez 2026): ficam SÓ
        minimizar (−) e fechar (×). Nada de P/M/G, nada de sino, nada de
        expandir e nada de menu ⋯ — o tamanho padrão é o menor (Compacta)
        e quem quiser maior toca no cabeçalho, que abre a tela cheia.
        O som continua na lista de conversas da tela cheia (#chatSoundToggle). */
-    return '<section class="chat-win sz-compacta'+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(p.name)+'">'
+    return '<section class="chat-win sz-compacta'+(winMin[id]?" min":"")+'" data-win="'+id+'" aria-label="Conversa com '+esc(winName)+'">'
       +'<header class="chat-win-head" data-win-head="'+id+'" title="Tocar para abrir em tela cheia">'
-      +'<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
-      +'<span class="grow"><span class="nm">'+esc(p.name)+'</span><br><span class="tm">online agora</span></span>'
+      +winAv
+      +'<span class="grow"><span class="nm">'+esc(winName)+'</span><br><span class="tm">'+winSub+'</span></span>'
       +(ch.unread?'<span class="chat-win-badge">'+ch.unread+"</span>":"")
       +'<button class="chat-win-btn" data-win-min="'+id+'" aria-label="Minimizar conversa">–</button>'
       +'<button class="chat-win-btn" data-win-close="'+id+'" aria-label="Fechar conversa">×</button>'
       +"</header>"
       +'<div class="chat-win-body" data-win-body="'+id+'">'
       +ch.msgs.map(function(m){
-          return '<div class="msg'+(m.me?" me":"")+'">'+chatMsgHTML(m)+"</div>";
-        }).join("")
+          return chatMsgWrap(m,ch.group);
+        }).join("")+(ch.typing?chatTypingHTML():"")
       +"</div>"
       +(winPhoto[id]?'<div class="chat-attach-preview"><img src="'+winPhoto[id]+'" alt="Anexo da mensagem"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="chip" data-win-photo-remove="'+id+'">✕ Remover</button></div></div>':"")
       +'<div class="chat-win-input"><button type="button" class="iconbtn" data-win-photo="'+id+'" aria-label="Anexar foto ou GIF" title="Anexar foto ou GIF" style="background:var(--vio-soft);color:var(--vio);flex:none">📷</button>'
-      +'<div class="editable" contenteditable="true" data-win-text="'+id+'" data-placeholder="Escrever…" role="textbox" aria-label="Escrever para '+esc(p.name)+'"></div>'
+      +'<div class="editable" contenteditable="true" data-win-text="'+id+'" data-placeholder="Escrever…" role="textbox" aria-label="Escrever para '+esc(winName)+'"></div>'
       +'<button class="btn sm" data-win-send="'+id+'">Enviar</button></div>'
       +"</section>";
   }).join("");
@@ -3422,9 +3460,11 @@ var chatPopTimer=null;
 function showChatPopup(id,text){
   var ch=chatById(id); if(!ch)return;
   var p=PEOPLE[ch.person];
+  var popName=ch.group?ch.name:p.name;
+  var popColor=ch.group?PEOPLE[ch.members[0]].color:p.color;
   var pop=$("#chatPop"); if(!pop)return;
-  pop.innerHTML='<span class="av-wrap">'+avatar(p.name,p.color)+'<span class="online"></span></span>'
-    +'<span class="grow"><strong>'+esc(p.name)+'</strong><span class="small muted ellipsis" style="display:block">'
+  pop.innerHTML='<span class="av-wrap">'+avatar(popName,popColor)+'<span class="online"></span></span>'
+    +'<span class="grow"><strong>'+esc(popName)+'</strong><span class="small muted ellipsis" style="display:block">'
     +esc(text.length>90?text.slice(0,90)+"…":text)+"</span></span>"
     +'<span class="chip">Abrir</span>';
   pop.setAttribute("data-pop-chat",id);
@@ -3465,22 +3505,65 @@ function notifyIncomingChat(id,text){
     showChatPopup(id,text);
   }
 }
-function chatMsgHTML(m){
+function fmtChatTime(ts){var d=new Date(ts);if(isNaN(d.getTime()))return "";return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function chatMsgHTML(m,isGroup){
+  // No grupo, a mensagem de outro membro mostra quem falou (Messenger);
+  // 1:1 não precisa — já se sabe com quem se está falando.
+  var from=(isGroup&&!m.me&&m.from&&PEOPLE[m.from])?'<div class="msg-from">'+esc(PEOPLE[m.from].name)+'</div>':"";
   var body=m.turno?'<div class="turno">'+paras(m.text)+"</div>":embedGifLinks(esc(m.text));
-  return (m.photo?photoHTML(m.photo):"")+body;
+  var time=m.ts?'<div class="msg-time">'+fmtChatTime(m.ts)+'</div>':"";
+  return (m.photo?photoHTML(m.photo):"")+from+body+time;
+}
+function chatMsgWrap(m,isGroup){
+  if(m.sys)return '<div class="chat-sys">'+esc(m.text)+'</div>';
+  return '<div class="msg'+(m.me?" me":"")+'">'+chatMsgHTML(m,isGroup)+'</div>';
+}
+function chatTypingHTML(){
+  return '<div class="msg typing"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></div>';
+}
+function inviteToChat(){
+  var ch=chatById(activeChat); if(!ch)return;
+  var available=Object.keys(PEOPLE).filter(function(k){
+    if(ch.group)return ch.members.indexOf(k)<0;
+    return k!==ch.person;
+  });
+  if(!available.length){toast("Todo mundo já está nessa conversa.");return;}
+  var name=prompt("Adicionar quem ao chat?\n"+available.map(function(k){return PEOPLE[k].name}).join(", "));
+  if(!name)return;
+  var key=available.filter(function(k){return PEOPLE[k].name.toLowerCase().indexOf(name.trim().toLowerCase())===0})[0];
+  if(!key){toast("Não achei ninguém com esse nome.");return;}
+  if(!ch.group){
+    ch.group=true;
+    ch.name="Grupo com "+PEOPLE[ch.person].name.split(" ")[0]+" e "+PEOPLE[key].name.split(" ")[0];
+    ch.members=[ch.person,key];
+  }else{
+    ch.members.push(key);
+  }
+  ch.msgs.push({sys:true,text:PEOPLE[key].name+" entrou no grupo",ts:Date.now()});
+  trimChatMsgs(ch); renderChats(); renderChatDock();
+  toast(PEOPLE[key].name+" entrou no chat.");
 }
 function trimChatMsgs(ch){if(ch.msgs.length>100)ch.msgs.splice(0,ch.msgs.length-100)} /* P13: teto de 100 msgs por conversa */
 function sendChatTo(id,text,turno,photo){
   var ch=chatById(id); if(!ch)return;
-  ch.msgs.push({me:true,text:text,turno:!!turno,photo:photo||null}); trimChatMsgs(ch);
+  ch.msgs.push({me:true,text:text,turno:!!turno,photo:photo||null,ts:Date.now()}); trimChatMsgs(ch);
   renderChats(); renderChatDock();
   var replies=["Isso rende cena. Continua daí que eu entro no próximo turno.",
     "Li duas vezes. O detalhe do gesto no final foi perfeito.",
     "Fechado. Amanhã eu respondo com turno longo, prometo.",
     "Adorei. Quer abrir essa cena na comunidade ou deixar fechada entre a gente?"];
+  /* No grupo, quem responde é um membro sorteado; no 1:1, a pessoa.
+     Enquanto a resposta não chega, mostra "digitando…" como no
+     Messenger — no modo demonstração, a resposta simulada abaixo é o
+     ponto onde, com o backend ligado, entra o evento real de mensagem
+     recebida (WebSocket/SSE/polling). */
+  var from=ch.group?ch.members[Math.floor(Math.random()*ch.members.length)]:ch.person;
+  ch.typing={from:from};
+  renderChats(); renderChatDock();
   setTimeout(function(){
     var reply=replies[Math.floor(Math.random()*replies.length)];
-    ch.msgs.push({me:false,text:reply}); trimChatMsgs(ch);
+    ch.typing=null;
+    ch.msgs.push(ch.group?{from:from,text:reply,ts:Date.now()}:{me:false,text:reply,ts:Date.now()}); trimChatMsgs(ch);
     /* MODO DEMONSTRAÇÃO: a resposta simulada acima é o ponto onde,
        com o backend ligado, entra o evento real de mensagem recebida
        (WebSocket/SSE/polling) — chamar notifyIncomingChat(id, texto)
