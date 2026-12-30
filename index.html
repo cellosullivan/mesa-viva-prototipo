@@ -266,6 +266,17 @@ label.lbl{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
 .die-fx-dourado .die-orbit{animation-duration:3s}
 .die-fx-sombra .die-orbit{animation-duration:5s}
 .die-fx-natureza .die-orbit{animation-duration:3.5s}
+/* Raios de sol do Dourado (elemento Luz): 8 feixes girando devagar. */
+.die-rays{position:absolute;left:50%;top:50%;width:230%;height:230%;margin:-115% 0 0 -115%;pointer-events:none;animation:dieRaysSpin 16s linear infinite}
+.die-rays i{position:absolute;left:50%;top:0;width:1.2em;height:50%;margin-left:-.6em;transform-origin:50% 100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(to top,rgba(250,204,21,.8),rgba(250,204,21,0))}
+@keyframes dieRaysSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+/* Névoa roxa da Sombra: nuvens passando ao redor do dado. */
+.die-mist{position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none}
+.die-mist i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.5),rgba(167,139,250,0) 70%);animation:dieDrift 9s ease-in-out infinite alternate}
+@keyframes dieDrift{from{transform:translateX(-.7em)}to{transform:translateX(.7em)}}
+/* Língua de fogo tremeluzindo e fada/flor flutuando. */
+@keyframes dieFlicker{0%,100%{transform:scaleY(1) scaleX(1);opacity:.75}50%{transform:scaleY(1.35) scaleX(.8);opacity:1}}
+@keyframes dieFlutter{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-.4em);opacity:1}}
 /* Rolagem no meio da tela: o dado grande rola solto, sem controle,
    como um dado de verdade, e sempre para no centro, em pé. */
 .dice-roll-overlay{position:fixed;inset:0;z-index:var(--z-diceroll);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(20,9,43,.62)}
@@ -3886,11 +3897,11 @@ var DICE_SIDES=[4,6,8,10,12,20,100];
 var DICE_COLORS={4:"#e11d48",6:"#2563eb",8:"#16a34a",10:"#7c3aed",12:"#ea580c",20:"#b45309",100:"#0891b2"};
 var DICE_THEMES=[
  {id:"padrao",name:"Padrão",desc:"Prata com mármore 3D.",fill:"#c0c0c0",fill2:"#e5e7eb",ink:"#1f2937",unlock:null},
- {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com chamas e brasas.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
- {id:"gelo",name:"Gelo",desc:"Azul e ciano, com geada e cristais.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
- {id:"dourado",name:"Dourado",desc:"Ouro com filigrana gravada.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
- {id:"sombra",name:"Sombra",desc:"Roxo escuro, com fumaça e lua.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
- {id:"natureza",name:"Natureza",desc:"Verde com raízes e folhas.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
+ {id:"fogo",name:"Fogo",desc:"Vermelho e laranja, com línguas de fogo.",fill:"#dc2626",fill2:"#f97316",ink:"#ffffff",unlock:{type:"rolls",n:10,label:"10 rolagens públicas"}},
+ {id:"gelo",name:"Gelo",desc:"Azul e ciano, com partículas de gelo.",fill:"#0284c7",fill2:"#67e8f9",ink:"#ffffff",unlock:{type:"rolls",n:25,label:"25 rolagens públicas"}},
+ {id:"dourado",name:"Dourado",desc:"Luz com raios de sol.",fill:"#b45309",fill2:"#f2c94c",ink:"#1a1206",unlock:{type:"rolls",n:50,label:"50 rolagens públicas"}},
+ {id:"sombra",name:"Sombra",desc:"Roxo escuro, com névoa passando como nuvens.",fill:"#4c1d95",fill2:"#7c3aed",ink:"#e9d5ff",unlock:{type:"nat20",label:"tirar um 20 natural"}},
+ {id:"natureza",name:"Natureza",desc:"Verde com fadas e flores.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
 ];
 function dieThemeById(id){return DICE_THEMES.filter(function(t){return t.id===id})[0]||DICE_THEMES[0]}
 function dieVerts(sides){
@@ -4007,50 +4018,80 @@ var dieSvgUid=0; /* Sufixo único por renderização para o id do recorte
    folhas. O Padrão não tem — é o base. Os tamanhos usam em
    (a moldura define: 8px no rolador, 16px no dado grande). */
 function dieOrbitHTML(themeId){
-  var spec={
-    fogo:{dur:"2.5s",parts:[
-      {x:94,y:50,s:1,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"0s"},
-      {x:72,y:11,s:.8,c:"#fde047",g:"rgba(253,224,71,.8)",d:".3s"},
-      {x:28,y:11,s:.9,c:"#f97316",g:"rgba(249,115,22,.8)",d:".6s"},
-      {x:6,y:50,s:.7,c:"#fde047",g:"rgba(253,224,71,.8)",d:".9s"},
-      {x:28,y:89,s:1,c:"#ef4444",g:"rgba(239,68,68,.8)",d:"1.2s"},
-      {x:72,y:89,s:.8,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"1.5s"}]},
-    gelo:{dur:"4s",parts:[
-      {x:94,y:50,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s"},
-      {x:72,y:11,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".4s"},
-      {x:28,y:11,s:.8,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:".8s"},
-      {x:6,y:50,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.2s"},
-      {x:28,y:89,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"1.6s"},
-      {x:72,y:89,s:.7,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2s"}]},
-    dourado:{dur:"3s",parts:[
-      {x:94,y:50,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s"},
-      {x:72,y:11,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".3s"},
-      {x:28,y:11,s:.8,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".6s"},
-      {x:6,y:50,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".9s"},
-      {x:28,y:89,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.2s"},
-      {x:72,y:89,s:.7,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"1.5s"}]},
-    sombra:{dur:"5s",parts:[
-      {x:94,y:50,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s"},
-      {x:72,y:11,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".5s"},
-      {x:28,y:11,s:1.1,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1s"},
-      {x:6,y:50,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.5s"},
-      {x:28,y:89,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2s"},
-      {x:72,y:89,s:1,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"2.5s"}]},
-    natureza:{dur:"3.5s",parts:[
-      {x:94,y:50,s:1,c:"#4ade80",g:"rgba(74,222,128,.7)",d:"0s"},
-      {x:72,y:11,s:.8,c:"#22c55e",g:"rgba(34,197,94,.7)",d:".3s"},
-      {x:28,y:11,s:.9,c:"#a3e635",g:"rgba(163,230,53,.7)",d:".6s"},
-      {x:6,y:50,s:.8,c:"#4ade80",g:"rgba(74,222,128,.7)",d:".9s"},
-      {x:28,y:89,s:1,c:"#86efac",g:"rgba(134,239,172,.7)",d:"1.2s"},
-      {x:72,y:89,s:.8,c:"#22c55e",g:"rgba(34,197,94,.7)",d:"1.5s"}]}
-  }[themeId];
-  if(!spec)return "";
+  /* Formas: língua de fogo, flor de 5 pétalas, estrela de 4 pontas,
+     cristal de gelo, folha e círculo. Cada partícula pode ter a
+     própria animação (anim) — ela sobrescreve o twinkle do CSS. */
+  var flame="clip-path:polygon(50% 0,85% 55%,70% 90%,50% 100%,30% 90%,15% 55%)";
+  var flower="clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)";
   var star="clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)";
   var diamond="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)";
-  var h='<div class="die-orbit" style="animation-duration:'+spec.dur+'">';
+  var circle="border-radius:50%";
+  var flicker=function(d){return "dieFlicker "+d+" ease-in-out infinite"};
+  var flutter=function(d){return "dieFlutter "+d+" ease-in-out infinite"};
+  var spec={
+    fogo:{dur:"2.5s",parts:[
+      {x:94,y:50,s:1.1,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"0s",sh:flame,anim:flicker("1.1s")},
+      {x:72,y:11,s:.9,c:"#fde047",g:"rgba(253,224,71,.8)",d:".3s",sh:flame,anim:flicker("1.3s")},
+      {x:28,y:11,s:1,c:"#f97316",g:"rgba(249,115,22,.8)",d:".6s",sh:flame,anim:flicker("1s")},
+      {x:6,y:50,s:.8,c:"#fde047",g:"rgba(253,224,71,.8)",d:".9s",sh:flame,anim:flicker("1.4s")},
+      {x:28,y:89,s:1.1,c:"#ef4444",g:"rgba(239,68,68,.8)",d:"1.2s",sh:flame,anim:flicker("1.2s")},
+      {x:72,y:89,s:.9,c:"#fb923c",g:"rgba(251,146,60,.8)",d:"1.5s",sh:flame,anim:flicker("1.05s")}]},
+    gelo:{dur:"4s",parts:[
+      {x:94,y:50,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"0s",sh:diamond},
+      {x:72,y:11,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:".4s",sh:diamond},
+      {x:28,y:11,s:.8,c:"#7dd3fc",g:"rgba(125,211,252,.8)",d:".8s",sh:diamond},
+      {x:6,y:50,s:.7,c:"#e0f2fe",g:"rgba(224,242,254,.8)",d:"1.2s",sh:diamond},
+      {x:28,y:89,s:.9,c:"#bae6fd",g:"rgba(186,230,253,.8)",d:"1.6s",sh:diamond},
+      {x:72,y:89,s:.7,c:"#ffffff",g:"rgba(255,255,255,.8)",d:"2s",sh:diamond},
+      {x:85,y:30,s:.45,c:"#ffffff",g:"rgba(255,255,255,.7)",d:".2s",sh:circle},
+      {x:15,y:70,s:.4,c:"#e0f2fe",g:"rgba(224,242,254,.7)",d:"1s",sh:circle},
+      {x:50,y:8,s:.4,c:"#bae6fd",g:"rgba(186,230,253,.7)",d:"1.8s",sh:circle}]},
+    dourado:{dur:"3s",rays:true,parts:[
+      {x:94,y:50,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"0s",sh:star},
+      {x:72,y:11,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".3s",sh:star},
+      {x:28,y:11,s:.8,c:"#f59e0b",g:"rgba(245,158,11,.85)",d:".6s",sh:star},
+      {x:6,y:50,s:.7,c:"#fde047",g:"rgba(253,224,71,.85)",d:".9s",sh:star},
+      {x:28,y:89,s:.9,c:"#facc15",g:"rgba(250,204,21,.85)",d:"1.2s",sh:star},
+      {x:72,y:89,s:.7,c:"#fef08a",g:"rgba(254,240,138,.85)",d:"1.5s",sh:star}]},
+    sombra:{dur:"5s",mist:true,parts:[
+      {x:94,y:50,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"0s",sh:circle},
+      {x:72,y:11,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:".5s",sh:circle},
+      {x:28,y:11,s:1.1,c:"#8b5cf6",g:"rgba(139,92,246,.6)",d:"1s",sh:circle},
+      {x:6,y:50,s:1,c:"#c4b5fd",g:"rgba(196,181,253,.6)",d:"1.5s",sh:circle},
+      {x:28,y:89,s:1.2,c:"#a78bfa",g:"rgba(167,139,250,.6)",d:"2s",sh:circle},
+      {x:72,y:89,s:1,c:"#ddd6fe",g:"rgba(221,214,254,.6)",d:"2.5s",sh:circle}]},
+    natureza:{dur:"3.5s",parts:[
+      {x:94,y:50,s:1,c:"#f472b6",g:"rgba(244,114,182,.7)",d:"0s",sh:flower,anim:flutter("2.2s")},
+      {x:28,y:11,s:.9,c:"#f9a8d4",g:"rgba(249,168,212,.7)",d:".6s",sh:flower,anim:flutter("2.6s")},
+      {x:72,y:89,s:1,c:"#ffffff",g:"rgba(255,255,255,.7)",d:"1.2s",sh:flower,anim:flutter("2s")},
+      {x:72,y:11,s:.7,c:"#fde047",g:"rgba(253,224,71,.9)",d:".3s",sh:circle,anim:flutter("1.8s")},
+      {x:6,y:50,s:.6,c:"#fef08a",g:"rgba(254,240,138,.9)",d:".9s",sh:circle,anim:flutter("2.4s")},
+      {x:28,y:89,s:.7,c:"#fde047",g:"rgba(253,224,71,.9)",d:"1.5s",sh:circle,anim:flutter("2.1s")}]}
+  }[themeId];
+  if(!spec)return "";
+  var h="";
+  /* Raios de sol (Dourado, elemento Luz): 8 feixes girando devagar. */
+  if(spec.rays){
+    h+='<div class="die-rays">';
+    for(var i=0;i<8;i++)h+='<i style="transform:rotate('+(i*45)+'deg)"></i>';
+    h+='</div>';
+  }
+  /* Névoa roxa (Sombra): 3 nuvens passando ao redor do dado. */
+  if(spec.mist){
+    var blobs=[
+      {x:5,y:18,w:3.2,hh:2,dur:"7s",d:"0s"},
+      {x:55,y:58,w:3.6,hh:2.2,dur:"9s",d:"1.5s"},
+      {x:22,y:68,w:2.8,hh:1.8,dur:"11s",d:"3s"}];
+    h+='<div class="die-mist">';
+    blobs.forEach(function(b){
+      h+='<i style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'em;height:'+b.hh+'em;animation-duration:'+b.dur+';animation-delay:'+b.d+'"></i>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="die-orbit" style="animation-duration:'+spec.dur+'">';
   spec.parts.forEach(function(p){
-    var sh=themeId==="gelo"?diamond:themeId==="dourado"?star:themeId==="natureza"?"border-radius:100% 0 100% 0":"border-radius:50%";
-    h+='<i style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.s+'em;height:'+p.s+'em;background:'+p.c+';box-shadow:0 0 .9em .25em '+p.g+';animation-delay:'+p.d+';'+sh+'"></i>';
+    var an=p.anim?('animation:'+p.anim+';'):"";
+    h+='<i style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.s+'em;height:'+p.s+'em;background:'+p.c+';box-shadow:0 0 .9em .25em '+p.g+';animation-delay:'+p.d+';'+an+(p.sh||circle)+'"></i>';
   });
   return h+'</div>';
 }
