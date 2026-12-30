@@ -645,6 +645,20 @@ body.in-chat .dice-fab{display:none}
 .page-hero{padding:0;overflow:hidden;margin-bottom:0}
 .page-cover{height:238px;position:relative;background:var(--motif-pale) right 20px top 16px/150px no-repeat,var(--vio-soft)}
 .page-cover>svg{width:100%;height:100%}
+.page-cover>img,.page-cover>video{width:100%;height:100%;object-fit:cover;display:block}
+.page-cover .cover-html{width:100%;height:100%;overflow:hidden}
+.page-cover .cover-html img,.page-cover .cover-html video{width:100%;height:100%;object-fit:cover;display:block}
+/* Folha de trocar capa (imagem, vídeo ou HTML do personagem). */
+.cover-sheet{position:fixed;inset:0;z-index:var(--z-dicesheet);background:rgba(20,10,40,.5);display:none;align-items:flex-end}
+.cover-sheet.open{display:flex}
+.cover-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:88vh;overflow:auto}
+.cover-preview{border-radius:14px;overflow:hidden;border:1px solid var(--line);height:120px;background:var(--vio-soft)}
+.cover-preview img,.cover-preview video{width:100%;height:100%;object-fit:cover;display:block}
+.cover-scene-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cover-scene{border:2px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:none;cursor:pointer;text-align:left}
+.cover-scene.on{border-color:var(--vio)}
+.cover-scene svg{width:100%;height:56px;display:block}
+.cover-scene span{display:block;font-size:.72rem;padding:4px 6px;color:var(--ink2)}
 .page-cover .cover-btn{position:absolute;right:16px;bottom:14px;background:rgba(20,10,40,.62);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.86rem;backdrop-filter:blur(6px)}
 .page-cover .cover-btn:hover{background:rgba(20,10,40,.82)}
 .page-head{padding:0 26px}
@@ -1384,6 +1398,36 @@ button.page-name:hover{color:var(--vio)}
     <div class="dice-hist" id="diceSheetHist"></div>
     <p class="dice-theme-note">Toda rolagem é pública e vai para o feed automaticamente.</p>
     <button class="btn line sm mt12 w100" id="diceSheetClose">Fechar</button>
+  </div>
+</div>
+
+<!-- trocar capa: cena pronta, imagem, vídeo ou HTML do personagem -->
+<div class="cover-sheet" id="coverSheet" role="dialog" aria-modal="true" aria-label="Trocar capa">
+  <div class="cover-sheet-card">
+    <h3 style="margin-top:0">Trocar capa</h3>
+    <div class="cover-preview" id="coverPreview"></div>
+    <p class="tiny muted" style="margin:12px 0 6px">Cenas prontas</p>
+    <div class="cover-scene-grid" id="coverScenes"></div>
+    <p class="tiny muted" style="margin:16px 0 6px">Imagem do personagem</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <label class="btn line sm" style="cursor:pointer">Enviar imagem<input type="file" id="coverImgFile" accept="image/*" hidden></label>
+      <input class="field" id="coverImgUrl" type="url" placeholder="ou cole o link de uma imagem (https)" style="flex:1;min-width:180px">
+      <button class="btn sm" id="coverImgApply">Usar imagem</button>
+    </div>
+    <p class="tiny muted" style="margin:16px 0 6px">Vídeo do personagem</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <input class="field" id="coverVideoUrl" type="url" placeholder="Link de um vídeo .mp4 ou .webm (https)" style="flex:1;min-width:180px">
+      <button class="btn sm" id="coverVideoApply">Usar vídeo</button>
+    </div>
+    <p class="tiny muted" style="margin:16px 0 6px">HTML (imagem, vídeo ou qualquer mídia)</p>
+    <textarea class="field" id="coverHtml" rows="3" placeholder='<img src="https://..."> ou <video src="https://..." autoplay muted loop></video>' style="width:100%;resize:vertical"></textarea>
+    <p class="tiny muted">O HTML é limpo antes de mostrar: sem scripts, sem iframes, só mídia e texto. Imagem e vídeo precisam de link https.</p>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn sm" id="coverHtmlApply">Usar HTML</button>
+      <button class="btn line sm" id="coverRemove">Voltar à cena padrão</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost sm" id="coverClose">Fechar</button>
+    </div>
   </div>
 </div>
 
@@ -2989,7 +3033,7 @@ function renderCurrentProfile(){
         +esc(info.name)+"</strong>, mas agindo como <strong>"+esc(activeIdentity().name)
         +'</strong>.</span><button class="btn gold sm" id="pfUseNote">Usar este perfil</button></div>'
       :"")
-    +'<article class="card page-hero"><div class="page-cover">'+sceneSVG(info.cover,"Capa de "+info.name)
+    +'<article class="card page-hero"><div class="page-cover">'+coverHTML(info)
     +(info.ownerMe?'<button class="cover-btn" id="pfCover">Trocar capa</button>':"")
     +'</div><div class="page-head">'+avatar(info.name,info.color,"xl")
     +'<div class="page-name-row"><div style="flex:1;min-width:220px">'+nameHTML
@@ -3057,14 +3101,92 @@ function renderCurrentProfile(){
   on("#pfNewChar",openCharModal);
   on("#pfTurn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
   on("#pageTurnBtn",function(){openEditor(null,info.kind==="char"?info.char.id:null)});
-  on("#pfCover",function(){
-    var cur=info.kind==="char"?info.char.cover:ME.cover;
-    var idx=SCENES.map(function(s){return s[0]}).indexOf(cur);
-    var next=SCENES[(idx+1)%SCENES.length];
-    if(info.kind==="char")info.char.cover=next[0];else ME.cover=next[0];
-    renderActiveIdentity(); renderCurrentProfile();
-    toast("Capa trocada: "+next[1]+".");
+  /* ---------- trocar capa: cena, imagem, vídeo ou HTML ---------- */
+  var coverSheetInfo=null;
+  function coverSheetRefresh(){
+    if(!coverSheetInfo)return;
+    var pv=$("#coverPreview"); if(pv)pv.innerHTML=coverHTML(coverSheetInfo);
+    var g=$("#coverScenes"); if(g){
+      var custom=!!PROFILE_COVERS[coverPid(coverSheetInfo)];
+      g.innerHTML=SCENES.map(function(s){
+        var on=!custom&&coverSheetInfo.cover===s[0];
+        return '<button type="button" class="cover-scene'+(on?" on":"")+'" data-cover-scene="'+s[0]+'">'+sceneSVG(s[0],s[1])+'<span>'+esc(s[1])+'</span></button>';
+      }).join("");
+      g.querySelectorAll("[data-cover-scene]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var kind=b.getAttribute("data-cover-scene");
+          delete PROFILE_COVERS[coverPid(coverSheetInfo)]; saveProfileCovers();
+          if(coverSheetInfo.kind==="char")coverSheetInfo.char.cover=kind;else ME.cover=kind;
+          coverSheetInfo.cover=kind;
+          renderActiveIdentity(); renderCurrentProfile(); coverSheetRefresh();
+          toast("Capa trocada: "+SCENES.filter(function(s){return s[0]===kind})[0][1]+".");
+        });
+      });
+    }
+  }
+  function openCoverSheet(inf){
+    coverSheetInfo=inf;
+    var h=$("#coverHtml"); if(h)h.value=(PROFILE_COVERS[coverPid(inf)]||{}).html||"";
+    var iu=$("#coverImgUrl"); if(iu)iu.value="";
+    var vu=$("#coverVideoUrl"); if(vu)vu.value="";
+    coverSheetRefresh();
+    $("#coverSheet").classList.add("open");
+  }
+  function closeCoverSheet(){$("#coverSheet").classList.remove("open")}
+  function coverApply(media){
+    if(!coverSheetInfo)return;
+    PROFILE_COVERS[coverPid(coverSheetInfo)]=media; saveProfileCovers();
+    renderActiveIdentity(); renderCurrentProfile(); coverSheetRefresh();
+  }
+  on("#coverClose",closeCoverSheet);
+  on("#coverRemove",function(){
+    if(!coverSheetInfo)return;
+    delete PROFILE_COVERS[coverPid(coverSheetInfo)]; saveProfileCovers();
+    renderActiveIdentity(); renderCurrentProfile(); coverSheetRefresh();
+    toast("Capa personalizada removida. Voltou à cena.");
   });
+  on("#coverImgApply",function(){
+    var u=$("#coverImgUrl").value.trim();
+    if(!u){toast("Cole o link de uma imagem ou envie um arquivo.");return}
+    if(!(temaSafeUrl(u,true)||/^data:image\//i.test(u))){toast("O link da imagem precisa ser https.");return}
+    coverApply({type:"image",src:u});
+    toast("Imagem aplicada como capa.");
+  });
+  on("#coverVideoApply",function(){
+    var u=$("#coverVideoUrl").value.trim();
+    if(!u){toast("Cole o link de um vídeo .mp4 ou .webm.");return}
+    if(!temaSafeUrl(u,true)||!/\.(mp4|webm|ogg)(\?|#|$)/i.test(u)){toast("O link precisa ser https e terminar em .mp4, .webm ou .ogg.");return}
+    coverApply({type:"video",src:u});
+    toast("Vídeo aplicado como capa.");
+  });
+  on("#coverHtmlApply",function(){
+    var raw=$("#coverHtml").value.trim();
+    if(!raw){toast("Cole o HTML da capa primeiro.");return}
+    var r=sanitizeTheme(raw,"");
+    if(!r.html){toast("Nada aproveitável nesse HTML — ele foi todo limpo (sem scripts, sem iframes).");return}
+    coverApply({type:"html",html:raw});
+    if(r.removed.length)toast("HTML aplicado (removido: "+r.removed.join(", ")+").");
+    else toast("HTML aplicado como capa.");
+  });
+  on("#coverImgFile","change",function(){
+    var f=this.files&&this.files[0]; if(!f)return;
+    readImageFile(this,function(data){
+      /* Igual à foto de fundo: reduz para caber no aparelho. */
+      var img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth||1, h=img.naturalHeight||1;
+        var scale=Math.min(1,1200/Math.max(w,h));
+        var cw=document.createElement("canvas");
+        cw.width=Math.max(1,Math.round(w*scale)); cw.height=Math.max(1,Math.round(h*scale));
+        cw.getContext("2d").drawImage(img,0,0,cw.width,cw.height);
+        coverApply({type:"image",src:cw.toDataURL("image/jpeg",0.82)});
+        toast("Imagem enviada como capa.");
+      };
+      img.onerror=function(){toast("Não deu para ler essa imagem. Tenta outra.")};
+      img.src=data;
+    });
+  });
+  on("#pfCover",function(){openCoverSheet(info)});
   on("#pfToggleOpen",function(){
     info.char.open=!info.char.open;
     toast(info.name+(info.char.open?" agora está aberto para cena.":" fechou para novas cenas."));
@@ -3250,6 +3372,7 @@ $("#editSave").addEventListener("click",function(){
     }).filter(Boolean);
     c.open=$("#edOpen").value==="1";
     c.cover=$("#edCover").value;
+    delete PROFILE_COVERS[c.id]; saveProfileCovers(); /* cena escolhida aqui vale: tira a capa personalizada */
     c.color=$("#edColor").value;
   }else{
     var mu=$("#edMusicUrl").value.trim();
@@ -3263,6 +3386,7 @@ $("#editSave").addEventListener("click",function(){
     ME.tagline=$("#edTagline").value.trim();
     ME.bio=$("#edBio").value.trim()||ME.bio;
     ME.cover=$("#edCover").value;
+    delete PROFILE_COVERS.me; saveProfileCovers(); /* cena escolhida aqui vale: tira a capa personalizada */
     ME.color=$("#edColor").value;
   }
   $("#editOverlay").classList.remove("open");
@@ -4601,7 +4725,7 @@ var themeAccent="#6d28d9";
    na página principal: só dentro de iframe com sandbox="", sem scripts.
    Testes: backend/test-s9-sanitize.js. */
 // S9-START — sanitizador de tema (mesmo código no Worker).
-var TEMA_ALLOWED_TAGS={a:1,b:1,i:1,em:1,strong:1,u:1,span:1,div:1,p:1,br:1,ul:1,ol:1,li:1,blockquote:1,code:1,pre:1,h1:1,h2:1,h3:1,img:1};
+var TEMA_ALLOWED_TAGS={a:1,b:1,i:1,em:1,strong:1,u:1,span:1,div:1,p:1,br:1,ul:1,ol:1,li:1,blockquote:1,code:1,pre:1,h1:1,h2:1,h3:1,img:1,video:1,source:1};
 // Tags cujo CONTEÚDO é código ou ativo: somem junto com o conteúdo.
 // As demais fora da allowlist perdem só a tag e o texto continua.
 var TEMA_DROP_CONTENT_TAGS={script:1,style:1,iframe:1,object:1,embed:1,applet:1,noscript:1,template:1,svg:1,math:1,title:1,xmp:1,noembed:1,noframes:1,frame:1,frameset:1,listing:1,plaintext:1};
@@ -4713,6 +4837,18 @@ function sanitizeTemaHtml(html,report){
       }else if(name==="src"&&tag2==="img"){
         if(!temaSafeUrl(val,true)){rep("imagem");continue}
         outAttrs+=' src="'+esc(val)+'"';
+      }else if(name==="src"&&(tag2==="video"||tag2==="source")){
+        /* Vídeo da capa: só https, como a imagem. */
+        if(!temaSafeUrl(val,true)){rep("vídeo");continue}
+        outAttrs+=' src="'+esc(val)+'"';
+      }else if(name==="poster"&&tag2==="video"){
+        if(!temaSafeUrl(val,true)){rep("pôster");continue}
+        outAttrs+=' poster="'+esc(val)+'"';
+      }else if(name==="type"&&tag2==="source"){
+        if(!/^video\/(mp4|webm|ogg)$/i.test(val)){rep("tipo");continue}
+        outAttrs+=' type="'+esc(val)+'"';
+      }else if((name==="autoplay"||name==="loop"||name==="muted"||name==="controls"||name==="playsinline")&&tag2==="video"){
+        outAttrs+=' '+name;
       }else if(name==="alt"||name==="title"){
         outAttrs+=' '+name+'="'+esc(val)+'"';
       }else if(name==="class"){
@@ -4985,6 +5121,21 @@ var PROFILE_BG_KEY="mesaVivaProfileBgPhotos";
 function loadProfileBgPhotos(){return loadBlob(PROFILE_BG_KEY,{},function(o){return isObj(o)})}
 function saveProfileBgPhotos(){if(!saveBlob(PROFILE_BG_KEY,PROFILE_BG_PHOTOS))toast("A foto é grande demais para salvar neste aparelho. Tente uma foto menor.")}
 var PROFILE_BG_PHOTOS=loadProfileBgPhotos();
+/* Capa personalizada do perfil/personagem (imagem, vídeo ou HTML).
+   Em demo, fica no localStorage deste aparelho; quando o servidor
+   ligar, vira campo do perfil (com upload da mídia para o R2). */
+var PROFILE_COVERS_KEY="mesaVivaProfileCovers";
+function loadProfileCovers(){return loadBlob(PROFILE_COVERS_KEY,{},function(o){return isObj(o)})}
+function saveProfileCovers(){if(!saveBlob(PROFILE_COVERS_KEY,PROFILE_COVERS))toast("A mídia é grande demais para salvar neste aparelho. Tente um arquivo menor ou um link.")}
+var PROFILE_COVERS=loadProfileCovers();
+function coverPid(info){return info.kind==="char"?info.char.id:"me"}
+function coverHTML(info){
+  var c=PROFILE_COVERS[coverPid(info)];
+  if(c&&c.type==="image"&&c.src)return '<img src="'+esc(c.src)+'" alt="Capa de '+esc(info.name)+'" style="width:100%;height:100%;object-fit:cover;display:block">';
+  if(c&&c.type==="video"&&c.src)return '<video src="'+esc(c.src)+'" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>';
+  if(c&&c.type==="html"&&c.html){var r=sanitizeTheme(c.html,"");return '<div class="cover-html">'+r.html+'</div>'}
+  return sceneSVG(info.cover,"Capa de "+info.name);
+}
 function bgPhotoOf(key){return key?PROFILE_BG_PHOTOS[key]||null:null}
 function myBgPhoto(){return bgPhotoOf("me")}
 function hexToRgb(hex){
