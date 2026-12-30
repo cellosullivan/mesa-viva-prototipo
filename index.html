@@ -558,6 +558,14 @@ body.in-chat .dice-fab{display:none}
   .dice-sheet-card{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-height:82vh;overflow:auto}
   .hero-art svg{height:110px}
   .chat-wrap{grid-template-columns:minmax(0,1fr)}
+  /* No celular o cabeçalho do chat não cabe com os três botões: os
+     avatares cobriam o título e o "Propor cena". Não há janelinha no
+     celular, então o botão some; "Propor cena" também sai do cabeçalho
+     (a cena continua pelo editor) e o título pode encolher. */
+  .chat-popwin{display:none}
+  #chatScene{display:none}
+  #chatHead .grow{min-width:0}
+  #chatHead strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .chat-list{border-right:0}
   .chat-wrap.talking .chat-list{display:none}
   .chat-wrap:not(.talking) .chat-main{display:none}
@@ -3260,6 +3268,7 @@ function renderTables(){
 
 /* ---------- mensagens ---------- */
 var activeChat="ch1";
+var lastRenderedChat=null; /* última conversa renderizada em #chatMsgs */
 function renderChats(){
   $("#chatList").innerHTML='<div class="chat-list-head"><strong>Conversas</strong>'
     +'<button class="chip" id="chatSoundToggle" aria-pressed="'+chatSoundOn+'" title="Som de mensagem recebida — tocar para ligar ou desligar">'
@@ -3309,11 +3318,24 @@ function renderChats(){
     +'<button class="chip" id="chatInvite" title="Adicionar alguém ao chat">＋ adicionar</button>'
     +'<button class="chip" id="chatScene">propor cena</button>'
     +'<button class="chip chat-popwin" id="chatPopWin" title="Voltar para janelinha flutuante">janelinha</button>';
-  var _cm=$("#chatMsgs"), _wasBottom=_cm?(_cm.scrollHeight-_cm.scrollTop-_cm.clientHeight<80):true, _st=_cm?_cm.scrollTop:0;
+  var _cm=$("#chatMsgs");
+  /* Abrir conversa sempre cai no fim, na última mensagem. Antes, o
+     teste de "estava no fim" media o conteúdo velho: ao abrir da
+     lista, o painel estava escondido (altura 0, scrollTop 0), então a
+     conversa reabria no início — e mandar mensagem dali não rolava
+     para o fim, porque a pessoa "estava" no início. Só preserva a
+     posição quando é a MESMA conversa já aberta e a pessoa estava
+     lendo mensagens antigas. Como o painel pode estar escondido na
+     hora da renderização, o scroll é reaplicado no próximo quadro,
+     quando ele já está visível. */
+  var _hidden=!_cm||_cm.clientHeight===0;
+  var _switched=activeChat!==lastRenderedChat; lastRenderedChat=activeChat;
+  var _wasBottom=_cm?(_cm.scrollHeight-_cm.scrollTop-_cm.clientHeight<80):true, _st=_cm?_cm.scrollTop:0;
+  var _goBottom=_wasBottom||_switched||_hidden;
   _cm.innerHTML=ch.msgs.map(function(m){
     return chatMsgWrap(m,ch.group);
   }).join("")+(ch.typing?chatTypingHTML():"");
-  if(_cm){if(_wasBottom)_cm.scrollTop=_cm.scrollHeight; else _cm.scrollTop=_st;}
+  if(_cm){_cm.scrollTop=_goBottom?_cm.scrollHeight:_st;requestAnimationFrame(function(){_cm.scrollTop=_goBottom?_cm.scrollHeight:_st;});}
   $("#chatBack").addEventListener("click",function(){$("#chatWrap").classList.remove("talking")});
   $("#chatInvite").addEventListener("click",inviteToChat);
   $("#chatScene").addEventListener("click",function(){
@@ -3813,16 +3835,34 @@ var DICE_THEMES=[
  {id:"natureza",name:"Natureza",desc:"Verde com raízes e folhas.",fill:"#15803d",fill2:"#a3e635",ink:"#ffffff",unlock:{type:"variety",label:"rolar os 7 dados pelo menos uma vez"}}
 ];
 function dieThemeById(id){return DICE_THEMES.filter(function(t){return t.id===id})[0]||DICE_THEMES[0]}
-function dieShape(sides){
+function dieVerts(sides){
   switch(sides){
-    case 4:return '<polygon points="50,8 92,88 8,88"/>';
-    case 6:return '<rect x="10" y="10" width="80" height="80" rx="16"/>';
-    case 8:return '<polygon points="50,6 94,50 50,94 6,50"/>';
-    case 10:return '<polygon points="50,6 88,36 80,90 20,90 12,36"/>';
-    case 12:return '<polygon points="50,6 93,38 77,90 23,90 7,38"/>';
-    case 20:return '<polygon points="50,4 90,27 90,73 50,96 10,73 10,27"/>';
-    default:return '<polygon points="50,6 86,26 86,66 50,94 14,66 14,26"/>';
+    case 4:return [[50,8],[92,88],[8,88]];
+    case 6:return [[10,10],[90,10],[90,90],[10,90]];
+    case 8:return [[50,6],[94,50],[50,94],[6,50]];
+    case 10:return [[50,6],[88,36],[80,90],[20,90],[12,36]];
+    case 12:return [[50,6],[93,38],[77,90],[23,90],[7,38]];
+    case 20:return [[50,4],[90,27],[90,73],[50,96],[10,73],[10,27]];
+    default:return [[50,6],[86,26],[86,66],[50,94],[14,66],[14,26]];
   }
+}
+function dieShape(sides){
+  if(sides===6)return '<rect x="10" y="10" width="80" height="80" rx="16"/>';
+  return '<polygon points="'+dieVerts(sides).map(function(p){return p[0]+","+p[1]}).join(" ")+'"/>';
+}
+/* Facetas 3D: triângulos do centro a cada vértice, alternando sombra
+   e luz — o dado ganha volume de dado de verdade, como nas fotos de
+   referência (mármore com faces). O d6 usa os cantos do quadrado; o
+   recorte do formato aparando as pontas fica por conta do clipPath. */
+function dieFacets(sides){
+  var v=dieVerts(sides);
+  var c=sides===4?[50,62]:[50,50];
+  var out="";
+  for(var i=0;i<v.length;i++){
+    var a=v[i], b=v[(i+1)%v.length];
+    out+='<polygon points="'+c[0]+","+c[1]+" "+a[0]+","+a[1]+" "+b[0]+","+b[1]+'" fill="'+(i%2===0?"#000000":"#ffffff")+'" opacity="'+(i%2===0?".09":".08")+'"/>';
+  }
+  return out;
 }
 /* Textura de cada conjunto de dados: não é só a cor que muda — cada
    tema tem um material próprio, desenhado à mão em curvas orgânicas
@@ -3841,20 +3881,24 @@ function shadeHex(hex,amt){
 function dieTexture(themeId, fill, fill2, ink){
   switch(themeId){
     case "padrao":
-      /* Mármore 3D de dado de verdade: veios ondulados nas cores do
-         próprio dado, luz em cima e sombra embaixo para dar volume.
-         Os veios contornam as bordas e o centro fica limpo para o
-         número. Vale para todos os dados (d4 a d100), porque a
-         textura é recortada pelo formato de cada um. */
-      var lt=shadeHex(fill,38), dk=shadeHex(fill,-28);
+      /* Mármore de dado de verdade (como nas fotos de referência):
+         veios grossos e ondulados cruzando a face inteira, claros e
+         escuros nas cores do próprio dado, mais brilho em cima e
+         sombra embaixo. O mármore passa por baixo do número — o número
+         é branco e grosso e ganha contorno, então continua legível. */
+      var lt=shadeHex(fill,45), dk=shadeHex(fill,-30);
       return '<g fill="none" stroke-linecap="round">'
-        +'<path d="M6 26 C 26 14, 46 24, 66 14 C 80 8, 88 14, 94 12" stroke="'+lt+'" stroke-width="6" opacity=".5"/>'
-        +'<path d="M6 78 C 26 68, 44 84, 64 74 C 78 68, 88 74, 94 70" stroke="'+lt+'" stroke-width="5" opacity=".5"/>'
-        +'<path d="M14 40 C 20 50, 14 60, 20 70" stroke="'+dk+'" stroke-width="2.2" opacity=".55"/>'
-        +'<path d="M86 36 C 80 48, 88 58, 82 70" stroke="'+dk+'" stroke-width="2.2" opacity=".55"/>'
-        +'<path d="M22 90 C 40 80, 60 92, 82 82" stroke="'+dk+'" stroke-width="3" opacity=".5"/></g>'
-        +'<ellipse cx="34" cy="26" rx="30" ry="18" fill="#ffffff" opacity=".16"/>'
-        +'<ellipse cx="52" cy="90" rx="34" ry="10" fill="#000000" opacity=".12"/>';
+        +'<path d="M8 30 C 28 18, 48 34, 68 22 C 80 16, 88 20, 94 18" stroke="'+lt+'" stroke-width="7" opacity=".38"/>'
+        +'<path d="M6 58 C 26 48, 44 64, 64 54 C 78 48, 88 52, 94 50" stroke="'+lt+'" stroke-width="6" opacity=".34"/>'
+        +'<path d="M10 80 C 30 70, 52 86, 72 76 C 82 71, 90 74, 94 72" stroke="'+lt+'" stroke-width="5" opacity=".34"/>'
+        +'<path d="M20 12 C 30 30, 22 48, 30 66 C 34 78, 30 86, 34 92" stroke="'+dk+'" stroke-width="2.6" opacity=".4"/>'
+        +'<path d="M78 10 C 70 28, 80 46, 72 64 C 68 76, 72 86, 68 92" stroke="'+dk+'" stroke-width="2.6" opacity=".4"/>'
+        +'<path d="M40 8 C 44 24, 38 40, 46 56" stroke="'+lt+'" stroke-width="3" opacity=".3"/>'
+        +'<circle cx="62" cy="38" r="2.2" fill="'+lt+'" stroke="none" opacity=".5"/>'
+        +'<circle cx="38" cy="66" r="1.8" fill="'+lt+'" stroke="none" opacity=".5"/>'
+        +'</g>'
+        +'<ellipse cx="32" cy="24" rx="30" ry="17" fill="#ffffff" opacity=".20"/>'
+        +'<ellipse cx="54" cy="90" rx="34" ry="10" fill="#000000" opacity=".14"/>';
     case "natureza":
       return '<g fill="none" stroke="#14532d" stroke-width="2.4" stroke-linecap="round" opacity=".6">'
         +'<path d="M12 90 C 24 78, 16 66, 28 56 C 36 49, 32 42, 38 36"/>'
@@ -3897,14 +3941,11 @@ function dieTexture(themeId, fill, fill2, ink){
     default: return "";
   }
 }
-var dieSvgUid=0; /* Cada dado renderizado precisa de ids próprios no
-  SVG: o gradiente e o recorte eram id="dg..." repetidos em todas as
-  cópias (rolador da coluna + rolador do sheet). O navegador resolve
-  url(#id) para a PRIMEIRA cópia — que, no celular, fica dentro da
-  coluna direita escondida (display:none) — e o preenchimento do dado
-  não pintava: o dado ficava branco/pálido, só com a textura por cima
-  e o número branco ilegível. Com sufixo único por renderização, cada
-  dado carrega o seu próprio gradiente e recorte. */
+var dieSvgUid=0; /* Sufixo único por renderização para o id do recorte
+  (clipPath): sem ele, o recorte da primeira cópia valia para todas.
+  O gradiente por url() saiu daqui — no celular ele não pintava e a
+  face do dado ficava branca com o número sumindo; a base agora é cor
+  sólida direto no polígono, que pinta em qualquer navegador. */
 function dieSVG(sides,value,themeId){
   var t=dieThemeById(themeId);
   var fill=t.fill||DICE_COLORS[sides]||"#5b21b6";
@@ -3917,11 +3958,12 @@ function dieSVG(sides,value,themeId){
     ?'<polygon points="50,26 68,50 50,74 32,50" fill="none" stroke="'+ink+'" stroke-width="1.6" opacity=".45"/>'
     :"";
   var tex=dieTexture(themeId, fill, fill2, ink);
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dg'+sides+themeId+uid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+fill2+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient><clipPath id="clip'+sides+themeId+uid+'">'+dieShape(sides)+'</clipPath></defs>'
-    +'<g fill="url(#dg'+sides+themeId+uid+')" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'
-    +(tex?'<g clip-path="url(#clip'+sides+themeId+uid+')">'+tex+'</g>':"")
+  var numStroke=(t.id==="dourado")?"#ffffff":"#000000";
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="clip'+sides+themeId+uid+'">'+dieShape(sides)+'</clipPath></defs>'
+    +'<g fill="'+fill+'" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+dieShape(sides)+'</g>'
+    +'<g clip-path="url(#clip'+sides+themeId+uid+')">'+dieFacets(sides)+tex+'</g>'
     +inner
-    +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'">'+value+'</text></svg>';
+    +'<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="'+ink+'" stroke="'+numStroke+'" stroke-width="2.5" stroke-opacity=".35" paint-order="stroke">'+value+'</text></svg>';
 }
 var DICE_HISTORY_KEY="mesaVivaDiceHistory";
 function loadDiceHistory(){return loadBlob(DICE_HISTORY_KEY,[],function(o){return isArr(o)})}
