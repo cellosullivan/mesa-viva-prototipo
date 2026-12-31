@@ -869,6 +869,35 @@ button.page-name:hover{color:var(--vio)}
 .tour-dots i.on{background:var(--gold2)}
 .tour-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
 @media (max-width:820px){.tour-card{bottom:12px}}
+/* menu ⋮ do perfil — fica embaixo da foto, no cabeçalho do perfil */
+.pf-photo-wrap{position:relative;display:inline-block}
+.pf-menu-btn{position:absolute;right:-4px;bottom:0;width:42px;height:42px;border-radius:50%;border:3px solid var(--card);background:var(--vio);color:#fff;font-size:1.3rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:3}
+.pf-menu-btn:hover{background:#5b21b6}
+.pf-menu{position:fixed;z-index:280;min-width:272px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.4);padding:8px}
+.pf-menu[hidden]{display:none}
+.pf-menu button{display:flex;width:100%;align-items:flex-start;gap:10px;padding:11px 12px;border:0;background:none;color:var(--text);font:inherit;font-weight:600;text-align:left;border-radius:12px;cursor:pointer}
+.pf-menu button:hover{background:var(--vio-soft)}
+.pf-menu button .pf-mi-ic{font-size:1.05rem;line-height:1.4;flex:none}
+.pf-menu button .sub{display:block;font-size:.78rem;font-weight:400;color:var(--muted);line-height:1.45;margin-top:1px}
+.pf-menu .pf-menu-sep{height:1px;background:var(--line);margin:6px 4px}
+.pf-menu .pf-menu-title{padding:8px 12px 4px;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+/* onboarding do perfil — configurar o perfil no primeiro acesso */
+.onb-overlay{position:fixed;inset:0;z-index:270;background:rgba(8,4,20,.6);display:flex;align-items:flex-end;justify-content:center}
+.onb-overlay[hidden]{display:none}
+.onb-card{width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold2);border-radius:24px 24px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:22px 22px 18px;position:relative}
+@media(min-width:821px){.onb-overlay{align-items:center}.onb-card{border-radius:24px}}
+.onb-card h2{font-family:"Literata",serif;font-size:1.35rem;margin:4px 0 8px;padding-right:36px}
+.onb-card p{line-height:1.65}
+.onb-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--vio-soft);color:var(--vio);font-size:1.2rem;font-weight:700;flex:none;cursor:pointer}
+.onb-explain{background:var(--vio-soft);border-radius:14px;padding:12px 14px;margin:10px 0 14px;line-height:1.65}
+.onb-preview{margin:12px 0;text-align:center}
+.onb-preview img{max-width:100%;max-height:220px;border-radius:16px;object-fit:cover}
+.onb-preview .onb-ph{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid var(--card);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.onb-dots{display:flex;gap:6px;margin:14px 0}
+.onb-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.onb-dots i.on{background:var(--gold2)}
+.onb-actions{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.onb-err{color:#b91c1c;font-size:.9rem;margin-top:10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1327,6 +1356,11 @@ button.page-name:hover{color:var(--vio)}
         </div>
       </div>
       <div class="card">
+        <h3>Meu perfil</h3>
+        <p class="small muted" style="margin-bottom:12px">Foto, capa, nome, descrição, cargos e destaques — tudo explicado passo a passo, como no primeiro acesso.</p>
+        <button class="btn line" id="perfilSetupBtn">Configurar meu perfil</button>
+      </div>
+      <div class="card">
         <h3>Tour de boas-vindas</h3>
         <p class="small muted" style="margin-bottom:12px">Um passeio rápido pelo feed, personagens, comunidades, mesas, tema e o resto do site.</p>
         <button class="btn line" id="tourAgainBtn">Ver tour novamente</button>
@@ -1670,6 +1704,32 @@ Separe os parágrafos com uma linha em branco. Falas entre aspas ganham destaque
   </div>
 </div>
 
+<!-- menu ⋮ do perfil — tudo da configuração do perfil à mão, embaixo da foto -->
+<div class="pf-menu" id="pfMenu" role="menu" aria-label="Configurações do perfil" hidden></div>
+
+<!-- onboarding do perfil — configurar o perfil no primeiro acesso -->
+<div class="onb-overlay" id="onbOverlay" role="dialog" aria-modal="true" aria-labelledby="onbTitle" hidden>
+  <div class="onb-card">
+    <button class="onb-x" id="onbClose" aria-label="Fechar configuração do perfil">×</button>
+    <p class="tour-kicker" id="onbKicker">Configurar meu perfil · Passo 1 de 6</p>
+    <h2 id="onbTitle">Sua foto</h2>
+    <div class="onb-explain" id="onbExplain"></div>
+    <div id="onbBody"></div>
+    <p class="onb-err" id="onbErr" role="alert" hidden></p>
+    <div class="onb-dots" id="onbDots" aria-hidden="true"></div>
+    <div class="onb-actions">
+      <button class="btn line sm" id="onbSkip">Pular por enquanto</button>
+      <button class="btn line sm" id="onbSkipAll">Pular tudo</button>
+      <span style="flex:1"></span>
+      <button class="btn line sm" id="onbPrev">Voltar</button>
+      <button class="btn sm" id="onbNext">Avançar</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="pfPhotoInput" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
+<input type="file" id="onbPhotoInput" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
+<input type="file" id="onbCoverInput" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden>
+
 <!-- visualizador de stories -->
 <div class="story-viewer" id="storyViewer" role="dialog" aria-modal="true" aria-label="Visualizando story">
   <div class="story-frame">
@@ -1927,11 +1987,11 @@ function activeIdentity(){return identityOf(activeProfile)}
 function myProfiles(){return ["me"].concat(CHARACTERS.filter(function(c){return c.owner==="me"}).map(function(c){return c.id}))}
 function renderActiveIdentity(){
   var idn=activeIdentity();
-  $("#meAv").innerHTML=avatar(idn.name,idn.color,"sm");
+  $("#meAv").innerHTML=identityAvatarHTML(idn,"sm");
   $("#meName").textContent=idn.name.split(" ")[0];
   $("#switchTrigger").setAttribute("aria-label","Perfil atual: "+idn.name+". Trocar de perfil");
   $("#miniCover").innerHTML=sceneSVG(idn.cover,"Capa de "+idn.name);
-  $("#miniAv").innerHTML=avatar(idn.name,idn.color,"lg");
+  $("#miniAv").innerHTML=identityAvatarHTML(idn,"lg");
   $("#miniName").textContent=idn.name;
   $("#miniHandle").textContent=idn.handle+(idn.kind==="pessoa"?" · "+(ME.city||""):" · personagem de "+ME.name);
   $("#miniBio").textContent=idn.kind==="pessoa"?(ME.tagline||""):(idn.headline+" — "+(idn.char.concept||""));
@@ -1943,13 +2003,13 @@ function renderActiveIdentity(){
     :'<div><strong>'+myPosts+'</strong><div class="tiny muted">turnos</div></div><div><strong>'
       +(idn.char.open?"aberto":"fechado")+'</strong><div class="tiny muted">para cena</div></div><div><strong>'
       +esc(idn.char.genre.split(" ")[0])+'</strong><div class="tiny muted">gênero</div></div>';
-  $("#composerAv").innerHTML=avatar(idn.name,idn.color);
+  $("#composerAv").innerHTML=identityAvatarHTML(idn);
   $("#quickText").setAttribute("data-placeholder",idn.kind==="pessoa"
     ?"Comece um turno, uma cena, um recado…"
     :"Escreva como "+idn.name+"… turno longo.");
   var fi=$("#feedIdentity"); if(fi)fi.textContent="agindo como "+idn.name+(idn.kind==="pessoa"?" (você)":"");
   var bn=$('.bottomnav [data-nav="perfil"]');
-  if(bn)bn.innerHTML=avatar(idn.name,idn.color,"sm")+'<span class="bn-label">Perfil</span>';
+  if(bn)bn.innerHTML=identityAvatarHTML(idn,"sm")+'<span class="bn-label">Perfil</span>';
   renderMiniMusica(); renderMiniDestaques(); renderMiniCargos();
 }
 function switchProfile(id,quiet){
@@ -3518,7 +3578,11 @@ function renderCurrentProfile(){
       :"")
     +'<article class="card page-hero"><div class="page-cover">'+coverHTML(info)
     +(info.ownerMe?'<button class="cover-btn" id="pfCover">Trocar capa</button>':"")
-    +'</div><div class="page-head">'+avatar(info.name,info.color,"xl")
+    +'</div><div class="page-head">'
+    +(info.ownerMe
+      ?'<span class="pf-photo-wrap">'+identityAvatarHTML(info,"xl")
+        +'<button class="pf-menu-btn" id="pfMenuBtn" type="button" aria-label="Configurações do perfil" aria-haspopup="menu" title="Configurações do perfil">⋮</button></span>'
+      :avatar(info.name,info.color,"xl"))
     +'<div class="page-name-row"><div style="flex:1;min-width:220px">'+nameHTML
     +(info.epithet?'<p class="page-epithet">'+esc(info.epithet)+"</p>":"")
     +'<p class="muted small" style="margin-top:5px">'+esc(info.handle)
@@ -3575,6 +3639,7 @@ function renderCurrentProfile(){
   function on(id,ev,fn){if(typeof ev==="function"){fn=ev;ev="click"}var el=typeof id==="string"?$(id):id;if(el)el.addEventListener(ev,fn);return el}
   on("#badgesToggle",function(){badgesShowAll=!badgesShowAll;renderCurrentProfile()});
   on("#pfNameSwitch",openSwitcher);
+  on("#pfMenuBtn",function(){var m=$("#pfMenu");if(m&&!m.hidden){closePfMenu();}else{openPfMenu(this,info);}});
   on("#pfSwitch",openSwitcher);
   on("#pfUse",function(){switchProfile(info.profileId)});
   on("#pfUseNote",function(){switchProfile(info.profileId)});
@@ -3749,11 +3814,20 @@ function openEditProfile(){
   count();
   $("#editOverlay").classList.add("open");
 }
-$("#editSave").addEventListener("click",function(){
+$("#editSave").addEventListener("click",async function(){
   var info=targetInfo();
   if(!info.ownerMe)return;
   var name=$("#edName").value.trim();
   if(!name){toast("O nome não pode ficar vazio.");$("#edName").focus();return}
+  /* O nome de exibição é o único campo com lugar na API: salva lá antes
+     de fechar. Se a API recusar, mostra o erro e não fecha. */
+  if(info.kind!=="char"&&API_BASE&&AUTH.mode==="api"&&name!==ME.name){
+    try{
+      var saved=await apiPatch("/api/auth/me",{display_name:name});
+      if(!saved||!saved.user){toast("Não consegui salvar o seu nome. Tente de novo.");return}
+      if(AUTH.user)AUTH.user.display_name=name;
+    }catch(e){toast(e&&e.message?e.message:"Não consegui salvar o seu nome. Tente de novo.");return}
+  }
   if(info.kind==="char"){
     var c=info.char;
     c.name=name;
@@ -6877,6 +6951,12 @@ function setLoggedIn(user, mode) {
     var name = user.display_name || user.name || "Você";
     $("#meName").textContent = name;
     $("#meAv").innerHTML = avatar(name, "#6d28d9", "sm");
+    syncMeFromApiUser(user); /* nome, foto e capa reais no lugar dos de demonstração */
+    /* O login devolve só o básico (publicUser): busca o /me completo para
+       trazer foto e capa salvas, se houver. */
+    if (!user.foto_perfil_r2_key && !user.capa_r2_key) {
+      apiGet("/api/auth/me").then(function (d) { if (d && d.user) syncMeFromApiUser(d.user); }).catch(function () {});
+    }
   }
   showView("feed");
   if(mode==="api"){
@@ -8588,6 +8668,9 @@ function tourCleanDemoForApi(){
   STORIES=[];
   INVITES=[];
   NOTIFS.length=0; /* avisos de demonstração não são reais — a API repõe via loadNotifs() */
+  /* Cargos de demonstração: se a pessoa nunca mexeu neles (ainda são
+     exatamente a semente), tira — cargo de demonstração não é dela. */
+  if(CARGOS&&CARGOS_SEED&&CARGOS.me&&JSON.stringify(CARGOS.me)===JSON.stringify(CARGOS_SEED.me)){CARGOS.me=[];saveCargos();}
   TABLES.length=0; EVENTS.length=0; /* mesas/sessões de demonstração não são reais — a API repõe via loadMesasFromApi() */
   if(activeProfile!=="me"&&!charById(activeProfile)){activeProfile="me";firstProfile="me";}
   if(activeChat&&!chatById(activeChat)){
@@ -8630,6 +8713,9 @@ function endTour() {
   $("#tourOverlay").style.display = "none";
   $("#tourSpot").style.display = "none";
   tourEl = null;
+  /* Tour primeiro, perfil depois: quem nunca configurou o perfil vê o
+     passo a passo agora. Não abre junto com o tour, nem de novo depois. */
+  maybeStartOnboarding();
 }
 $("#tourNext").addEventListener("click", function () {
   if (tourIdx >= TOUR_STEPS.length - 1) { endTour(); showView("feed"); }
@@ -8642,6 +8728,361 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && $("#tourOverlay").style.display === "block") { endTour(); showView("feed"); }
 });
 $("#tourAgainBtn").addEventListener("click", function () { startTour(true); });
+$("#perfilSetupBtn").addEventListener("click", function () { startOnboarding(true); });
+
+/* ---------- perfil: foto real, menu ⋮ e onboarding ---------- */
+/* A foto e a capa de verdade vêm da API (R2 presign + PATCH /api/auth/me).
+   O nome de exibição também vai para a API. A descrição, os cargos e os
+   destaques NÃO têm campo na API ainda — ficam salvos neste aparelho
+   (localStorage), e o relatório final diz isso com clareza. */
+var PERFIL_FLAG_KEY = "mesaVivaPerfilConfigurado";
+function perfilConfigurado() { try { return localStorage.getItem(PERFIL_FLAG_KEY) === "1"; } catch (e) { return false; } }
+function markPerfilConfigurado() { lsSet(PERFIL_FLAG_KEY, "1"); }
+function uploadServeUrl(key) { return API_BASE + "/api/uploads/" + encodeURIComponent(key); }
+function mePhotoSrc() { return ME.photoUrl || ME.photoDataUrl || null; }
+function meCapaSrc() { return ME.capaUrl || ME.capaDataUrl || null; }
+/* Avatar com foto quando a pessoa tem uma; senão, as iniciais de sempre. */
+function identityAvatarHTML(idn, cls) {
+  var isMe = idn && (idn.kind === "pessoa" || idn.kind === "me");
+  if (isMe && mePhotoSrc()) {
+    return '<img class="av ' + (cls || "") + '" src="' + esc(mePhotoSrc()) + '" alt="Foto de ' + esc(idn.name) + '" style="object-fit:cover">';
+  }
+  return avatar(idn.name, idn.color, cls);
+}
+/* Sincroniza o perfil local com o usuário da API (/me): nome, foto e capa. */
+function syncMeFromApiUser(u) {
+  if (!u) return;
+  if (u.display_name) { ME.name = u.display_name; if (AUTH.user) AUTH.user.display_name = u.display_name; }
+  if (u.handle) ME.handle = u.handle.charAt(0) === "@" ? u.handle : "@" + u.handle;
+  if (u.foto_perfil_r2_key) { ME.photoKey = u.foto_perfil_r2_key; ME.photoUrl = uploadServeUrl(u.foto_perfil_r2_key); ME.photoDataUrl = null; }
+  if (u.capa_r2_key) {
+    ME.capaKey = u.capa_r2_key; ME.capaUrl = uploadServeUrl(u.capa_r2_key); ME.capaDataUrl = null;
+    PROFILE_COVERS.me = { type: "image", src: ME.capaUrl }; saveProfileCovers();
+  }
+  renderActiveIdentity();
+  if (document.body.classList.contains("view-perfil") || $("#view-perfil").innerHTML) renderCurrentProfile();
+}
+/* Envia uma imagem (foto ou capa) e salva de verdade. Devolve true/false. */
+async function uploadProfileImage(file, kind) {
+  var err = imageFileError(file, 5 * 1024 * 1024);
+  if (err) { if (err === "size") toast("Essa imagem é grande demais (máximo 5 MB)."); else imageErrorToast(err, "Escolha uma imagem."); return false; }
+  var buf = null;
+  try { buf = await file.arrayBuffer(); } catch (e) { toast("Não consegui ler esse arquivo. Tente outra imagem."); return false; }
+  var sniffed = sniffImageHead(buf);
+  if (!sniffed || sniffed === "svg") { toast("Esse arquivo não é uma foto válida. Use PNG, JPG, GIF, WebP ou AVIF."); return false; }
+  if (API_BASE && AUTH.mode === "api") {
+    try {
+      var pre = await apiPost("/api/upload/presign", { content_type: file.type, size_bytes: file.size });
+      if (!pre || !pre.upload_url || !pre.key) { toast("O servidor não liberou o envio. Tente de novo."); return false; }
+      var put = await fetch(pre.upload_url, { method: "PUT", headers: { "Content-Type": file.type }, body: file, signal: AbortSignal.timeout(60000) });
+      if (!put.ok) { toast("O envio da imagem falhou. Tente de novo."); return false; }
+      var field = kind === "foto" ? "foto_perfil_r2_key" : "capa_r2_key";
+      var body = {}; body[field] = pre.key;
+      var saved = await apiPatch("/api/auth/me", body);
+      if (!saved || !saved.user) { toast("A imagem foi enviada, mas não consegui salvar no seu perfil. Tente de novo."); return false; }
+      var url = uploadServeUrl(pre.key);
+      if (kind === "foto") { ME.photoKey = pre.key; ME.photoUrl = url; ME.photoDataUrl = null; }
+      else {
+        ME.capaKey = pre.key; ME.capaUrl = url; ME.capaDataUrl = null;
+        PROFILE_COVERS.me = { type: "image", src: url }; saveProfileCovers();
+      }
+      renderActiveIdentity(); renderCurrentProfile();
+      return true;
+    } catch (e) {
+      toast(e && e.message ? e.message : "Não consegui salvar a imagem. Tente de novo.");
+      return false;
+    }
+  }
+  /* Sem backend: a foto fica só neste aparelho (prévia local). */
+  return new Promise(function (resolve) {
+    readImageDataURL(file, function (data) {
+      if (kind === "foto") { ME.photoDataUrl = data; }
+      else { ME.capaDataUrl = data; PROFILE_COVERS.me = { type: "image", src: data }; saveProfileCovers(); }
+      renderActiveIdentity(); renderCurrentProfile();
+      resolve(true);
+    }, function () { toast("Não consegui ler essa imagem."); resolve(false); });
+  });
+}
+/* Trocar a foto pelo menu ⋮ (abre o seletor de arquivo). */
+function pickProfilePhoto() {
+  var inp = $("#pfPhotoInput");
+  inp.value = "";
+  inp.onchange = async function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    toast("Enviando sua foto…");
+    var ok = await uploadProfileImage(f, "foto");
+    if (ok) toast("Foto trocada. Ela já aparece no seu perfil.");
+  };
+  inp.click();
+}
+
+/* ---------- menu ⋮ do perfil (embaixo da foto) ---------- */
+/* Abre com tudo da configuração do perfil à mão: editar, foto, capa,
+   música, descrição, cargos, destaques, tema e trocar de perfil. */
+var pfMenuInfo = null;
+function pfMenuItemsHTML(info) {
+  function item(id, ic, label, sub) {
+    return '<button type="button" role="menuitem" data-pf-menu="' + id + '"><span class="pf-mi-ic">' + ic + '</span><span>' + label + '<span class="sub">' + sub + '</span></span></button>';
+  }
+  var h = '<div class="pf-menu-title">Configurar perfil</div>';
+  if (info.kind === "me") {
+    h += item("edit", "✎", "Editar perfil", "Nome, cidade, frase, descrição e música tema")
+      + item("foto", "🖼", "Trocar foto", "A foto que aparece do lado do seu nome")
+      + item("capa", "🌄", "Trocar capa", "A imagem grande no topo da sua página")
+      + item("cargos", "🏷", "Cargos", "As etiquetas que resumem quem você é no jogo")
+      + item("destaques", "✦", "Destaques", "Os stories que você guardou no perfil")
+      + '<div class="pf-menu-sep"></div>'
+      + item("tema", "🎨", "Meu tema", "Cores e estilo da sua página")
+      + item("trocar", "⇄", "Trocar de perfil", "Mudar para um personagem ou voltar para você");
+  } else if (info.kind === "char" && info.ownerMe) {
+    h += item("edit", "✎", "Editar descrição", "Nome, história, habilidades e o resto")
+      + item("capa", "🌄", "Trocar capa", "A imagem grande no topo da página dele")
+      + item("cargos", "🏷", "Cargos", "As etiquetas que resumem quem ele é")
+      + '<div class="pf-menu-sep"></div>'
+      + item("usar", "✓", "Usar este perfil", "Passar a agir como este personagem");
+  }
+  return h;
+}
+function openPfMenu(btn, info) {
+  pfMenuInfo = info;
+  var menu = $("#pfMenu");
+  menu.innerHTML = pfMenuItemsHTML(info);
+  menu.hidden = false;
+  var r = btn.getBoundingClientRect();
+  var top = Math.min(window.innerHeight - 20, r.bottom + 8);
+  var left = Math.max(12, Math.min(r.left, window.innerWidth - 296));
+  menu.style.top = top + "px";
+  menu.style.left = left + "px";
+  var first = menu.querySelector("button");
+  if (first) first.focus();
+}
+function closePfMenu() { var m = $("#pfMenu"); if (m) m.hidden = true; pfMenuInfo = null; }
+document.addEventListener("click", function (e) {
+  var menu = $("#pfMenu");
+  if (!menu || menu.hidden) return;
+  if (menu.contains(e.target)) return;
+  var btn = $("#pfMenuBtn");
+  if (btn && btn.contains(e.target)) return;
+  closePfMenu();
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePfMenu(); });
+$("#pfMenu").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-pf-menu]"); if (!b) return;
+  var id = b.getAttribute("data-pf-menu");
+  var info = pfMenuInfo;
+  closePfMenu();
+  if (!info) return;
+  if (id === "edit") { openEditProfile(); }
+  else if (id === "foto") { pickProfilePhoto(); }
+  else if (id === "capa") { openCoverSheet({ mode: "profile", info: info }); }
+  else if (id === "cargos") { profileTab = "descricao"; renderCurrentProfile(); setTimeout(function () { var el = document.querySelector("#view-perfil .cargo-form, #view-perfil [data-cargo]"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
+  else if (id === "destaques") { profileTab = "destaques"; renderCurrentProfile(); window.scrollTo({ top: 0 }); }
+  else if (id === "tema") { showView("tema"); }
+  else if (id === "trocar") { openSwitcher(); }
+  else if (id === "usar") { switchProfile(info.profileId); }
+});
+
+/* ---------- onboarding do perfil (primeiro acesso) ---------- */
+/* Linguagem simples, sem jargão: cada passo explica o que é e para que
+   serve, para ninguém se perder. Ordem: tour primeiro, perfil depois. */
+var ONB_STEPS = [
+  { id: "foto", title: "Sua foto", explain: "Essa é a sua foto. Ela aparece do lado do seu nome em tudo o que você escreve aqui — nos turnos, nos comentários e nas mensagens. Pode ser uma foto sua, um desenho, o que você quiser. Se preferir, dá para pular e colocar depois." },
+  { id: "capa", title: "Sua capa", explain: "A capa é a imagem grande que fica no topo da sua página. É a primeira coisa que as pessoas veem quando abrem o seu perfil. Escolha uma foto que diga algo sobre você — ou uma das cenas prontas aqui embaixo." },
+  { id: "nome", title: "Como você quer ser chamado", explain: "Esse é o nome que todo mundo vai ver. Pode ser o seu nome, um apelido, o nome que você usa no jogo. Dá para mudar depois, quando você quiser." },
+  { id: "bio", title: "Um pouco sobre você", explain: "Escreva um pouco sobre você: o que você gosta de jogar, o que você procura aqui. Não precisa ser longo — duas ou três linhas já bastam. Quem abrir o seu perfil vai ler isso primeiro." },
+  { id: "cargos", title: "Seus cargos", explain: "Cargos são como etiquetas que resumem quem você é no jogo. Cada cargo tem um título curto e uma frase explicando. Por exemplo: “Mestre” — “Gosto de criar histórias para os outros jogarem.” Você pode ter até 4 cargos, e pode mudar depois." },
+  { id: "destaques", title: "Seus destaques", explain: "Os stories são fotos rápidas que somem depois de 24 horas. Se você gostar de um e quiser guardar, abra o story e toque no + para salvar. Ele fica guardado aqui no seu perfil, na parte de Destaques, e não some mais." }
+];
+var onbIdx = 0, onbFile = null, onbCoverFile = null, onbCoverScene = null, onbOpen = false;
+function onbShowErr(msg) { var el = $("#onbErr"); if (!msg) { el.hidden = true; el.textContent = ""; return; } el.hidden = false; el.textContent = msg; }
+function onbBodyHTML(step) {
+  if (step.id === "foto") {
+    var src = mePhotoSrc();
+    return '<div class="onb-preview">' + (src ? '<img class="onb-ph" src="' + esc(src) + '" alt="Prévia da sua foto">' : '<p class="muted small">Você ainda não tem foto. A sua página mostra as iniciais do seu nome até você colocar uma.</p>') + '</div>'
+      + '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" id="onbPickPhoto" type="button">Escolher foto do aparelho</button>'
+      + '<span class="small muted">PNG, JPG, GIF, WebP ou AVIF, até 5 MB.</span></div>';
+  }
+  if (step.id === "capa") {
+    var csrc = meCapaSrc();
+    return '<div class="onb-preview">' + (csrc ? '<img src="' + esc(csrc) + '" alt="Prévia da sua capa">' : "") + '</div>'
+      + '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" id="onbPickCover" type="button">Escolher imagem do aparelho</button>'
+      + '<span class="small muted">PNG, JPG, GIF, WebP ou AVIF, até 5 MB.</span></div>'
+      + '<p class="small muted" style="margin:12px 0 6px">Ou escolha uma cena pronta:</p>'
+      + '<div class="row" style="flex-wrap:wrap;gap:8px">' + SCENES.map(function (s) {
+        return '<button class="chip' + (onbCoverScene === s[0] || (!onbCoverScene && !csrc && ME.cover === s[0]) ? " on" : "") + '" type="button" data-onb-scene="' + s[0] + '">' + esc(s[1]) + '</button>';
+      }).join("") + '</div>';
+  }
+  if (step.id === "nome") {
+    return '<label class="lbl" for="onbName">Seu nome aqui no site</label>'
+      + '<input class="field w100" id="onbName" maxlength="80" value="' + esc(ME.name || "") + '" placeholder="Como você quer ser chamado">';
+  }
+  if (step.id === "bio") {
+    return '<label class="lbl" for="onbBio">Sobre você</label>'
+      + '<textarea class="field w100" id="onbBio" rows="5" placeholder="Ex.: Jogo RPG textual há anos, gosto de fantasia sombria e turnos longos.">' + esc(ME.bio || "") + '</textarea>'
+      + '<p class="tiny muted">Sem limite de tamanho. Dá para mudar depois.</p>';
+  }
+  if (step.id === "cargos") {
+    var list = cargosOf("me");
+    var h = list.length
+      ? '<p class="small" style="margin-bottom:10px">Seus cargos hoje:</p>' + list.map(function (c) { return '<p class="small" style="margin:4px 0"><strong>' + esc(c.titulo) + '</strong> — ' + esc(c.descricao) + '</p>'; }).join("")
+      : '<p class="small muted" style="margin-bottom:10px">Você ainda não tem nenhum cargo. Que tal criar o primeiro?</p>';
+    if (list.length < CARGOS_MAX) {
+      h += '<label class="lbl" for="onbCargoTitulo">Título do cargo (até ' + CARGO_TITULO_MAX + ' caracteres)</label>'
+        + '<input class="field w100" id="onbCargoTitulo" maxlength="' + CARGO_TITULO_MAX + '" placeholder="Ex.: Mestre">'
+        + '<label class="lbl" for="onbCargoDesc">O que esse título quer dizer (até ' + CARGO_DESC_MAX + ' caracteres)</label>'
+        + '<textarea class="field w100" id="onbCargoDesc" rows="3" maxlength="' + CARGO_DESC_MAX + '" placeholder="Ex.: Gosto de criar histórias para os outros jogarem."></textarea>';
+    } else {
+      h += '<p class="small muted">Você já tem ' + CARGOS_MAX + ' cargos, que é o máximo. Dá para trocar depois na sua página, na parte de Cargos.</p>';
+    }
+    return h;
+  }
+  return '<p class="small">Quando você publicar um story, toque no <strong>+</strong> dentro dele para guardar nos Destaques. É só isso — não precisa fazer nada agora.</p>';
+}
+function showOnbStep(i) {
+  onbIdx = i;
+  var step = ONB_STEPS[i];
+  onbFile = null; onbCoverFile = null; onbCoverScene = null;
+  $("#onbKicker").textContent = "Configurar meu perfil · Passo " + (i + 1) + " de " + ONB_STEPS.length;
+  $("#onbTitle").textContent = step.title;
+  $("#onbExplain").textContent = step.explain;
+  $("#onbBody").innerHTML = onbBodyHTML(step);
+  $("#onbDots").innerHTML = ONB_STEPS.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
+  $("#onbPrev").style.visibility = i === 0 ? "hidden" : "visible";
+  $("#onbNext").textContent = i === ONB_STEPS.length - 1 ? "Concluir" : "Avançar";
+  onbShowErr(null);
+  if (step.id === "foto") {
+    $("#onbPickPhoto").addEventListener("click", function () { var inp = $("#onbPhotoInput"); inp.value = ""; inp.click(); });
+  }
+  if (step.id === "capa") {
+    $("#onbPickCover").addEventListener("click", function () { var inp = $("#onbCoverInput"); inp.value = ""; inp.click(); });
+    $$("[data-onb-scene]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        onbCoverScene = b.getAttribute("data-onb-scene"); onbCoverFile = null;
+        $$("[data-onb-scene]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        var prev = document.querySelector("#onbBody .onb-preview"); if (prev) prev.innerHTML = "";
+      });
+    });
+  }
+  if (step.id === "nome") { var nm = $("#onbName"); if (nm) nm.focus(); }
+}
+async function onbSaveStep(i) {
+  var step = ONB_STEPS[i];
+  if (step.id === "foto") {
+    if (!onbFile) return true;
+    toast("Enviando sua foto…");
+    var ok = await uploadProfileImage(onbFile, "foto");
+    if (!ok) { onbShowErr("Não consegui salvar a sua foto. Confira a imagem e tente de novo — ou pule este passo e coloque depois."); return false; }
+    return true;
+  }
+  if (step.id === "capa") {
+    if (onbCoverFile) {
+      toast("Enviando sua capa…");
+      var okC = await uploadProfileImage(onbCoverFile, "capa");
+      if (!okC) { onbShowErr("Não consegui salvar a sua capa. Confira a imagem e tente de novo — ou pule este passo e coloque depois."); return false; }
+      return true;
+    }
+    if (onbCoverScene) {
+      ME.cover = onbCoverScene;
+      delete PROFILE_COVERS.me; saveProfileCovers();
+      renderActiveIdentity(); renderCurrentProfile();
+    }
+    return true;
+  }
+  if (step.id === "nome") {
+    var name = $("#onbName").value.trim();
+    if (!name) { onbShowErr("Escreva um nome para continuar — ou pule este passo e coloque depois."); return false; }
+    if (name.length > 80) { onbShowErr("Esse nome é grande demais. Use até 80 caracteres."); return false; }
+    if (API_BASE && AUTH.mode === "api") {
+      try {
+        var saved = await apiPatch("/api/auth/me", { display_name: name });
+        if (!saved || !saved.user) { onbShowErr("Não consegui salvar o seu nome. Tente de novo."); return false; }
+      } catch (e) {
+        onbShowErr(e && e.message ? e.message : "Não consegui salvar o seu nome. Tente de novo.");
+        return false;
+      }
+    }
+    ME.name = name;
+    if (AUTH.user) AUTH.user.display_name = name;
+    $("#meName").textContent = name.split(" ")[0];
+    renderActiveIdentity(); renderCurrentProfile();
+    return true;
+  }
+  if (step.id === "bio") {
+    ME.bio = $("#onbBio").value.trim();
+    renderCurrentProfile();
+    return true;
+  }
+  if (step.id === "cargos") {
+    var t = $("#onbCargoTitulo"), d = $("#onbCargoDesc");
+    if (t && t.value.trim()) {
+      var list = cargosOf("me");
+      if (list.length >= CARGOS_MAX) { onbShowErr("Você já tem " + CARGOS_MAX + " cargos, que é o máximo."); return false; }
+      list.push({ titulo: t.value.trim().slice(0, CARGO_TITULO_MAX), descricao: (d ? d.value.trim() : "").slice(0, CARGO_DESC_MAX) });
+      saveCargos(); renderMiniCargos(); renderCurrentProfile();
+    }
+    return true;
+  }
+  return true;
+}
+function startOnboarding(force) {
+  if (!force && perfilConfigurado()) return;
+  if (document.body.classList.contains("logged-out")) return;
+  onbOpen = true;
+  $("#onbOverlay").hidden = false;
+  showOnbStep(0);
+}
+function endOnboarding() {
+  markPerfilConfigurado();
+  onbOpen = false;
+  $("#onbOverlay").hidden = true;
+  toast("Perfil configurado. Dá para mudar tudo depois no menu ⋮ da sua foto.");
+}
+function maybeStartOnboarding() {
+  if (perfilConfigurado()) return;
+  if (document.body.classList.contains("logged-out")) return;
+  setTimeout(function () { if (!perfilConfigurado() && !document.body.classList.contains("logged-out")) startOnboarding(); }, 600);
+}
+$("#onbNext").addEventListener("click", async function () {
+  var btn = $("#onbNext"); btn.disabled = true;
+  try {
+    var ok = await onbSaveStep(onbIdx);
+    if (!ok) return;
+    if (onbIdx >= ONB_STEPS.length - 1) { endOnboarding(); showView("feed"); }
+    else showOnbStep(onbIdx + 1);
+  } finally { btn.disabled = false; }
+});
+$("#onbPrev").addEventListener("click", function () { if (onbIdx > 0) showOnbStep(onbIdx - 1); });
+$("#onbSkip").addEventListener("click", function () {
+  if (onbIdx >= ONB_STEPS.length - 1) { endOnboarding(); showView("feed"); }
+  else showOnbStep(onbIdx + 1);
+});
+$("#onbSkipAll").addEventListener("click", function () { endOnboarding(); showView("feed"); });
+$("#onbClose").addEventListener("click", function () { endOnboarding(); showView("feed"); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && onbOpen) { endOnboarding(); showView("feed"); }
+});
+$("#onbPhotoInput").addEventListener("change", function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  var err = imageFileError(f, 5 * 1024 * 1024);
+  if (err) { onbShowErr(err === "size" ? "Essa imagem é grande demais (máximo 5 MB)." : "Escolha uma imagem (PNG, JPG, GIF, WebP ou AVIF)."); return; }
+  onbFile = f;
+  readImageDataURL(f, function (data) {
+    var prev = document.querySelector("#onbBody .onb-preview");
+    if (prev) prev.innerHTML = '<img class="onb-ph" src="' + esc(data) + '" alt="Prévia da sua foto">';
+    onbShowErr(null);
+  }, function () { onbShowErr("Não consegui ler essa imagem."); });
+});
+$("#onbCoverInput").addEventListener("change", function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  var err = imageFileError(f, 5 * 1024 * 1024);
+  if (err) { onbShowErr(err === "size" ? "Essa imagem é grande demais (máximo 5 MB)." : "Escolha uma imagem (PNG, JPG, GIF, WebP ou AVIF)."); return; }
+  onbCoverFile = f; onbCoverScene = null;
+  readImageDataURL(f, function (data) {
+    var prev = document.querySelector("#onbBody .onb-preview");
+    if (prev) prev.innerHTML = '<img src="' + esc(data) + '" alt="Prévia da sua capa">';
+    onbShowErr(null);
+  }, function () { onbShowErr("Não consegui ler essa imagem."); });
+});
 window.addEventListener("resize", function () {
   if ($("#tourOverlay").style.display === "block" && tourEl) placeTourSpot(tourEl);
 });
