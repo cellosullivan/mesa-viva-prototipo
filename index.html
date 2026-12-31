@@ -1867,6 +1867,7 @@ var CHARACTERS=[
   bio:"Elias se aposentou três vezes. Na terceira, a delegacia fez festa, deu placa, e ele voltou na segunda-feira seguinte com uma caixa de arquivos debaixo do braço. O caso do farol apagado continua aberto na cabeça dele há dezenove anos, e cada pista nova — mesmo as que ele inventa sem querer — merece ser seguida até o fim.",
   attrs:{FOR:13,DES:11,CON:14,INT:16,SAB:16,CAR:12},hp:33,hpMax:36,skills:["Investigação +7","Intuição +6","História +5"]}
 ];
+var DEMO_CHARACTERS=JSON.parse(JSON.stringify(CHARACTERS)); /* personagens fixos de demonstração, só na vitrine do tour */
 function charById(id){var c=CHARACTERS.filter(function(c){return c.id===id})[0]; if(c)return c; return API_CHARS[id]||null}
 /* Números calculados (item 7 da revisão, 29 dez 2026): nada de número
    inventado — comunidades com participação e vagas abertas vêm das
@@ -2034,8 +2035,10 @@ function commFromApi(a){
 }
 async function loadCommunitiesFromApi(){
   if(!API_BASE||AUTH.mode!=="api")return false;
+  if(tourDemo)return false; /* durante o tour, a vitrine manda — a API não a sobrescreve */
   try{
     var data=await apiGet("/api/communities");
+    if(tourDemo)return false; /* o tour começou enquanto a API respondia */
     var list=(data&&Array.isArray(data.communities))?data.communities:[];
     COMMUNITIES=list.map(commFromApi);
     COMMS_API=true; COMMS_API_LOADED=true; COMMS_API_FAILED=false;
@@ -2108,6 +2111,8 @@ var EVENTS=[
  {id:"e2",day:"05",mon:"jan",title:"Noite de turno em foto",where:"Comunidade Turnos Longos & Café Frio",when:"segunda, 20h",rsvp:"vou"},
  {id:"e3",day:"08",mon:"jan",title:"Sessão zero — Céus de Vesskar",where:"Online",when:"quinta, 20h",rsvp:null}
 ];
+var DEMO_TABLES=JSON.parse(JSON.stringify(TABLES)); /* mesas fixas de demonstração, só na vitrine do tour */
+var DEMO_EVENTS=JSON.parse(JSON.stringify(EVENTS)); /* sessões fixas de demonstração, só na vitrine do tour */
 /* Mesas e sessões — persistência (C-01/A-12): sem backend, TABLES e
    EVENTS vivem no localStorage e sobrevivem a F5; com API_BASE, o
    servidor é a fonte (GET /api/mesas, GET /api/sessoes) e o local é
@@ -2137,12 +2142,15 @@ function sessaoToEvent(s){
 }
 async function loadMesasFromApi(){
   if(!API_BASE)return;
+  if(tourDemo)return; /* durante o tour, a vitrine manda — a API não a sobrescreve */
   try{
     var data=await apiGet("/api/mesas?limit=50");
+    if(tourDemo)return; /* o tour começou enquanto a API respondia */
     if(data&&Array.isArray(data.mesas)){TABLES=data.mesas.map(mesaFromApi); renderTables(); renderSide(); renderMenuCounts();}
   }catch(e){/* sem backend: fica a demo local (localStorage) */}
   try{
     var sd=await apiGet("/api/sessoes?limit=50");
+    if(tourDemo)return; /* o tour começou enquanto a API respondia */
     if(sd&&Array.isArray(sd.sessoes)){EVENTS=sd.sessoes.map(sessaoToEvent); renderTables(); renderSide();}
   }catch(e){}
 }
@@ -2207,8 +2215,10 @@ function postFromApi(a){
 }
 async function loadFeedFromApi(){
   if(!API_BASE||AUTH.mode!=="api")return false;
+  if(tourDemo)return false; /* durante o tour, a vitrine manda — a API não a sobrescreve */
   try{
     var data=await apiGet("/api/feed?limit=20");
+    if(tourDemo)return false; /* o tour começou enquanto a API respondia */
     var list=(data&&Array.isArray(data.posts))?data.posts:[];
     POSTS=list.map(postFromApi);
     FEED_API=true; FEED_API_LOADED=true;
@@ -2253,6 +2263,7 @@ async function publishPostApi(data,opts){
 var INVITES=[
  {id:"i1",from:"Lívia Prado",text:"convidou você para a mesa Arquivo dos Sonhos (quartas, 20h). Ela disse que a Lyra encaixa perfeito no arco novo."}
 ];
+var DEMO_INVITES=JSON.parse(JSON.stringify(INVITES)); /* convites fixos de demonstração, só na vitrine do tour */
 var CHATS=[
  {id:"ch1",person:"livia",characterName:"Seraphine Vale",unread:1,msgs:[
    {me:false,text:"Alex, li o turno da Lyra no arquivo e fiquei pensando na caixa morna o dia inteiro.",ts:Date.now()-42*60000},
@@ -2276,6 +2287,7 @@ var CHATS=[
    {from:"theo",text:"Levo o mapa do arquivo, vai que a gente precisa fugir por ele.",ts:Date.now()-47*60000},
    {from:"rafael",text:"Fechado. Eu abro com o turno do Elias.",ts:Date.now()-44*60000}]}
 ];
+var DEMO_CHATS=JSON.parse(JSON.stringify(CHATS)); /* conversas fixas de demonstração, só na vitrine do tour */
 var NOTIFS=[
  {id:"n0",person:"livia",text:"passou a vez para você na cena “A chave que não devia existir”.",time:"há 9 min",unread:true,go:"feed"},
  {id:"n1",person:"livia",text:"continuou sua cena “Caixa nº 4.096” como Seraphine Vale.",time:"há 12 min",unread:true,go:"feed"},
@@ -2284,6 +2296,7 @@ var NOTIFS=[
  {id:"n4",person:"marina",text:"curtiu seu turno “A chave que não devia existir”.",time:"ontem",unread:false,go:"feed"},
  {id:"n5",person:"bia",text:"deixou um depoimento no seu perfil.",time:"ontem",unread:false,go:"perfil"}
 ];
+var DEMO_NOTIFS=JSON.parse(JSON.stringify(NOTIFS)); /* avisos fixos de demonstração, só na vitrine do tour */
 var SCRAPS=[
  {person:"bia",time:"ontem",text:"Passando para deixar recado como nos velhos tempos: seu turno da biblioteca me fez voltar a escrever depois de meses. Obrigada por isso."},
  {person:"theo",time:"há 2 dias",text:"Elias manda dizer que o arquivo tem uma caixa com o nome dele e ele quer saber o preço. Eu só repasso."},
@@ -2318,6 +2331,7 @@ var STORY_TTL_MS=24*3600*1000;
 STORIES.forEach(function(g){g.items.forEach(function(it){
   if(!it.ts)it.ts=Date.now()-(it.ageH||0)*3600*1000;
 });});
+var DEMO_STORIES=JSON.parse(JSON.stringify(STORIES)); /* stories fixos de demonstração, só na vitrine do tour */
 function storyExpired(it){return Date.now()-(it.ts||0)>STORY_TTL_MS}
 function storyExpiresIn(it){
   var left=STORY_TTL_MS-(Date.now()-(it.ts||0));
@@ -6859,7 +6873,11 @@ function setLoggedIn(user, mode) {
     $("#meAv").innerHTML = avatar(name, "#6d28d9", "sm");
   }
   showView("feed");
-  if(mode==="api"){loadFeedFromApi(); loadCommunitiesFromApi();} /* feed e comunidades reais no lugar dos de demonstração */
+  if(mode==="api"){
+    tourCleanDemoForApi(); /* em modo API, os fixos de demonstração não existem (só voltam na vitrine do tour) */
+    tourRenderAll(); /* reflete a limpeza na tela antes da API responder */
+    loadFeedFromApi(); loadCommunitiesFromApi(); /* feed e comunidades reais no lugar dos de demonstração */
+  }
   else if(mode==="demo"){
     if(FEED_API){POSTS=DEMO_POSTS;FEED_API=false;FEED_API_LOADED=true;renderFeed();}
     if(COMMS_API){COMMUNITIES=DEMO_COMMUNITIES;COMMS_API=false;COMMS_API_LOADED=false;COMMS_API_FAILED=false;renderCommunities();renderSide();}
@@ -7136,8 +7154,10 @@ async function loadNotifs() {
      (já escapado), read_at, created_at, …}], unread_count }. Em
      falha (ex.: deslogado), mantém a demo sem quebrar nada. */
   if (!API_BASE) return false;
+  if (tourDemo) return false; /* durante o tour, a vitrine manda — a API não a sobrescreve */
   try {
     var data = await apiGet("/api/notificacoes");
+    if (tourDemo) return false; /* o tour começou enquanto a API respondia */
     var list = (data && data.notificacoes) || [];
     NOTIFS.length = 0;
     list.forEach(function (n) {
@@ -8476,6 +8496,16 @@ function showTourStep(i) {
   tourIdx = i;
   var st = TOUR_STEPS[i];
   if (st.view) showView(st.view);
+  /* Passo "Mensagens": garante que os chats da vitrine estejam visíveis
+     — a conversa da Lívia aberta na tela cheia e a janelinha no dock. */
+  if (tourDemo && st.view === "mensagens") {
+    if (chatById("ch1")) {
+      activeChat = "ch1";
+      var _cw = $("#chatWrap"); if (_cw) _cw.classList.add("talking");
+      if (isDesktopChat() && openWins.indexOf("ch1") < 0) openChatWindow("ch1");
+      renderChats(); renderChatHeads(); renderChatDock();
+    }
+  }
   var el = null;
   st.target.forEach(function (sel) { if (!el) el = document.querySelector(sel); });
   tourEl = el;
@@ -8492,6 +8522,84 @@ function showTourStep(i) {
     $("#tourSpot").style.display = "none";
   }
 }
+/* ---------- modo vitrine do tour (demonstração só durante o tour) ----------
+   Os dados de demonstração (DEMO_*) só aparecem enquanto o tour de
+   primeiro acesso está rolando — é a vitrine para a pessoa ver como o
+   site fica cheio. Fora do tour, vale só o dado real da API. O tour
+   nunca escreve na API nem no banco: a vitrine é só local. */
+var tourDemo=false; /* true só enquanto o tour está ativo */
+var TOUR_SAVED=null; /* dados reais salvos ao entrar na vitrine */
+function demoClone(v){ try{return JSON.parse(JSON.stringify(v))}catch(e){return v} }
+function tourRenderAll(){
+  renderFeedFilters(); renderFeed(); renderStories(); applyHeroBanner();
+  renderActiveIdentity(); fillComposerSelects();
+  renderMyChars(); renderSide();
+  renderCommunities(); renderCharacters(); renderTables();
+  renderChats(); renderChatHeads(); renderChatDock(); renderNotifs(); updateBadges();
+  renderDiceSelects(); renderDiceStage(); renderDiceHist(); renderMenuCounts();
+}
+function tourShowcaseOn(){
+  if(tourDemo)return;
+  /* salva os dados reais atuais para devolver no fim do tour */
+  TOUR_SAVED={posts:POSTS,communities:COMMUNITIES,tables:TABLES,events:EVENTS,
+    invites:INVITES,chats:CHATS,notifs:NOTIFS,chars:CHARACTERS,stories:STORIES};
+  /* vitrine: cópias novas dos dados de demonstração (a fonte DEMO_*
+     nunca é alterada — o que o tour mexer morre com a vitrine) */
+  POSTS=demoClone(DEMO_POSTS); COMMUNITIES=demoClone(DEMO_COMMUNITIES);
+  TABLES=demoClone(DEMO_TABLES); EVENTS=demoClone(DEMO_EVENTS);
+  INVITES=demoClone(DEMO_INVITES);
+  CHATS=demoClone(DEMO_CHATS); NOTIFS=demoClone(DEMO_NOTIFS);
+  CHARACTERS=demoClone(DEMO_CHARACTERS); STORIES=demoClone(DEMO_STORIES);
+  /* na vitrine, os renders tratam os dados como demonstração (nunca
+     como se tivessem vindo da API) */
+  FEED_API=false; FEED_API_LOADED=true;
+  COMMS_API=false; COMMS_API_LOADED=false; COMMS_API_FAILED=false;
+  tourDemo=true;
+  /* chats da vitrine: a conversa da Lívia aberta, e a janelinha dela
+     no dock — o passo "Mensagens" tem conversa para mostrar */
+  activeChat="ch1";
+  openWins=[]; winMin={};
+  if(isDesktopChat())openChatWindow("ch1");
+  tourRenderAll();
+}
+/* Ids fixos de demonstração — só estes são removidos no modo API.
+   Chats/personagens criados pela pessoa (id "ch"+data, "c"+data ou
+   "api-…") nunca entram aqui e nunca são apagados. */
+var DEMO_CHAT_IDS=["ch1","ch2","ch3","ch4","ch5"];
+var DEMO_CHAR_IDS=["rowan","lyra","seraphine","dante","yuna","elias"];
+function tourCleanDemoForApi(){
+  /* Em modo API, tira os resquícios de demonstração que a API não
+     substitui (chats, personagens, stories e convites fixos não vêm do
+     servidor). Só vale no modo API e nunca apaga dado criado pela pessoa. */
+  if(!API_BASE||AUTH.mode!=="api")return;
+  CHATS=CHATS.filter(function(c){return DEMO_CHAT_IDS.indexOf(c.id)<0});
+  CHARACTERS=CHARACTERS.filter(function(c){return DEMO_CHAR_IDS.indexOf(c.id)<0});
+  STORIES=[];
+  INVITES=[];
+  if(activeProfile!=="me"&&!charById(activeProfile)){activeProfile="me";firstProfile="me";}
+  if(activeChat&&!chatById(activeChat)){
+    var vis=chatVisibleChats(); activeChat=vis.length?vis[0].id:"";
+  }
+  openWins=[]; winMin={};
+}
+function tourShowcaseOff(){
+  if(!tourDemo)return;
+  tourDemo=false;
+  /* devolve os dados reais salvos ao entrar na vitrine */
+  if(TOUR_SAVED){
+    POSTS=TOUR_SAVED.posts; COMMUNITIES=TOUR_SAVED.communities;
+    TABLES=TOUR_SAVED.tables; EVENTS=TOUR_SAVED.events;
+    INVITES=TOUR_SAVED.invites;
+    CHATS=TOUR_SAVED.chats; NOTIFS=TOUR_SAVED.notifs;
+    CHARACTERS=TOUR_SAVED.chars; STORIES=TOUR_SAVED.stories;
+    TOUR_SAVED=null;
+  }
+  /* tira os resquícios de demonstração no modo API */
+  tourCleanDemoForApi();
+  /* recarrega os dados reais da API — garante que nada de demo restou */
+  if(API_BASE&&AUTH.mode==="api"){loadFeedFromApi();loadCommunitiesFromApi();loadMesasFromApi();loadNotifs();}
+  tourRenderAll();
+}
 function startTour(force) {
   if (!force && tourSeen()) return;
   if (document.body.classList.contains("logged-out")) {
@@ -8500,9 +8608,11 @@ function startTour(force) {
   }
   tourIdx = 0;
   $("#tourOverlay").style.display = "block";
+  tourShowcaseOn(); /* a vitrine de demonstração só existe durante o tour */
   showTourStep(0);
 }
 function endTour() {
+  tourShowcaseOff(); /* a vitrine some junto com o tour */
   markTourSeen();
   $("#tourOverlay").style.display = "none";
   $("#tourSpot").style.display = "none";
