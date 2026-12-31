@@ -9062,6 +9062,7 @@ function tourCleanDemoForApi(){
   purgeSeedBlob(TESTIMONIALS_KEY,DEMO_TESTIMONIALS);
   purgeSeedBlob(SCRAPS_KEY,DEMO_SCRAPS);
   TABLES.length=0; EVENTS.length=0; /* mesas/sessões de demonstração não são reais — a API repõe via loadMesasFromApi() */
+  COMMUNITIES=[]; /* comunidades de demonstração não são reais — a API repõe via loadCommunitiesFromApi() (o contador do perfil conta só joined, então o literal com 3 joined aparecia como "3 comunidades" num usuário novo) */
   if(activeProfile!=="me"&&!charById(activeProfile)){activeProfile="me";firstProfile="me";}
   if(activeChat&&!chatById(activeChat)){
     var vis=chatVisibleChats(); activeChat=vis.length?vis[0].id:"";
