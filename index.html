@@ -1302,6 +1302,13 @@ button.page-name:hover{color:var(--vio)}
         <!-- S8 — painel de 2FA: abre pelo interruptor acima. -->
         <div id="twoFactorPanel" style="display:none;margin-top:12px">
           <div class="small" id="twoFactorStatusText"></div>
+          <!-- Verificação por CÓDIGO (30 dez 2026): sem e-mail verificado
+               não dá para ativar o 2FA por e-mail. O botão envia o código
+               e abre a tela de confirmação. -->
+          <div id="verifyEmailResendWrap" style="display:none;margin-top:12px">
+            <p class="small" style="margin-bottom:8px">Seu e-mail ainda não está verificado. Sem verificar, não dá para ativar o código por e-mail nem postar links.</p>
+            <button class="btn line" id="verifyEmailResendBtn" type="button">Enviar código de verificação</button>
+          </div>
           <div id="twoFactorSetup" style="margin-top:12px">
             <p class="small muted">Primeiro o código por e-mail, como todo site. Depois você pode trocar pelo app autenticador.</p>
             <label class="lbl" for="twoFactorSetupPassword">Sua senha (para confirmar a ativação)</label>
@@ -1490,6 +1497,17 @@ button.page-name:hover{color:var(--vio)}
           <p class="muted small auth-sub" id="verifyText">Confirmando seu e-mail…</p>
           <div class="auth-msg" id="verifyMsg" role="alert"></div>
           <p class="auth-note" id="verifyLoginWrap" style="display:none"><button class="linklike" type="button" data-go="login">Ir para o login</button></p>
+          <!-- Verificação por CÓDIGO no cadastro (30 dez 2026): o código de 6
+               dígitos chega por e-mail na hora do cadastro e a pessoa só
+               entra depois de confirmar. O link antigo continua valendo
+               para quem recebeu o link (#verificar-email?token=...). -->
+          <div id="verifyCodeWrap" style="display:none">
+            <p class="muted small auth-sub">Digite o código de 6 dígitos que enviamos para <strong id="verifyCodeEmail"></strong>.</p>
+            <label class="lbl" for="verifyCodeInput">Código de 6 dígitos</label>
+            <input class="field w100" id="verifyCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
+            <button class="btn w100 mt10" id="verifyCodeBtn" type="button">Confirmar código</button>
+            <p class="auth-note" style="margin-top:12px"><button class="linklike" type="button" id="verifyCodeResendBtn">Reenviar código</button> · <button class="linklike" type="button" data-go="login">Voltar ao login</button></p>
+          </div>
         </div>
       </div>
     </section>
@@ -6855,6 +6873,9 @@ async function refreshTwoFactorStatus(){
       st.textContent="Desligada. Ative o código por e-mail primeiro; depois você pode trocar pelo app autenticador.";
       setup.style.display=""; dis.style.display="none";
     }
+    /* Sem e-mail verificado, mostra o botão de enviar o código. */
+    var vw=$("#verifyEmailResendWrap");
+    if(vw)vw.style.display=data.email_verified?"none":"";
     TWO_FACTOR_METHOD=data.method||null;
     TWO_FACTOR_DISABLE_METHOD=null;
     updateTwoFactorDisableMethod();
@@ -6872,6 +6893,17 @@ $("#twoFactorEnableEmailBtn").addEventListener("click",async function(){
     var data=await apiPost("/api/auth/2fa/setup",{method:"email",password:password});
     toast(data.message||"Código por e-mail ativado.");
     refreshTwoFactorStatus();
+  }catch(e){showAuthMsg(msg,e.message,"err");}
+});
+/* Verificação por CÓDIGO (30 dez 2026): reenviar o código nas configurações
+   (usuário logado, sem e-mail verificado). Abre a tela do código. */
+$("#verifyEmailResendBtn").addEventListener("click",async function(){
+  var msg=$("#twoFactorPanelMsg"); clearAuthMsg(msg);
+  try{
+    var data=await apiPost("/api/auth/email/verify-resend",{});
+    if(data.email_sent===false){showAuthMsg(msg,"Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.","err");return;}
+    if(data.email){showVerifyCodeScreen(data.email,true);toast("Código enviado para o seu e-mail.");}
+    else toast("Se o e-mail estiver correto, um novo código foi enviado.");
   }catch(e){showAuthMsg(msg,e.message,"err");}
 });
 $("#twoFactorEnableTotpBtn").addEventListener("click",function(){
@@ -7229,6 +7261,13 @@ function initAuth() {
     try {
       var data = await apiPost("/api/auth/login", { email: email, password: password });
       if (data.needs_2fa) { showTwoFactorStep(data); return; }
+      if (data.needs_verification) {
+        // Conta criada mas e-mail não confirmado: a tela do código
+        // aparece (um código novo já foi enviado, salvo limite).
+        toast("Falta confirmar seu e-mail. Digite o código que enviamos.");
+        showVerifyCodeScreen(data.email || email, data.code_sent);
+        return;
+      }
       setLoggedIn(data.user, "api");
       toast("Bem-vindo de volta ao Mesa Viva.");
       startTour(); // só roda se a tour ainda não foi vista (primeiro acesso)
@@ -7252,11 +7291,14 @@ function initAuth() {
     if (!API_BASE) { setLoggedIn({ display_name: name, name: name }, "demo"); toast("Conta criada na demonstração. Bem-vindo ao Mesa Viva."); startTour(); return; }
     var btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
     try {
-      // date_of_birth vai junto: o Worker atual ignora o campo, e a
-      // trava de idade passa a valer no servidor quando o modelo de
-      // confiança entrar.
+      // date_of_birth vai junto: o Worker trava o cadastro de menores de 14 anos.
       var data = await apiPost("/api/auth/register", { display_name: name, email: email, password: password, date_of_birth: dobVal });
-      if (data.user) { setLoggedIn(data.user, "api"); toast("Conta criada. Bem-vindo ao Mesa Viva."); startTour(); }
+      if (data.pending_verification) {
+        // Conta criada, pendente: o código já foi enviado — a tela do
+        // código aparece na hora e a pessoa só entra depois de confirmar.
+        toast("Conta criada. Digite o código que enviamos para o seu e-mail.");
+        showVerifyCodeScreen(data.email || email, data.email_sent);
+      } else if (data.user) { setLoggedIn(data.user, "api"); toast("Conta criada. Bem-vindo ao Mesa Viva."); startTour(); }
       else {
         showView("login");
         showAuthMsg($("#loginMsg"), "Se o e-mail ainda não tiver conta, ela foi criada. Faça login.", "info");
@@ -7314,7 +7356,7 @@ function routeAuthHash() {
 }
 async function verifyEmailToken(token) {
   var msg = $("#verifyMsg"), txt = $("#verifyText"), wrap = $("#verifyLoginWrap");
-  clearAuthMsg(msg); wrap.style.display = "none";
+  clearAuthMsg(msg); wrap.style.display = "none"; hideVerifyCodeScreen();
   if (!token) { txt.textContent = "Este link não tem token."; showAuthMsg(msg, "Peça um novo link de verificação nas configurações da conta.", "err"); return; }
   if (!API_BASE) { txt.textContent = "Não foi possível verificar."; showAuthMsg(msg, "O backend precisa estar ligado para verificar o e-mail.", "err"); return; }
   txt.textContent = "Confirmando seu e-mail…";
@@ -7328,6 +7370,72 @@ async function verifyEmailToken(token) {
     showAuthMsg(msg, err2.message + " Peça um novo link de verificação nas configurações da conta.", "err");
   }
 }
+
+/* ---------- Verificação por CÓDIGO no cadastro (30 dez 2026) ---------- */
+/* Cadastro cria a conta pendente e o Worker envia um código de 6 dígitos;
+   esta tela aparece NA HORA e a pessoa só entra depois de confirmar.
+   O login de conta não verificada cai aqui também (needs_verification). */
+var VERIFY_CODE_EMAIL = "";
+function showVerifyCodeScreen(email, emailSent) {
+  VERIFY_CODE_EMAIL = email || "";
+  $("#verifyCodeEmail").textContent = VERIFY_CODE_EMAIL;
+  $("#verifyCodeInput").value = "";
+  clearAuthMsg($("#verifyMsg"));
+  $("#verifyText").style.display = "none";
+  $("#verifyLoginWrap").style.display = "none";
+  $("#verifyCodeWrap").style.display = "";
+  showView("verificar-email");
+  if (emailSent === false) {
+    showAuthMsg($("#verifyMsg"), "Não conseguimos enviar o e-mail agora. Confira se o endereço está certo e toque em “Reenviar código”.", "err");
+  }
+  $("#verifyCodeInput").focus();
+}
+function hideVerifyCodeScreen() {
+  var wrap = $("#verifyCodeWrap");
+  if (wrap) wrap.style.display = "none";
+  var txt = $("#verifyText");
+  if (txt) txt.style.display = "";
+}
+$("#verifyCodeBtn").addEventListener("click", async function () {
+  var msg = $("#verifyMsg");
+  clearAuthMsg(msg);
+  var code = $("#verifyCodeInput").value.trim();
+  if (!/^\d{6}$/.test(code)) { showAuthMsg(msg, "Digite o código de 6 dígitos que chegou no seu e-mail.", "err"); return; }
+  if (!VERIFY_CODE_EMAIL) { showAuthMsg(msg, "Faltou o e-mail. Volte ao cadastro e crie a conta de novo.", "err"); return; }
+  var btn = $("#verifyCodeBtn"); btn.disabled = true;
+  try {
+    var data = await apiPost("/api/auth/email/verify-code", { email: VERIFY_CODE_EMAIL, code: code });
+    if (data.user) {
+      setLoggedIn(data.user, "api");
+      toast("E-mail verificado. Bem-vindo ao Mesa Viva.");
+      startTour();
+    }
+  } catch (err2) {
+    showAuthMsg(msg, err2.message + " Se o código expirou, toque em “Reenviar código”.", "err");
+  } finally { btn.disabled = false; }
+});
+$("#verifyCodeInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); $("#verifyCodeBtn").click(); }
+});
+async function resendVerifyCode() {
+  var msg = $("#verifyMsg");
+  clearAuthMsg(msg);
+  if (!API_BASE) return;
+  try {
+    var data = await apiPost("/api/auth/email/verify-resend", VERIFY_CODE_EMAIL ? { email: VERIFY_CODE_EMAIL } : {});
+    if (data.email) VERIFY_CODE_EMAIL = data.email;
+    if (data.email_sent === false) {
+      showAuthMsg(msg, "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.", "err");
+    } else {
+      toast("Código reenviado para o seu e-mail.");
+      $("#verifyCodeInput").value = "";
+      $("#verifyCodeInput").focus();
+    }
+  } catch (err2) {
+    showAuthMsg(msg, err2.message, "err");
+  }
+}
+$("#verifyCodeResendBtn").addEventListener("click", resendVerifyCode);
 $("#resetForm").addEventListener("submit", async function (e) {
   e.preventDefault();
   var msg = $("#resetMsg"); clearAuthMsg(msg);
@@ -8004,15 +8112,21 @@ async function loadProfileDataFromApi(){
   var res=await Promise.all([loadCargosFromApi("me"),loadStoriesFromApi(),loadHighlightsFromApi()]);
   if(res.indexOf(false)>=0)toast("Não consegui carregar seus cargos, stories ou destaques do servidor. Por aqui eles ficam vazios até a próxima tentativa.");
 }
-/* Envia uma foto de story pelo presign do R2 (mesmo fluxo da foto de
-   perfil) e devolve a media_r2_key — ou null, se falhar. */
+/* Envia uma imagem direto pelo Worker (POST /api/upload/direct — o
+   presign não existe no binding R2) e devolve a chave — ou null. */
+async function uploadImageDirect(file){
+  var res=await fetch(API_BASE+"/api/upload/direct",{method:"POST",credentials:"include",headers:{"Content-Type":file.type},body:file,signal:AbortSignal.timeout(60000)});
+  var data=null; try{data=await res.json();}catch(e){}
+  if(!res.ok){var _e=new Error((data&&data.error)||"O servidor não liberou o envio. Tente de novo.");_e.status=res.status;throw _e;}
+  if(!data||!data.key){throw new Error("O servidor não liberou o envio. Tente de novo.");}
+  return data.key;
+}
+/* Envia uma foto de story pelo upload direto do Worker e devolve a
+   media_r2_key — ou null, se falhar. */
 async function uploadStoryImage(file){
   try{
-    var pre=await apiPost("/api/upload/presign",{content_type:file.type,size_bytes:file.size});
-    if(!pre||!pre.upload_url||!pre.key){toast("O servidor não liberou o envio. Tente de novo.");return null}
-    var put=await fetch(pre.upload_url,{method:"PUT",headers:{"Content-Type":file.type},body:file,signal:AbortSignal.timeout(60000)});
-    if(!put.ok){toast("O envio da foto falhou. Tente de novo.");return null}
-    return pre.key;
+    var key=await uploadImageDirect(file);
+    return key;
   }catch(e){toast(apiErrMsg(e,"Não consegui enviar a foto. Tente de novo."));return null}
 }
 
@@ -9168,18 +9282,16 @@ async function uploadProfileImage(file, kind) {
   if (!sniffed || sniffed === "svg") { toast("Esse arquivo não é uma foto válida. Use PNG, JPG, GIF, WebP ou AVIF."); return false; }
   if (API_BASE && AUTH.mode === "api") {
     try {
-      var pre = await apiPost("/api/upload/presign", { content_type: file.type, size_bytes: file.size });
-      if (!pre || !pre.upload_url || !pre.key) { toast("O servidor não liberou o envio. Tente de novo."); return false; }
-      var put = await fetch(pre.upload_url, { method: "PUT", headers: { "Content-Type": file.type }, body: file, signal: AbortSignal.timeout(60000) });
-      if (!put.ok) { toast("O envio da imagem falhou. Tente de novo."); return false; }
+      var preKey = await uploadImageDirect(file);
+      if (!preKey) { return false; }
       var field = kind === "foto" ? "foto_perfil_r2_key" : "capa_r2_key";
-      var body = {}; body[field] = pre.key;
+      var body = {}; body[field] = preKey;
       var saved = await apiPatch("/api/auth/me", body);
       if (!saved || !saved.user) { toast("A imagem foi enviada, mas não consegui salvar no seu perfil. Tente de novo."); return false; }
-      var url = uploadServeUrl(pre.key);
-      if (kind === "foto") { ME.photoKey = pre.key; ME.photoUrl = url; ME.photoDataUrl = null; }
+      var url = uploadServeUrl(preKey);
+      if (kind === "foto") { ME.photoKey = preKey; ME.photoUrl = url; ME.photoDataUrl = null; }
       else {
-        ME.capaKey = pre.key; ME.capaUrl = url; ME.capaDataUrl = null;
+        ME.capaKey = preKey; ME.capaUrl = url; ME.capaDataUrl = null;
         PROFILE_COVERS.me = { type: "image", src: url }; saveProfileCovers();
       }
       renderActiveIdentity(); renderCurrentProfile();
