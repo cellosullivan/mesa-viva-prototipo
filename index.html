@@ -7170,7 +7170,12 @@ async function loadNotifs() {
     });
     renderNotifs(); updateBadges();
     return true;
-  } catch (e) { return false; }
+  } catch (e) {
+    /* Em modo API logado, falha não pode deixar a demo no lugar — zera
+       (a API repõe na próxima carga). Sem backend, mantém a demo. */
+    if (API_BASE && AUTH.mode === "api") { NOTIFS.length = 0; renderNotifs(); updateBadges(); }
+    return false;
+  }
 }
 
 /* ---------- A-14: exportar e excluir conta (LGPD) ---------- */
@@ -8576,6 +8581,7 @@ function tourCleanDemoForApi(){
   CHARACTERS=CHARACTERS.filter(function(c){return DEMO_CHAR_IDS.indexOf(c.id)<0});
   STORIES=[];
   INVITES=[];
+  NOTIFS.length=0; /* avisos de demonstração não são reais — a API repõe via loadNotifs() */
   if(activeProfile!=="me"&&!charById(activeProfile)){activeProfile="me";firstProfile="me";}
   if(activeChat&&!chatById(activeChat)){
     var vis=chatVisibleChats(); activeChat=vis.length?vis[0].id:"";
