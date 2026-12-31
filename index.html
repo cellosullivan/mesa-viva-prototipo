@@ -548,6 +548,13 @@ body.logged-out .topnav,body.logged-out .search,body.logged-out .mobile-search,b
 body.logged-out #loginBtn{display:inline-flex}
 body.logged-out .layout{grid-template-columns:minmax(0,1fr)}
 body.logged-out .layout .rail{display:none}
+/* Véu de boot (F5 sem flash): enquanto o corpo tem .booting, nada aparece — nem login, nem conteúdo logado. */
+#bootVeil{position:fixed;inset:0;z-index:2000;display:none;place-items:center;background:var(--bg)}
+#bootVeil .boot-veil-card{text-align:center;color:var(--ink2)}
+#bootVeil .boot-veil-mark{display:block;font-size:2.4rem;color:var(--vio);margin-bottom:6px}
+#bootVeil p{margin:0;font-size:.95rem}
+body.booting #bootVeil{display:grid}
+body.booting .topbar,body.booting .layout,body.booting .bottomnav{visibility:hidden}
 .section-title{font-size:1.55rem;letter-spacing:-.02em;margin:2px 4px 6px}
 .section-sub{color:var(--ink2);margin:0 4px 18px}
 
@@ -753,6 +760,14 @@ button.page-name:hover{color:var(--vio)}
 .hero-art .cover-html img,.hero-art .cover-html video{width:100%;height:100%;object-fit:cover;display:block}
 .hero-btn{position:absolute;right:16px;bottom:14px;background:rgba(20,10,40,.62);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.86rem;backdrop-filter:blur(6px);cursor:pointer}
 .hero-btn:hover{background:rgba(20,10,40,.82)}
+/* Badges no banner: pílulas pequenas, no máximo 2 fileiras, discretas sobre a arte (canto inferior esquerdo, sem cobrir o botão Trocar banner). */
+.hero-badges{position:absolute;left:16px;bottom:14px;max-width:calc(100% - 200px);display:flex;flex-wrap:wrap;gap:6px;max-height:58px;overflow:hidden;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(20,10,40,.62);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 10px 3px 4px;font-size:.72rem;font-weight:700;backdrop-filter:blur(6px);cursor:pointer;white-space:nowrap}
+.hero-badge:hover{background:rgba(20,10,40,.85)}
+.hero-badge .hb-ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none}
+.hero-badge .hb-ic svg{width:12px;height:12px;display:block}
+.hero-badge.more{padding:3px 10px}
+@media (max-width:640px){.hero-badges{max-height:26px;max-width:calc(100% - 160px)}}
 
 /* ---------- stories (cartões estilo Facebook) ---------- */
 .stories{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scrollbar-width:thin}
@@ -900,7 +915,9 @@ button.page-name:hover{color:var(--vio)}
 .onb-err{color:#b91c1c;font-size:.9rem;margin-top:10px;line-height:1.5}
 </style>
 </head>
-<body>
+<body class="booting">
+<!-- Véu de boot: cobre a tela até o /api/auth/me resolver, para o F5 nunca piscar a tela de login de quem já está logado. -->
+<div id="bootVeil" aria-hidden="true"><div class="boot-veil-card"><span class="boot-veil-mark">✦</span><p>Carregando o Mesa Viva…</p></div></div>
 <a class="skip-link" href="#main">Pular para o conteúdo</a>
 <noscript><p style="max-width:640px;margin:16px auto;padding:14px 18px;background:#fef2f2;border:1.5px solid #fecaca;border-radius:14px">O Mesa Viva precisa de JavaScript ligado para funcionar: feed, rolador, chats e perfis são montados no seu navegador.</p></noscript>
 <!-- P26: emblema d20 em um só lugar (símbolo); login e cadastro usam <use>. -->
@@ -2329,6 +2346,7 @@ async function publishPostApi(data,opts){
       var sel=charById(data.charId);
       API_CHARS[post.charId]=apiCharDefaults(post.charId,sel?sel.name:null,"me");
     }
+    loadMyBadgesFromApi(); /* o Worker confere badges novas após publicar */
     return insertPostLocal(post,opts);
   }catch(e){
     toast("Não deu para publicar: "+(e.message||"servidor fora do ar"));
@@ -6366,8 +6384,55 @@ function applyHeroBanner(){
   var el=$("#heroArt"); if(!el)return;
   if(!heroArtDefault)heroArtDefault=el.innerHTML;
   var custom=heroBannerHTML();
-  el.innerHTML=(custom||heroArtDefault)+'<button class="hero-btn" id="heroBtn" type="button">Trocar banner</button>';
+  el.innerHTML=(custom||heroArtDefault)+heroBadgesHTML()+'<button class="hero-btn" id="heroBtn" type="button">Trocar banner</button>';
   on("#heroBtn",function(){openCoverSheet({mode:"hero"})});
+  $$("[data-hero-badge], [data-hero-badge-more]", el).forEach(function(b){
+    b.addEventListener("click",function(){ profileTab="conquistas"; renderCurrentProfile(); window.scrollTo({top:0}); });
+  });
+}
+/* Badges no banner: as conquistas ganhas, do servidor (GET /api/users/:id/badges).
+   Em modo API, nunca usar os números fictícios da demonstração: sem resposta
+   da API, a faixa fica vazia. Em demo (sem API_BASE), valem os números locais. */
+var MY_BADGES=[]; /* [{slug,nome,icone,nivel}] ganhas por mim, vindas do servidor */
+var MY_BADGES_LOADED=false;
+function loadMyBadgesFromApi(){
+  if(!API_BASE||!AUTH.user||!AUTH.user.id)return;
+  apiGet("/api/users/"+encodeURIComponent(AUTH.user.id)+"/badges").then(function(d){
+    if(!d||!Array.isArray(d.badges))return;
+    MY_BADGES=d.badges.map(function(b){return {slug:b.slug,nome:b.nome,icone:b.icone,nivel:b.nivel};});
+    MY_BADGES_LOADED=true;
+    /* O progresso por trilha alimenta as estatísticas reais da aba Conquistas. */
+    if(Array.isArray(d.progresso)){
+      var st={};
+      d.progresso.forEach(function(p){ var k=BADGE_STAT[p.categoria]; if(k)st[k]=Number(p.atual)||0; });
+      BADGE_STATS.me=Object.assign({},BADGE_STATS_ZERO,st);
+      BADGES_LIVE=true;
+    }
+    applyHeroBanner();
+    if($("#view-perfil").classList.contains("on"))renderCurrentProfile();
+  }).catch(function(){ /* sem badges: faixa vazia, nunca demo */ });
+}
+/* Faixa de badges no banner: pílulas pequenas, no máximo 2 fileiras (8 no
+   total) e um "+N" quando há mais; cada uma abre a aba Conquistas. */
+function heroBadgesHTML(){
+  var earned;
+  if(!API_BASE){
+    earned=BADGES.filter(function(b){return BADGE_STATS.me[BADGE_STAT[b.categoria]]>=b.limite;});
+  }else{
+    earned=MY_BADGES.map(function(mb){
+      var b=BADGES.filter(function(x){return x.slug===mb.slug;})[0];
+      return b||{slug:mb.slug,nome:mb.nome,icone:mb.icone,nivel:mb.nivel};
+    });
+  }
+  if(!earned.length)return "";
+  var shown=earned.slice(0,8), extra=earned.length-shown.length;
+  var h='<div class="hero-badges" role="group" aria-label="Suas conquistas">';
+  shown.forEach(function(b){
+    var t=BADGE_TIER_COLORS[b.nivel]||BADGE_TIER_COLORS[1];
+    h+='<button class="hero-badge" type="button" data-hero-badge="'+esc(b.slug)+'" title="'+esc(b.nome)+' — ver conquistas"><span class="hb-ic" style="background:'+t.c+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[b.icone]||"")+"</svg></span>"+esc(b.nome)+"</button>";
+  });
+  if(extra>0)h+='<button class="hero-badge more" type="button" data-hero-badge-more="1" title="Ver todas as conquistas">+'+extra+"</button>";
+  return h+"</div>";
 }
 
   /* ---------- trocar capa/banner: cena, imagem, vídeo ou HTML ---------- */
@@ -6981,7 +7046,11 @@ function ageFromDob(value) {
   return age;
 }
 
+/* Véu de boot (F5 sem flash): só sai quando a sessão é decidida — vista logada ou cadastro. */
+var _bootDone=false;
+function finishBoot(){ if(_bootDone)return; _bootDone=true; document.body.classList.remove("booting"); }
 function setLoggedIn(user, mode) {
+  finishBoot();
   AUTH.user = user; AUTH.mode = mode;
   document.body.classList.remove("logged-out");
   lsSet("mesaVivaUser", JSON.stringify({ user: user, mode: mode }))
@@ -7002,6 +7071,7 @@ function setLoggedIn(user, mode) {
     tourRenderAll(); /* reflete a limpeza na tela antes da API responder */
     loadFeedFromApi(); loadCommunitiesFromApi(); /* feed e comunidades reais no lugar dos de demonstração */
     loadProfileDataFromApi(); /* bio, cargos, stories e destaques reais no lugar dos de demonstração */
+    loadMyBadgesFromApi(); /* conquistas reais no banner e na aba Conquistas */
   }
   else if(mode==="demo"){
     if(FEED_API){POSTS=DEMO_POSTS;FEED_API=false;FEED_API_LOADED=true;renderFeed();}
@@ -7010,6 +7080,7 @@ function setLoggedIn(user, mode) {
 }
 
 function setLoggedOut() {
+  finishBoot();
   AUTH.user = null;
   try { localStorage.removeItem("mesaVivaUser"); } catch (e) {}
   document.body.classList.add("logged-out");
@@ -7197,6 +7268,11 @@ function initAuth() {
 
   // Sessão: se o backend estiver ligado, tenta reaproveitar o login.
   if (API_BASE) {
+    /* O /me assíncrono decide: retornar true para o boot NÃO chamar
+       setLoggedOut() na hora (senão a tela de cadastro pisca no F5).
+       O véu de boot cobre até ele resolver; o timeout é só a rede de
+       segurança para a tela nunca ficar em branco para sempre. */
+    setTimeout(function(){ if(!_bootDone) setLoggedOut(); }, 8000);
     fetch(API_BASE + "/api/auth/me", { credentials: "include", signal: AbortSignal.timeout(5000) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
@@ -7204,6 +7280,7 @@ function initAuth() {
         else setLoggedOut();
       })
       .catch(function () { setLoggedOut(); });
+    return true;
   }
   return restored;
 }
