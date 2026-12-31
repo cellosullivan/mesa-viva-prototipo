@@ -1811,6 +1811,10 @@ function isHexColor(s){return /^#[0-9a-fA-F]{6}$/.test(String(s||""))}
    corrompido, cai para o seed em vez de quebrar a página. */
 var BLOB_VERSION=1;
 function loadBlob(key,fallback,check){try{var raw=localStorage.getItem(key);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"&&o.v===BLOB_VERSION&&check(o.data))return o.data;if(check(o))return o;}}catch(e){}return JSON.parse(JSON.stringify(fallback));}
+/* Comparação de semente: dois valores são "a mesma demonstração" só
+   se forem idênticos. Serve para o expurgo nunca apagar dado criado
+   pela pessoa (que nunca é byte a byte igual à semente). */
+function seedEqual(a,b){try{return JSON.stringify(a)===JSON.stringify(b)}catch(e){return false}}
 function saveBlob(key,val){return lsSet(key,JSON.stringify({v:BLOB_VERSION,data:val}));}
 function isObj(o){return !!o&&typeof o==="object"&&!Array.isArray(o)}
 function isArr(o){return Array.isArray(o)}
@@ -1870,6 +1874,11 @@ var ME={name:"Alex Martins",handle:"@alex.turna",color:"#6d28d9",cover:"cidade",
  bio:"Escrevo turnos longos, mestro quando dá e coleciono personagens que não me obedecem.\n\nJogo RPG textual há anos e acredito que cena boa precisa de tempo, parágrafo e respeito ao turno do outro. Aqui na Mesa Viva eu interpreto o Rowan Ash e a Lyra Nocturne — histórias separadas, sem misturar.\n\nAceito convite de cena fechada e adoro cena aberta em foto. Só não me peça turno de duas linhas: eu não sei fazer.",
  attrs:{FOR:12,DES:13,CON:12,INT:15,SAB:14,CAR:16},hp:28,hpMax:32,
  skills:["Interpretação +6","Mestragem +5","Escrita +6"]};
+/* DEMO_ME guarda o conteúdo de demonstração do ME para a vitrine do
+   tour. Em modo API, o perfil nasce vazio: bio, frase e cidade de
+   demonstração não são da pessoa — só o servidor preenche a bio. */
+var DEMO_ME={bio:ME.bio,tagline:ME.tagline,city:ME.city};
+if(API_BASE){ME.bio="";ME.tagline="";ME.city="";}
 var PEOPLE={
  livia:{name:"Lívia Prado",handle:"@livia.escreve",color:"#be185d",cover:"taverna",city:"São Paulo, SP",tagline:"Mestra de mistério lento e cena de taverna."},
  rafael:{name:"Rafael Nogueira",handle:"@rafa.mestra",color:"#0e7490",cover:"castelo",city:"Curitiba, PR",tagline:"Mestro aos sábados; entre sessões, turno escrito."},
@@ -2368,6 +2377,7 @@ var SCRAPS=[
  {person:"theo",time:"há 2 dias",text:"Elias manda dizer que o arquivo tem uma caixa com o nome dele e ele quer saber o preço. Eu só repasso."},
  {person:"marina",time:"há 4 dias",text:"Quando a Yuna e o Rowan forem se encontrar de verdade, quero cena em foto. Já escolhi a imagem."}
 ];
+var DEMO_SCRAPS=JSON.parse(JSON.stringify(SCRAPS)); /* recados fixos de demonstração, só para comparar no expurgo */
 /* ---------- stories ---------- */
 // Em demonstração, os stories vivem só na memória da aba.
 // BACKEND: quando API_BASE ligar, trocar por GET/POST /api/stories.
@@ -2398,6 +2408,7 @@ STORIES.forEach(function(g){g.items.forEach(function(it){
   if(!it.ts)it.ts=Date.now()-(it.ageH||0)*3600*1000;
 });});
 var DEMO_STORIES=JSON.parse(JSON.stringify(STORIES)); /* stories fixos de demonstração, só na vitrine do tour */
+if(API_BASE)STORIES=[]; /* em modo API, stories vêm de GET /api/stories — nunca da semente */
 function storyExpired(it){return Date.now()-(it.ts||0)>STORY_TTL_MS}
 function storyExpiresIn(it){
   var left=STORY_TTL_MS-(Date.now()-(it.ts||0));
@@ -2413,6 +2424,7 @@ var TESTIMONIALS=[
  {person:"bia",time:"ontem",text:"O Alex é o parceiro de cena que todo mundo procura: turno longo, caprichado, e sempre deixa a bola do seu lado da quadra. Escrever com ele fez minha personagem crescer mais em um mês do que em um ano de turno curto.",approved:true},
  {person:"rafael",time:"há 1 semana",text:"Mestro para ele há meses e digo sem medo: é o jogador que lê o turno dos outros inteiro, lembra dos detalhes e devolve cena melhor do que recebeu. Mesa com Alex não morre.",approved:true}
 ];
+var DEMO_TESTIMONIALS=JSON.parse(JSON.stringify(TESTIMONIALS)); /* depoimentos fixos de demonstração, só para comparar no expurgo */
 /* Recados e depoimentos (item 5 da revisão, 29 dez 2026): antes o
    texto sumia ao enviar — agora salva em localStorage, como as notas.
    Recado vai para o mural da pessoa escolhida (marcado como enviado
@@ -2421,10 +2433,18 @@ var TESTIMONIALS=[
    POST /api/depoimentos (o depoimento só aparece para os outros
    depois da aprovação de quem recebeu). */
 var SCRAPS_KEY="mesaVivaScraps", TESTIMONIALS_KEY="mesaVivaTestimonials";
-function loadScraps(){return loadBlob(SCRAPS_KEY,SCRAPS,function(o){return isArr(o)})}
+function loadScraps(){
+  var s=loadBlob(SCRAPS_KEY,SCRAPS,function(o){return isArr(o)});
+  /* Em modo API, recado de demonstração no mural não é da pessoa. */
+  if(API_BASE&&seedEqual(s,SCRAPS))return [];
+  return s;
+}
 function saveScraps(){if(SCRAPS.length>100)SCRAPS.length=100;saveBlob(SCRAPS_KEY,SCRAPS)}
 function loadTestimonials(){
-  return loadBlob(TESTIMONIALS_KEY,TESTIMONIALS,function(o){return isArr(o)});
+  var t=loadBlob(TESTIMONIALS_KEY,TESTIMONIALS,function(o){return isArr(o)});
+  /* Em modo API, depoimento de demonstração não é da pessoa. */
+  if(API_BASE&&seedEqual(t,TESTIMONIALS))return [];
+  return t;
 }
 function saveTestimonials(){if(TESTIMONIALS.length>100)TESTIMONIALS.length=100;saveBlob(TESTIMONIALS_KEY,TESTIMONIALS)}
 SCRAPS=loadScraps(); TESTIMONIALS=loadTestimonials();
@@ -3619,9 +3639,15 @@ function renderCurrentProfile(){
     });
   });
   $$("[data-hl-del2]",$("#view-perfil")).forEach(function(b){
-    b.addEventListener("click",function(){
+    b.addEventListener("click",async function(){
       var key=info.kind==="me"?"me":profileTarget.id;
-      HIGHLIGHTS[key]=highlightsOf(key).filter(function(x){return x.id!==b.getAttribute("data-hl-del2")});
+      var hid=b.getAttribute("data-hl-del2");
+      var h=highlightsOf(key).filter(function(x){return x.id===hid})[0];
+      if(apiMode()&&h&&h._server){
+        try{await apiDelete("/api/destaques/"+encodeURIComponent(hid));}
+        catch(e){toast(apiErrMsg(e,"Não consegui remover o destaque. Tente de novo."));return}
+      }
+      HIGHLIGHTS[key]=highlightsOf(key).filter(function(x){return x.id!==hid});
       saveHighlights(); renderMiniDestaques(); renderCurrentProfile();
       toast("Destaque removido.");
     });
@@ -3852,11 +3878,23 @@ $("#editSave").addEventListener("click",async function(){
     if(mu&&!parseMusicLink(mu)){toast("O link da música tema precisa ser do Spotify ou do YouTube.");$("#edMusicUrl").focus();return}
     MUSIC.me=mu?{url:mu,name:mn||"Música tema"}:null;
     saveMusic();
+    var newBio=$("#edBio").value.trim();
+    /* A descrição vai para a API (PATCH /api/auth/me {bio}). Se a API
+       recusar, mostra o erro e não fecha — igual ao nome. */
+    if(API_BASE&&AUTH.mode==="api"){
+      if(newBio.length>5000){toast("A descrição passa de 5000 caracteres.");$("#edBio").focus();return}
+      try{
+        var savedBio=await apiPatch("/api/auth/me",{bio:newBio?newBio:null});
+        if(!savedBio||!savedBio.user){toast("Não consegui salvar a sua descrição. Tente de novo.");return}
+        ME.bio=savedBio.user.bio!==undefined?(savedBio.user.bio||""):newBio;
+      }catch(e){toast(apiErrMsg(e,"Não consegui salvar a sua descrição. Tente de novo."));return}
+    }else{
+      ME.bio=newBio||ME.bio;
+    }
     ME.name=name;
     ME.handle=$("#edHandle").value.trim()||ME.handle;
     ME.city=$("#edCity").value.trim();
     ME.tagline=$("#edTagline").value.trim();
-    ME.bio=$("#edBio").value.trim()||ME.bio;
     ME.cover=$("#edCover").value;
     delete PROFILE_COVERS.me; saveProfileCovers(); /* cena escolhida aqui vale: tira a capa personalizada */
     ME.color=$("#edColor").value;
@@ -6898,7 +6936,7 @@ async function apiPost(path, body) {
   });
   var data = null;
   try { data = await res.json(); } catch (e) {}
-  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  if (!res.ok) { var _e1 = new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo."); _e1.status = res.status; throw _e1; }
   return data || {};
 }
 
@@ -6906,7 +6944,7 @@ async function apiGet(path) {
   var res = await fetch(API_BASE + path, { credentials: "include", signal: AbortSignal.timeout(5000) });
   var data = null;
   try { data = await res.json(); } catch (e) {}
-  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  if (!res.ok) { var _e2 = new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo."); _e2.status = res.status; throw _e2; }
   return data || {};
 }
 
@@ -6918,7 +6956,7 @@ async function apiPatch(path, body) {
   });
   var data = null;
   try { data = await res.json(); } catch (e) {}
-  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  if (!res.ok) { var _e3 = new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo."); _e3.status = res.status; throw _e3; }
   return data || {};
 }
 
@@ -6930,7 +6968,7 @@ async function apiDelete(path, body) {
   });
   var data = null;
   try { data = await res.json(); } catch (e) {}
-  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  if (!res.ok) { var _e4 = new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo."); _e4.status = res.status; throw _e4; }
   return data || {};
 }
 
@@ -6963,6 +7001,7 @@ function setLoggedIn(user, mode) {
     tourCleanDemoForApi(); /* em modo API, os fixos de demonstração não existem (só voltam na vitrine do tour) */
     tourRenderAll(); /* reflete a limpeza na tela antes da API responder */
     loadFeedFromApi(); loadCommunitiesFromApi(); /* feed e comunidades reais no lugar dos de demonstração */
+    loadProfileDataFromApi(); /* bio, cargos, stories e destaques reais no lugar dos de demonstração */
   }
   else if(mode==="demo"){
     if(FEED_API){POSTS=DEMO_POSTS;FEED_API=false;FEED_API_LOADED=true;renderFeed();}
@@ -7273,7 +7312,7 @@ async function apiDelete(path, body) {
   });
   var data = null;
   try { data = await res.json(); } catch (e) {}
-  if (!res.ok) throw new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo.");
+  if (!res.ok) { var _e5 = new Error((data && data.error) || "Não foi possível falar com o servidor. Tente de novo."); _e5.status = res.status; throw _e5; }
   return data || {};
 }
 $("#exportDataBtn").addEventListener("click", async function () {
@@ -7325,7 +7364,7 @@ $("#deleteAccountConfirmBtn").addEventListener("click", async function () {
 
 /* ---------- stories ---------- */
 var storySeen={}; /* grupos já vistos, só nesta aba */
-var storyDraft={kind:null,img:null,bg:0};
+var storyDraft={kind:null,img:null,bg:0,file:null};
 var svGroup=0, svItem=0, svTimer=null;
 function storyAuthor(a){
   if(a==="me")return {name:ME.name,color:ME.color};
@@ -7431,17 +7470,44 @@ function storyPreview(){
   p.innerHTML='<p class="muted small">Escolha uma foto, ou escreva um texto.</p>';
 }
 function openStoryCreator(){
-  storyDraft={kind:null,img:null,bg:0};
+  storyDraft={kind:null,img:null,bg:0,file:null};
   $("#storyFile").value=""; $("#storyText").value="";
   storyGradPick(0); storyPreview();
   $("#storyOverlay").classList.add("open");
 }
-/* TODO backend: POST /api/stories com upload presignado (R2) e expiração
-   em 24h (lifecycle do objeto no R2 + limpeza agendada das linhas).
-   Em demo, o story vive só na memória da aba e some ao expirar. */
-function publishStory(){
+/* Em modo API, o story vai para o servidor: POST /api/stories (foto
+   pelo presign do R2 primeiro, expiração em 24h no servidor). Em
+   demo, o story vive só na memória da aba e some ao expirar. */
+async function publishStory(){
   var t=$("#storyText").value.trim();
   if(!storyDraft.img&&!t){toast("Escolha uma foto, ou escreva um texto para o story.");return}
+  if(apiMode()){
+    try{
+      var key=null;
+      if(storyDraft.file){
+        toast("Enviando sua foto…");
+        key=await uploadStoryImage(storyDraft.file);
+        if(!key)return;
+      }
+      var body={bg:storyDraft.bg};
+      if(key)body.media_r2_key=key; else body.texto=t.slice(0,140);
+      var d=await apiPost("/api/stories",body);
+      var s=(d&&d.story)||(d&&d.stories&&d.stories[0]);
+      if(s){
+        var item=mapStoryApi(s);
+        var mine=STORIES[0];
+        if(!mine||mine.author!=="me"){mine={author:"me",items:[]};STORIES.unshift(mine);}
+        mine.items.unshift(item);
+        delete storySeen[0];
+      }else{
+        await loadStoriesFromApi();
+      }
+      $("#storyOverlay").classList.remove("open");
+      renderStories();
+      toast("Story publicado. Ele some em 24 horas.");
+    }catch(e){toast(apiErrMsg(e,"Não consegui publicar o story. Tente de novo."));}
+    return;
+  }
   var item=storyDraft.img?{kind:"photo",img:storyDraft.img,time:"agora",ts:Date.now()}
     :{kind:"text",text:t,bg:storyDraft.bg,time:"agora",ts:Date.now()};
   var mine=STORIES[0];
@@ -7465,7 +7531,7 @@ $("#storyFile").addEventListener("change",function(){
     /* a prévia é só local: o dataURL vive na memória da aba e não é
        guardado em lugar nenhum. O upload de verdade (R2 presign,
        com expiração em 24h) entra quando o backend ligar. */
-    if(typeof data==="string"&&data.indexOf("data:image/")===0){storyDraft.img=data;storyPreview();}
+    if(typeof data==="string"&&data.indexOf("data:image/")===0){storyDraft.img=data;storyDraft.file=f;storyPreview();}
   },function(kind){imageErrorToast(kind);self.value=""});
 });
 $("#storyText").addEventListener("input",storyPreview);
@@ -7484,14 +7550,14 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ---------- destaques (highlights) ---------- */
-// BACKEND: quando API_BASE ligar, trocar loadHighlights/saveHighlights
-// por GET/POST/DELETE /api/profiles/:id/destaques. Em demo, ficam no
-// localStorage deste aparelho; os stories ficam só na memória da aba.
-// Regra do usuário (29 dez 2026): no máximo 3 destaques por perfil.
-// Ao salvar um story num destaque, a capa é a imagem daquele story e
-// a foto é mantida (não é apagada aos 24h). Só foto: vídeo NÃO entra
-// em story nem em destaque — sem música (o Mesa Viva não tem parceria
-// de licenciamento igual ao Facebook), então fica só imagem.
+/* Em modo API, os destaques vêm de GET /api/destaques (POST para criar,
+   DELETE para remover) — o servidor guarda o snapshot, então o destaque
+   sobrevive à expiração do story. Em demo, ficam no localStorage deste
+   aparelho. Regra do usuário (29 dez 2026): no máximo 3 destaques por
+   perfil. Ao salvar um story num destaque, a capa é a imagem daquele
+   story e a foto é mantida (não é apagada aos 24h). Só foto: vídeo NÃO
+   entra em story nem em destaque — sem música (o Mesa Viva não tem
+   parceria de licenciamento igual ao Facebook), então fica só imagem. */
 var HIGHLIGHTS_KEY="mesaVivaDestaques";
 var HIGHLIGHTS_MAX=3;
 var HIGHLIGHTS_SEED={
@@ -7502,8 +7568,19 @@ var HIGHLIGHTS_SEED={
     {kind:"text",text:"Sessão de sábado confirmada. Quem vai mestrar?",bg:0,time:"há 2 h"}]}
  ]
 };
-function loadHighlights(){return loadBlob(HIGHLIGHTS_KEY,HIGHLIGHTS_SEED,function(o){return isObj(o)&&Object.keys(o).every(function(k){return Array.isArray(o[k])})})}
-function saveHighlights(){saveBlob(HIGHLIGHTS_KEY,HIGHLIGHTS)}
+function loadHighlights(){
+  /* Em modo API, o servidor é a fonte: o loader nunca devolve a
+     semente de demonstração ("Taverna"/"Sessões"). */
+  if(API_BASE)return {};
+  return loadBlob(HIGHLIGHTS_KEY,HIGHLIGHTS_SEED,function(o){return isObj(o)&&Object.keys(o).every(function(k){return Array.isArray(o[k])})});
+}
+function saveHighlights(){
+  /* Em modo API, destaque não vive no localStorage (vai para o
+     servidor). Na vitrine do tour, a escrita local vale — a demo
+     morre com a vitrine e o loader ignora o que ficou guardado. */
+  if(apiMode()&&!tourDemo)return false;
+  return saveBlob(HIGHLIGHTS_KEY,HIGHLIGHTS);
+}
 var HIGHLIGHTS=loadHighlights();
 function highlightsOf(owner){if(!HIGHLIGHTS[owner])HIGHLIGHTS[owner]=[];return HIGHLIGHTS[owner]}
 function renderMiniDestaques(){
@@ -7541,8 +7618,14 @@ $("#storyHlBtn").addEventListener("click",function(){
       return '<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px"><span class="small" style="color:#fff">'+esc(h.nome)+'</span><button class="btn line sm" data-hl-del="'+h.id+'">Remover</button></div>';
     }).join("");
     $$("[data-hl-del]",limit).forEach(function(b){
-      b.addEventListener("click",function(){
-        HIGHLIGHTS.me=highlightsOf("me").filter(function(x){return x.id!==b.getAttribute("data-hl-del")});
+      b.addEventListener("click",async function(){
+        var hid=b.getAttribute("data-hl-del");
+        var h=highlightsOf("me").filter(function(x){return x.id===hid})[0];
+        if(apiMode()&&h&&h._server){
+          try{await apiDelete("/api/destaques/"+encodeURIComponent(hid));}
+          catch(e){toast(apiErrMsg(e,"Não consegui remover o destaque. Tente de novo."));return}
+        }
+        HIGHLIGHTS.me=highlightsOf("me").filter(function(x){return x.id!==hid});
         saveHighlights(); renderMiniDestaques();
         if(profileTab==="destaques")renderCurrentProfile();
         $("#storyHlForm").hidden=true;
@@ -7557,12 +7640,30 @@ $("#storyHlBtn").addEventListener("click",function(){
   $("#storyHlName").value=item.kind==="text"?item.text.slice(0,30):"";
   $("#storyHlName").focus();
 });
-$("#storyHlSave").addEventListener("click",function(){
+$("#storyHlSave").addEventListener("click",async function(){
   var name=$("#storyHlName").value.trim();
   if(!name){toast("Dê um nome para o destaque.");$("#storyHlName").focus();return}
   var list=highlightsOf("me");
   if(list.length>=HIGHLIGHTS_MAX){toast("Você já tem "+HIGHLIGHTS_MAX+" destaques. Remova um antigo para criar outro.");return}
   var item=(viewerSource||STORIES)[svGroup].items[svItem];
+  if(!item){toast("Abra um story seu para guardar em destaque.");return}
+  /* Em modo API, o destaque é um snapshot no servidor (POST
+     /api/destaques {story_id, nome}) — sobrevive à expiração do
+     story. Sem API, fica no localStorage, como antes. */
+  if(apiMode()){
+    if(!item._serverId){toast("Esse story ainda não está no servidor, então não dá para guardar em destaque. Publique de novo e tente outra vez.");return}
+    try{
+      var d=await apiPost("/api/destaques",{story_id:item._serverId,nome:name.slice(0,30)});
+      var hl=(d&&d.destaque)||(d&&d.destaques&&d.destaques[0]);
+      if(hl)HIGHLIGHTS.me=list.concat([mapDestaqueApi(hl)]);
+      else await loadHighlightsFromApi();
+      renderMiniDestaques();
+      if(profileTab==="destaques")renderCurrentProfile();
+      $("#storyHlForm").hidden=true;
+      toast("Story salvo no destaque "+name+". Ele fica mesmo depois das 24h.");
+    }catch(e){toast(apiErrMsg(e,"Não consegui salvar o destaque. Tente de novo."));}
+    return;
+  }
   var snap=JSON.parse(JSON.stringify(item));
   list.push({id:"h"+Date.now(),nome:name.slice(0,30),capa:snap,stories:[snap]});
   saveHighlights(); renderMiniDestaques();
@@ -7573,13 +7674,14 @@ $("#storyHlSave").addEventListener("click",function(){
 $("#storyHlCancel").addEventListener("click",function(){$("#storyHlForm").hidden=true});
 
 /* ---------- cargos do personagem ---------- */
-// BACKEND: quando API_BASE ligar, trocar loadCargos/saveCargos por
-// GET/POST/PATCH/DELETE /api/characters/:id/cargos (ou `cargos` JSONB
-// em characters). Em demo, ficam no localStorage deste aparelho.
-// Regras do usuário (29 dez 2026): no máximo 4 cargos por personagem;
-// título até 60 caracteres; descrição até 400 (contador na edição e
-// trava ao salvar). Texto livre, sem lista fechada. O cargo é o resumo
-// do personagem: título na frente, descrição logo depois.
+/* Em modo API, os cargos vêm de GET /api/cargos (POST para criar,
+   PATCH para editar, DELETE para remover). Cargo do perfil "me" não
+   leva character_id; cargo de personagem leva o uuid dele no servidor.
+   Em demo, ficam no localStorage deste aparelho.
+   Regras do usuário (29 dez 2026): no máximo 4 cargos por personagem;
+   título até 60 caracteres; descrição até 400 (contador na edição e
+   trava ao salvar). Texto livre, sem lista fechada. O cargo é o resumo
+   do personagem: título na frente, descrição logo depois. */
 var CARGOS_KEY="mesaVivaCargos";
 var CARGOS_MAX=4, CARGO_TITULO_MAX=60, CARGO_DESC_MAX=400;
 var CARGOS_SEED={
@@ -7589,8 +7691,19 @@ var CARGOS_SEED={
  rowan:[{titulo:"Dissonante",descricao:"Homem que usa da dissonancia de tempo para deitar vilão na porrada."}],
  lyra:[{titulo:"Guardiã do Arquivo",descricao:"Cataloga sonhos que não deveriam existir e cobra um sonho de quem fica depois do horário."}]
 };
-function loadCargos(){return loadBlob(CARGOS_KEY,CARGOS_SEED,function(o){return isObj(o)&&Object.keys(o).every(function(k){return Array.isArray(o[k])})})}
-function saveCargos(){saveBlob(CARGOS_KEY,CARGOS)}
+function loadCargos(){
+  /* Em modo API, o servidor é a fonte: o loader nunca devolve a
+     semente de demonstração (o "Dissonante" não é da pessoa). */
+  if(API_BASE)return {};
+  return loadBlob(CARGOS_KEY,CARGOS_SEED,function(o){return isObj(o)&&Object.keys(o).every(function(k){return Array.isArray(o[k])})});
+}
+function saveCargos(){
+  /* Em modo API, cargo não vive no localStorage (vai para o servidor).
+     Na vitrine do tour, a escrita local vale — a demo morre com a
+     vitrine e o loader ignora o que ficou guardado. */
+  if(apiMode()&&!tourDemo)return false;
+  return saveBlob(CARGOS_KEY,CARGOS);
+}
 var CARGOS=loadCargos();
 function cargosOf(charId){if(!CARGOS[charId])CARGOS[charId]=[];return CARGOS[charId]}
 function renderMiniCargos(){
@@ -7633,24 +7746,50 @@ function cargosHTML(c){
   return h+"</section>";
 }
 function bindCargos(c){
+  /* Em modo API, os cargos do personagem vêm do servidor (só quando o
+     personagem tem uuid no servidor — personagem criado neste aparelho
+     ainda não existe lá). */
+  if(apiMode()&&isServerUuid(c.id)&&!CARGOS_API_LOADED[c.id])loadCargosFromApi(c.id);
   var list=cargosOf(c.id);
   var desc=$("#cargoDesc");
   if(desc)desc.addEventListener("input",function(){
     $("#cargoCount").textContent=desc.value.length+"/"+CARGO_DESC_MAX+" caracteres";
   });
   var add=$("#cargoAdd");
-  if(add)add.addEventListener("click",function(){
+  if(add)add.addEventListener("click",async function(){
     var t=$("#cargoTitulo").value.trim(), d=$("#cargoDesc").value.trim();
     if(!t){toast("O cargo precisa de um título.");$("#cargoTitulo").focus();return}
     if(d.length>CARGO_DESC_MAX){toast("A descrição passa de "+CARGO_DESC_MAX+" caracteres.");return}
     if(list.length>=CARGOS_MAX){toast("Máximo de "+CARGOS_MAX+" cargos por personagem.");return}
-    list.push({titulo:t.slice(0,CARGO_TITULO_MAX),descricao:d.slice(0,CARGO_DESC_MAX)});
+    var nt=t.slice(0,CARGO_TITULO_MAX), nd=d.slice(0,CARGO_DESC_MAX);
+    /* Em modo API, o cargo vai para o servidor (POST /api/cargos).
+       Sem API, fica no localStorage, como antes. */
+    var owner=cargoApiOwner(c);
+    if(apiMode()&&owner){
+      try{
+        var body={titulo:nt,descricao:nd};
+        if(owner.kind==="char")body.character_id=owner.id;
+        var res=await apiPost("/api/cargos",body);
+        var created=(res&&res.cargo)||(res&&res.cargos&&res.cargos[0]);
+        if(created)list.push(mapCargoApi(created));
+        else await loadCargosFromApi(owner.kind==="char"?owner.id:"me");
+        renderMiniCargos(); renderCurrentProfile();
+        toast("Cargo adicionado.");
+      }catch(e){toast(apiErrMsg(e,"Não consegui salvar o cargo. Tente de novo."));}
+      return;
+    }
+    list.push({titulo:nt,descricao:nd});
     saveCargos(); renderMiniCargos(); renderCurrentProfile();
     toast("Cargo adicionado.");
   });
   $$("[data-cargo-del]").forEach(function(b){
-    b.addEventListener("click",function(){
-      list.splice(+b.getAttribute("data-cargo-del"),1);
+    b.addEventListener("click",async function(){
+      var i=+b.getAttribute("data-cargo-del"), cg=list[i];
+      if(apiMode()&&cg&&cg._sid){
+        try{await apiDelete("/api/cargos/"+encodeURIComponent(cg._sid));}
+        catch(e){toast(apiErrMsg(e,"Não consegui remover o cargo. Tente de novo."));return}
+      }
+      list.splice(i,1);
       saveCargos(); renderMiniCargos(); renderCurrentProfile();
       toast("Cargo removido.");
     });
@@ -7668,17 +7807,136 @@ function bindCargos(c){
       $("#cargoEditDesc").addEventListener("input",function(){
         $("#cargoEditCount").textContent=this.value.length+"/"+CARGO_DESC_MAX+" caracteres";
       });
-      $("#cargoEditSave").addEventListener("click",function(){
+      $("#cargoEditSave").addEventListener("click",async function(){
         var t=$("#cargoEditTitulo").value.trim(), d=$("#cargoEditDesc").value.trim();
         if(!t){toast("O cargo precisa de um título.");return}
         if(d.length>CARGO_DESC_MAX){toast("A descrição passa de "+CARGO_DESC_MAX+" caracteres.");return}
-        list[i]={titulo:t.slice(0,CARGO_TITULO_MAX),descricao:d.slice(0,CARGO_DESC_MAX)};
+        var nt=t.slice(0,CARGO_TITULO_MAX), nd=d.slice(0,CARGO_DESC_MAX);
+        if(apiMode()&&list[i]&&list[i]._sid){
+          try{
+            var upd=await apiPatch("/api/cargos/"+encodeURIComponent(list[i]._sid),{titulo:nt,descricao:nd});
+            var saved=(upd&&upd.cargo)||(upd&&upd.cargos&&upd.cargos[0]);
+            list[i]=saved?mapCargoApi(saved):{titulo:nt,descricao:nd,_sid:list[i]._sid};
+          }catch(e){toast(apiErrMsg(e,"Não consegui salvar o cargo. Tente de novo."));return}
+        }else{
+          list[i]={titulo:nt,descricao:nd};
+        }
         saveCargos(); renderMiniCargos(); renderCurrentProfile();
         toast("Cargo atualizado.");
       });
       $("#cargoEditCancel").addEventListener("click",function(){renderCurrentProfile()});
     });
   });
+}
+
+/* ---------- perfil na API: bio, cargos, stories e destaques ---------- */
+/* Em modo API, o servidor é a fonte da verdade para bio, cargos,
+   stories e destaques — nada disso vive no localStorage (só a música
+   tema, que não tem endpoint, continua local). Em falha de API ao
+   carregar, fica VAZIO: nunca volta para a semente de demonstração.
+   Endpoints (contrato ?v=32): PATCH /api/auth/me {bio}; GET/POST/
+   PATCH/DELETE /api/cargos; GET/POST/DELETE /api/stories; GET/POST/
+   DELETE /api/destaques. Se um endpoint responder 404 (ainda não
+   deployado), o save mostra o erro e não finge que salvou. */
+function apiMode(){return !!(API_BASE&&AUTH.mode==="api")}
+function isServerUuid(id){return typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)}
+/* Mensagem de erro de API: 404 significa "essa função ainda não existe
+   no servidor" — o resto usa a mensagem que o servidor devolveu. */
+function apiErrMsg(e,fallback){
+  if(e&&e.status===404)return "O servidor ainda não tem essa função — ela está sendo publicada. Tente de novo em instantes.";
+  return (e&&e.message)?e.message:fallback;
+}
+/* Dono do cargo no servidor: "me" (perfil da pessoa, sem
+   character_id) ou o uuid do personagem no servidor. Personagem
+   criado neste aparelho (id "c…") ou de demonstração não existe no
+   servidor — o cargo dele continua local, como o personagem. */
+function cargoApiOwner(c){
+  if(!c)return null;
+  if(c.id==="me")return {kind:"me"};
+  if(isServerUuid(c.id))return {kind:"char",id:c.id};
+  return null;
+}
+var CARGOS_API_LOADED={}; /* donos cujos cargos já vieram do servidor (não recarrega à toa) */
+function mapCargoApi(c){return {titulo:c.titulo||"",descricao:c.descricao||"",ordem:c.ordem||0,_sid:c.id}}
+function mapStoryApi(s){
+  var ts=null; try{ts=Date.parse(s.created_at)}catch(e){}
+  if(!ts)ts=Date.now();
+  if(s.media_r2_key)return {kind:"photo",img:uploadServeUrl(s.media_r2_key),time:"agora",ts:ts,_serverId:s.id};
+  return {kind:"text",text:s.texto||"",bg:(typeof s.bg==="number"?s.bg:0),time:"agora",ts:ts,_serverId:s.id};
+}
+function mapDestaqueApi(d){
+  var capa=d.media_r2_key?{kind:"photo",img:uploadServeUrl(d.media_r2_key)}
+    :{kind:"text",text:d.texto||d.nome||"",bg:(typeof d.bg==="number"?d.bg:0)};
+  var snap=JSON.parse(JSON.stringify(capa)); snap.time="salvo no destaque";
+  if(d.story_id)snap._serverId=d.story_id;
+  return {id:d.id,nome:d.nome||"",capa:capa,stories:[snap],_server:true};
+}
+async function loadCargosFromApi(ownerId){
+  /* ownerId "me" → GET /api/cargos; uuid → ?character_id=uuid. */
+  if(!apiMode())return true;
+  CARGOS_API_LOADED[ownerId]=true;
+  var q=ownerId==="me"?"":"?character_id="+encodeURIComponent(ownerId);
+  try{
+    var d=await apiGet("/api/cargos"+q);
+    if(tourDemo)return false;
+    var list=((d&&d.cargos)||[]).slice().sort(function(a,b){return (a.ordem||0)-(b.ordem||0)});
+    CARGOS[ownerId]=list.map(mapCargoApi);
+    renderMiniCargos();
+    if(document.body.classList.contains("view-perfil"))renderCurrentProfile();
+    return true;
+  }catch(e){
+    CARGOS[ownerId]=[];
+    renderMiniCargos();
+    return false;
+  }
+}
+async function loadStoriesFromApi(){
+  if(!apiMode())return true;
+  try{
+    var d=await apiGet("/api/stories");
+    if(tourDemo)return false;
+    var items=((d&&d.stories)||[]).map(mapStoryApi);
+    STORIES=items.length?[{author:"me",items:items}]:[];
+    renderStories();
+    return true;
+  }catch(e){
+    STORIES=[];
+    renderStories();
+    return false;
+  }
+}
+async function loadHighlightsFromApi(){
+  if(!apiMode())return true;
+  try{
+    var d=await apiGet("/api/destaques");
+    if(tourDemo)return false;
+    HIGHLIGHTS.me=((d&&d.destaques)||[]).map(mapDestaqueApi);
+    renderMiniDestaques();
+    if(profileTab==="destaques"&&document.body.classList.contains("view-perfil"))renderCurrentProfile();
+    return true;
+  }catch(e){
+    HIGHLIGHTS.me=[];
+    renderMiniDestaques();
+    return false;
+  }
+}
+/* Carrega os três de uma vez (login e fim do tour). Se algum falhar,
+   um único aviso — e o que falhou fica vazio, nunca com demo. */
+async function loadProfileDataFromApi(){
+  if(!apiMode())return;
+  var res=await Promise.all([loadCargosFromApi("me"),loadStoriesFromApi(),loadHighlightsFromApi()]);
+  if(res.indexOf(false)>=0)toast("Não consegui carregar seus cargos, stories ou destaques do servidor. Por aqui eles ficam vazios até a próxima tentativa.");
+}
+/* Envia uma foto de story pelo presign do R2 (mesmo fluxo da foto de
+   perfil) e devolve a media_r2_key — ou null, se falhar. */
+async function uploadStoryImage(file){
+  try{
+    var pre=await apiPost("/api/upload/presign",{content_type:file.type,size_bytes:file.size});
+    if(!pre||!pre.upload_url||!pre.key){toast("O servidor não liberou o envio. Tente de novo.");return null}
+    var put=await fetch(pre.upload_url,{method:"PUT",headers:{"Content-Type":file.type},body:file,signal:AbortSignal.timeout(60000)});
+    if(!put.ok){toast("O envio da foto falhou. Tente de novo.");return null}
+    return pre.key;
+  }catch(e){toast(apiErrMsg(e,"Não consegui enviar a foto. Tente de novo."));return null}
 }
 
 /* ---------- música tema do perfil ---------- */
@@ -7693,7 +7951,14 @@ function bindCargos(c){
 // no YouTube o vídeo fica escondido e só a barra de áudio aparece.
 var MUSIC_KEY="mesaVivaMusicaTema";
 var MUSIC_SEED={me:{url:"https://www.youtube.com/watch?v=4Tr0otuiQuU",name:"Nuvole Bianche — Ludovico Einaudi"}};
-function loadMusic(){return loadBlob(MUSIC_KEY,MUSIC_SEED,function(o){return isObj(o)})}
+function loadMusic(){
+  var m=loadBlob(MUSIC_KEY,MUSIC_SEED,function(o){return isObj(o)});
+  /* Música tema não tem endpoint no servidor: fica só neste aparelho.
+     Em modo API, a semente nunca vale — só música escolhida pela
+     pessoa sobrevive (nunca a "Nuvole Bianche" de demonstração). */
+  if(API_BASE&&seedEqual(m,MUSIC_SEED))return {};
+  return m;
+}
 function saveMusic(){saveBlob(MUSIC_KEY,MUSIC)}
 var MUSIC=loadMusic();
 function parseMusicLink(url){
@@ -7864,7 +8129,15 @@ var NOTES_SEED={
  rowan:{current:{text:"Devo dinheiro em metade das tavernas da costa. Na outra metade, me devem.",time:"há 2 h"},history:[]},
  seraphine:{current:{text:"A chave-mestra continua comigo. O nome de quem acendeu o fósforo, não.",time:"há 2 dias"},history:[]}
 };
-function loadNotes(){return loadBlob(NOTES_KEY,NOTES_SEED,function(o){return isObj(o)})}
+function loadNotes(){
+  var n=loadBlob(NOTES_KEY,NOTES_SEED,function(o){return isObj(o)});
+  if(API_BASE){
+    if(seedEqual(n,NOTES_SEED))return {};
+    /* Nota de demonstração na própria página não é da pessoa. */
+    if(n.me&&seedEqual(n.me,NOTES_SEED.me))delete n.me;
+  }
+  return n;
+}
 function saveNotes(n){saveBlob(NOTES_KEY,n)}
 var NOTES=loadNotes();
 function notesKeyFor(info){
@@ -8633,7 +8906,9 @@ function tourShowcaseOn(){
   if(tourDemo)return;
   /* salva os dados reais atuais para devolver no fim do tour */
   TOUR_SAVED={posts:POSTS,communities:COMMUNITIES,tables:TABLES,events:EVENTS,
-    invites:INVITES,chats:CHATS,notifs:NOTIFS,chars:CHARACTERS,stories:STORIES};
+    invites:INVITES,chats:CHATS,notifs:NOTIFS,chars:CHARACTERS,stories:STORIES,
+    highlights:HIGHLIGHTS,cargos:CARGOS,music:MUSIC,
+    meBio:ME.bio,meTagline:ME.tagline,meCity:ME.city};
   /* vitrine: cópias novas dos dados de demonstração (a fonte DEMO_*
      nunca é alterada — o que o tour mexer morre com a vitrine) */
   POSTS=demoClone(DEMO_POSTS); COMMUNITIES=demoClone(DEMO_COMMUNITIES);
@@ -8641,6 +8916,11 @@ function tourShowcaseOn(){
   INVITES=demoClone(DEMO_INVITES);
   CHATS=demoClone(DEMO_CHATS); NOTIFS=demoClone(DEMO_NOTIFS);
   CHARACTERS=demoClone(DEMO_CHARACTERS); STORIES=demoClone(DEMO_STORIES);
+  /* Na vitrine, o cartão do perfil também mostra a demo (como antes):
+     destaques, cargos, música e bio de demonstração. */
+  HIGHLIGHTS=demoClone(HIGHLIGHTS_SEED); CARGOS=demoClone(CARGOS_SEED);
+  MUSIC=demoClone(MUSIC_SEED);
+  ME.bio=DEMO_ME.bio; ME.tagline=DEMO_ME.tagline; ME.city=DEMO_ME.city;
   /* na vitrine, os renders tratam os dados como demonstração (nunca
      como se tivessem vindo da API) */
   FEED_API=false; FEED_API_LOADED=true;
@@ -8658,6 +8938,30 @@ function tourShowcaseOn(){
    "api-…") nunca entram aqui e nunca são apagados. */
 var DEMO_CHAT_IDS=["ch1","ch2","ch3","ch4","ch5"];
 var DEMO_CHAR_IDS=["rowan","lyra","seraphine","dante","yuna","elias"];
+/* Apaga do localStorage só o resíduo igual à semente de demonstração.
+   Objeto: tira as chaves iguais à semente (ex.: "me" em cargos);
+   array: tira a chave inteira se for exatamente a semente. Dado
+   criado pela pessoa nunca é byte a byte igual à semente, então
+   nunca é apagado. Se não sobrar nada, a chave some. */
+function purgeSeedBlob(key,seed){
+  try{
+    var raw=localStorage.getItem(key); if(!raw)return;
+    var o=JSON.parse(raw);
+    var data=(o&&typeof o==="object"&&o.v===BLOB_VERSION)?o.data:o;
+    if(isArr(data)){
+      if(seedEqual(data,seed))localStorage.removeItem(key);
+      return;
+    }
+    if(!isObj(data)||!isObj(seed))return;
+    var changed=false;
+    Object.keys(data).forEach(function(k){
+      if(seed[k]!==undefined&&seedEqual(data[k],seed[k])){delete data[k];changed=true;}
+    });
+    if(!changed)return;
+    if(!Object.keys(data).length)localStorage.removeItem(key);
+    else saveBlob(key,data);
+  }catch(e){}
+}
 function tourCleanDemoForApi(){
   /* Em modo API, tira os resquícios de demonstração que a API não
      substitui (chats, personagens, stories e convites fixos não vêm do
@@ -8668,9 +8972,18 @@ function tourCleanDemoForApi(){
   STORIES=[];
   INVITES=[];
   NOTIFS.length=0; /* avisos de demonstração não são reais — a API repõe via loadNotifs() */
-  /* Cargos de demonstração: se a pessoa nunca mexeu neles (ainda são
-     exatamente a semente), tira — cargo de demonstração não é dela. */
-  if(CARGOS&&CARGOS_SEED&&CARGOS.me&&JSON.stringify(CARGOS.me)===JSON.stringify(CARGOS_SEED.me)){CARGOS.me=[];saveCargos();}
+  /* Expurgo dos resíduos locais de demonstração (perfil): tira do
+     armazenamento só o que é exatamente igual à semente — cargo,
+     destaque, música, nota, depoimento ou recado criado pela pessoa
+     nunca é apagado. Em modo API, cargos e destaques nem vivem mais
+     no localStorage: o servidor é a fonte. Roda no login, não só no
+     fim do tour — nada de demo sobrevive ao login real. */
+  purgeSeedBlob(HIGHLIGHTS_KEY,HIGHLIGHTS_SEED);
+  purgeSeedBlob(CARGOS_KEY,CARGOS_SEED);
+  purgeSeedBlob(MUSIC_KEY,MUSIC_SEED);
+  purgeSeedBlob(NOTES_KEY,NOTES_SEED);
+  purgeSeedBlob(TESTIMONIALS_KEY,DEMO_TESTIMONIALS);
+  purgeSeedBlob(SCRAPS_KEY,DEMO_SCRAPS);
   TABLES.length=0; EVENTS.length=0; /* mesas/sessões de demonstração não são reais — a API repõe via loadMesasFromApi() */
   if(activeProfile!=="me"&&!charById(activeProfile)){activeProfile="me";firstProfile="me";}
   if(activeChat&&!chatById(activeChat)){
@@ -8688,12 +9001,14 @@ function tourShowcaseOff(){
     INVITES=TOUR_SAVED.invites;
     CHATS=TOUR_SAVED.chats; NOTIFS=TOUR_SAVED.notifs;
     CHARACTERS=TOUR_SAVED.chars; STORIES=TOUR_SAVED.stories;
+    HIGHLIGHTS=TOUR_SAVED.highlights; CARGOS=TOUR_SAVED.cargos; MUSIC=TOUR_SAVED.music;
+    ME.bio=TOUR_SAVED.meBio; ME.tagline=TOUR_SAVED.meTagline; ME.city=TOUR_SAVED.meCity;
     TOUR_SAVED=null;
   }
   /* tira os resquícios de demonstração no modo API */
   tourCleanDemoForApi();
   /* recarrega os dados reais da API — garante que nada de demo restou */
-  if(API_BASE&&AUTH.mode==="api"){loadFeedFromApi();loadCommunitiesFromApi();loadMesasFromApi();loadNotifs();}
+  if(API_BASE&&AUTH.mode==="api"){loadFeedFromApi();loadCommunitiesFromApi();loadMesasFromApi();loadNotifs();loadProfileDataFromApi();}
   tourRenderAll();
 }
 function startTour(force) {
@@ -8732,9 +9047,11 @@ $("#perfilSetupBtn").addEventListener("click", function () { startOnboarding(tru
 
 /* ---------- perfil: foto real, menu ⋮ e onboarding ---------- */
 /* A foto e a capa de verdade vêm da API (R2 presign + PATCH /api/auth/me).
-   O nome de exibição também vai para a API. A descrição, os cargos e os
-   destaques NÃO têm campo na API ainda — ficam salvos neste aparelho
-   (localStorage), e o relatório final diz isso com clareza. */
+   O nome de exibição e a descrição também vão para a API (PATCH
+   /api/auth/me {display_name, bio}). Cargos, stories e destaques vêm
+   de /api/cargos, /api/stories e /api/destaques. Só a música tema não
+   tem campo na API — fica salva neste aparelho (localStorage), e o
+   relatório final diz isso com clareza. */
 var PERFIL_FLAG_KEY = "mesaVivaPerfilConfigurado";
 function perfilConfigurado() { try { return localStorage.getItem(PERFIL_FLAG_KEY) === "1"; } catch (e) { return false; } }
 function markPerfilConfigurado() { lsSet(PERFIL_FLAG_KEY, "1"); }
@@ -8749,11 +9066,12 @@ function identityAvatarHTML(idn, cls) {
   }
   return avatar(idn.name, idn.color, cls);
 }
-/* Sincroniza o perfil local com o usuário da API (/me): nome, foto e capa. */
+/* Sincroniza o perfil local com o usuário da API (/me): nome, foto, capa e bio. */
 function syncMeFromApiUser(u) {
   if (!u) return;
   if (u.display_name) { ME.name = u.display_name; if (AUTH.user) AUTH.user.display_name = u.display_name; }
   if (u.handle) ME.handle = u.handle.charAt(0) === "@" ? u.handle : "@" + u.handle;
+  if (u.bio !== undefined) ME.bio = u.bio || ""; /* bio null (vazia) vira "" — nunca a bio de demonstração */
   if (u.foto_perfil_r2_key) { ME.photoKey = u.foto_perfil_r2_key; ME.photoUrl = uploadServeUrl(u.foto_perfil_r2_key); ME.photoDataUrl = null; }
   if (u.capa_r2_key) {
     ME.capaKey = u.capa_r2_key; ME.capaUrl = uploadServeUrl(u.capa_r2_key); ME.capaDataUrl = null;
@@ -9008,7 +9326,23 @@ async function onbSaveStep(i) {
     return true;
   }
   if (step.id === "bio") {
-    ME.bio = $("#onbBio").value.trim();
+    var bio = $("#onbBio").value.trim();
+    if (bio.length > 5000) { onbShowErr("A descrição passa de 5000 caracteres. Encurte um pouco para continuar."); return false; }
+    /* A descrição vai para a API (PATCH /api/auth/me {bio}), com o
+       mesmo padrão de erro do passo "nome": se a API recusar, mostra
+       o erro e não avança. */
+    if (API_BASE && AUTH.mode === "api") {
+      try {
+        var savedBio = await apiPatch("/api/auth/me", { bio: bio ? bio : null });
+        if (!savedBio || !savedBio.user) { onbShowErr("Não consegui salvar a sua descrição. Tente de novo."); return false; }
+        ME.bio = savedBio.user.bio !== undefined ? (savedBio.user.bio || "") : bio;
+      } catch (e) {
+        onbShowErr(apiErrMsg(e, "Não consegui salvar a sua descrição. Tente de novo."));
+        return false;
+      }
+    } else {
+      ME.bio = bio;
+    }
     renderCurrentProfile();
     return true;
   }
@@ -9017,8 +9351,24 @@ async function onbSaveStep(i) {
     if (t && t.value.trim()) {
       var list = cargosOf("me");
       if (list.length >= CARGOS_MAX) { onbShowErr("Você já tem " + CARGOS_MAX + " cargos, que é o máximo."); return false; }
-      list.push({ titulo: t.value.trim().slice(0, CARGO_TITULO_MAX), descricao: (d ? d.value.trim() : "").slice(0, CARGO_DESC_MAX) });
-      saveCargos(); renderMiniCargos(); renderCurrentProfile();
+      var nt = t.value.trim().slice(0, CARGO_TITULO_MAX), nd = (d ? d.value.trim() : "").slice(0, CARGO_DESC_MAX);
+      /* Em modo API, o cargo vai para o servidor (POST /api/cargos).
+         Se a API recusar, mostra o erro e não avança. */
+      if (API_BASE && AUTH.mode === "api") {
+        try {
+          var res = await apiPost("/api/cargos", { titulo: nt, descricao: nd });
+          var created = (res && res.cargo) || (res && res.cargos && res.cargos[0]);
+          if (created) list.push(mapCargoApi(created));
+          else await loadCargosFromApi("me");
+          renderMiniCargos(); renderCurrentProfile();
+        } catch (e) {
+          onbShowErr(apiErrMsg(e, "Não consegui salvar o cargo. Tente de novo."));
+          return false;
+        }
+      } else {
+        list.push({ titulo: nt, descricao: nd });
+        saveCargos(); renderMiniCargos(); renderCurrentProfile();
+      }
     }
     return true;
   }
