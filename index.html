@@ -2147,12 +2147,18 @@ async function loadMesasFromApi(){
     var data=await apiGet("/api/mesas?limit=50");
     if(tourDemo)return; /* o tour começou enquanto a API respondia */
     if(data&&Array.isArray(data.mesas)){TABLES=data.mesas.map(mesaFromApi); renderTables(); renderSide(); renderMenuCounts();}
-  }catch(e){/* sem backend: fica a demo local (localStorage) */}
+  }catch(e){
+    /* Em modo API logado, falha não pode deixar a demo no lugar — zera
+       (a API repõe na próxima carga). Sem backend, mantém a demo. */
+    if(API_BASE&&AUTH.mode==="api"){TABLES.length=0; renderTables(); renderSide(); renderMenuCounts();}
+  }
   try{
     var sd=await apiGet("/api/sessoes?limit=50");
     if(tourDemo)return; /* o tour começou enquanto a API respondia */
     if(sd&&Array.isArray(sd.sessoes)){EVENTS=sd.sessoes.map(sessaoToEvent); renderTables(); renderSide();}
-  }catch(e){}
+  }catch(e){
+    if(API_BASE&&AUTH.mode==="api"){EVENTS.length=0; renderTables(); renderSide();}
+  }
 }
 /* ---------- feed da API ---------- */
 /* GET /api/feed devolve {posts:[...], next_cursor}. Cada post vem de
@@ -8582,6 +8588,7 @@ function tourCleanDemoForApi(){
   STORIES=[];
   INVITES=[];
   NOTIFS.length=0; /* avisos de demonstração não são reais — a API repõe via loadNotifs() */
+  TABLES.length=0; EVENTS.length=0; /* mesas/sessões de demonstração não são reais — a API repõe via loadMesasFromApi() */
   if(activeProfile!=="me"&&!charById(activeProfile)){activeProfile="me";firstProfile="me";}
   if(activeChat&&!chatById(activeChat)){
     var vis=chatVisibleChats(); activeChat=vis.length?vis[0].id:"";
